@@ -1,5 +1,7 @@
 # Card: signed guest cookie + guest comment-image uploads
 
+> 17 September 2026: use [Signed guest cookies, with existing uploads preserved](SIGNED-GUEST-COOKIES-work-order.md) for the current bounded task. This card is historical; its unsigned-cookie and upload-status assumptions have changed. Broader upload controls remain in the [v2 proposal](guest-uploads-signed-cookie-v2.md).
+
 **Status:** carded for later (2026-09-15). Not started.
 
 ## Problem

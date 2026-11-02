@@ -111,13 +111,16 @@ binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 not_found_handling = "single-page-application"
 
-# -- NT AI Centres (worker "ntaidc") — the blog at blog.nt-ai-dc.info. The naked domain + www now
-#    serve the static consultation front page via the separate `ntaidc-front` worker
-#    (apps/ntaidc-front); Project Ares still lives on ares.nt-ai-dc.info (a Pages custom domain). --
+# -- NT AI Centres (worker "ntaidc") — the blog at nt-ai-dc.info (+ www). blog.nt-ai-dc.info stays
+#    on as an alias: the blog lived there 20 Sep – 13 Oct 2026 while the naked domain carried a
+#    static consultation page (the retired `ntaidc-front` worker). Project Ares still lives on
+#    ares.nt-ai-dc.info (a Pages custom domain). --
 [env.ntaidc]
 name = "ntaidc"
 workers_dev = true
 routes = [
+    { pattern = "nt-ai-dc.info", custom_domain = true },
+    { pattern = "www.nt-ai-dc.info", custom_domain = true },
     { pattern = "blog.nt-ai-dc.info", custom_domain = true }
 ]
 
