@@ -24,10 +24,14 @@
     <Compile Include="Oidc.fs" />
     <Compile Include="Sigv4.fs" />
     <Compile Include="Email.fs" />
+    <Compile Include="Assertion.fs" />
     <Compile Include="Router.fs" />
+    <Compile Include="Manifest.fs" />
+    <Compile Include="Site.fs" />
     <Compile Include="EventHub.fs" />
     <Compile Include="Events.fs" />
     <Compile Include="Admin.fs" />
+    <Compile Include="Platform.fs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Fable.Core" Version="4.3.0" />
