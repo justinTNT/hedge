@@ -6,11 +6,10 @@ open Hedge.Router
 open Server.Env
 
 [<ExportDefault>]
-let exports = createWorker {
+let exports = Hedge.Platform.createWorker PlatformConfig.platform AdminConfig.adminConfig <| fun admin -> {
     Routes = fun request env ctx ->
         Server.Routes.dispatch request (env :?> Env) ctx
-    Admin = Some (fun request env route ->
-        Hedge.Admin.handleRequest Server.AdminConfig.adminConfig request (env :?> Env) route)
+    Admin = Some admin
     OAuth = None
     // No guest identity/comments on this deployment (acquires no GUEST_SECRET requirement).
     GuestSession = None

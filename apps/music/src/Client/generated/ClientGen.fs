@@ -14,18 +14,22 @@ open Codecs
 // composes them with Http.sendDecode; an offline outbox persists and replays them through the
 // same decorated transport, and a read cache keys on them, so nothing re-derives a path or body.
 type Requests = {
+    exportCatalogue: unit -> Hedge.Http.Request
     getAlbums: unit -> Hedge.Http.Request
 }
 
 let requests : Requests = {
+    exportCatalogue = fun () -> ({ Method = "GET"; Path = "/api/catalogue"; Query = []; Headers = []; Body = None }: Hedge.Http.Request)
     getAlbums = fun () -> ({ Method = "GET"; Path = "/api/albums"; Query = []; Headers = []; Body = None }: Hedge.Http.Request)
 }
 
 type Client = {
+    exportCatalogue: unit -> JS.Promise<Result<ExportCatalogue.Response, Hedge.Http.ApiError>>
     getAlbums: unit -> JS.Promise<Result<GetAlbums.Response, Hedge.Http.ApiError>>
 }
 
 let createClient (transport: Hedge.Http.Transport) : Client = {
+    exportCatalogue = fun () -> Hedge.Http.sendDecode transport (requests.exportCatalogue ()) Decode.exportCatalogueResponse
     getAlbums = fun () -> Hedge.Http.sendDecode transport (requests.getAlbums ()) Decode.getAlbumsResponse
 }
 

@@ -11,7 +11,7 @@ open Server.Db
 
 /// The whole library: every album with its tracks nested, albums newest-first,
 /// tracks in order. The store is tiny, so one query pair covers it.
-let getAlbums (env: Env) : JS.Promise<WorkerResponse> =
+let private catalogue (env: Env) =
     promise {
         let! albumRes = (selectAlbums env.DB).all()
         let! trackRes = (selectTracks env.DB).all()
@@ -42,9 +42,22 @@ let getAlbums (env: Env) : JS.Promise<WorkerResponse> =
                 |> Array.toList
             { Id = a.Id; Title = a.Title; Slug = a.Slug; Cover = a.Cover; ReleaseDate = a.ReleaseDate; Tracks = tracks }
 
-        let items = albums |> Array.map toAlbumItem |> Array.toList
+        return albums |> Array.map toAlbumItem |> Array.toList
+    }
+
+let getAlbums (env: Env) : JS.Promise<WorkerResponse> =
+    promise {
+        let! items = catalogue env
         let body =
             Encode.object [ "albums", Encode.list (List.map Encode.albumItem items) ]
             |> Encode.toString 0
         return okJson body
     }
+
+let exportCatalogue (env: Env) =
+    Hedge.Platform.requireCapability PlatformConfig.CatalogueExport env.Caller (fun caller ->
+        promise {
+            let! items = catalogue env
+            let export : ExportCatalogue.Response = { ExportedBy = caller.UserId; Albums = items }
+            return Hedge.Codec.encode export |> Encode.toString 0 |> okJson
+        })
