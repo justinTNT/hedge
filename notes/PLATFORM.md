@@ -84,8 +84,19 @@ and plan, while anonymous requests and scheduled work use the site bindings.
 
 ## Switch a feature on
 
-Set `"siteFeatures": ["catalogueDownload"]` in `package.json` for new sites.
-The owner's `SITE_FEATURES` comma list replaces it. An empty string clears it.
+Put site defaults in the optional `hedge` object in `package.json`. Calendar
+starts with entry images enabled and leaves the theme slug and logo empty.
+
+```json
+{
+  "hedge": { "features": ["entryImages"], "slug": "", "logo": "" }
+}
+```
+
+Music sets only `"hedge": { "features": ["catalogueDownload"] }`. Omitted
+fields default to no features, the package name for the slug and
+`/public/logo.png` for the logo. Keep `displayName` at the top level.
+The owner's `SITE_FEATURES` comma list replaces the default. An empty string clears it.
 With the tie above the plan must also allow `CatalogueExport`. Leave a feature
 out of `FeatureRequirements` to let the owner alone decide. Use `[]` for no ties.
 Bind a service flag with `hasFeature "catalogueDownload" env.Instance`.
@@ -105,3 +116,54 @@ Bad assertions get 401. Missing keys never restore key login.
 Without the instance id the site runs standalone. Only then is admission
 `None`. The owner key works and every declared plan capability is available.
 As on an ordinary site, the site list alone sets the features.
+
+## Keep your own visitor sign-in
+
+Calendar declares `[ Hedge.Manifest.AppOwn; Hedge.Manifest.OwnerOnly ]`.
+In `app-own`, keep the guest cookie, providers, identity handlers and admin
+allowlist. The public page shows the active Hedge identity even when the
+same browser can open the platform owner's admin. The assertion never
+supplies the identity that owns a personal entry.
+
+In `owner-only`, Hedge closes `/api/auth/*` and `/api/blobs/guest`.
+You still own your content routes. Calendar checks
+`env.Instance.Admission = Some Hedge.Manifest.OwnerOnly` to use
+`Content.Server.Viewer.guestOnly` on reads and reject personal writes
+before guest lookup. It skips identity commands and the badge when
+`Hedge.Tenant.ownerOnly` is true. Public events remain visible.
+
+For guest images that depend on a feature, leave the automatic
+`AllowGuestUploads` route off and handle the POST in your dispatch.
+
+```fsharp
+| POST "/api/blobs/guest" ->
+    Some (Hedge.Platform.requireFeature "entryImages" env.Instance (fun () ->
+        guestUpload (Server.GuestConfig.require env) env.BLOBS request))
+```
+
+`Hedge.Router.guestUpload` checks the guest before reading the form.
+Enable the matching editor control during client startup.
+
+```fsharp
+Client.RichText.configureGuestUploads Chrome.basePath (Hedge.Tenant.hasFeature "entryImages")
+```
+
+This setting controls new guest uploads. Existing images still render.
+Anyone who knows a public blob URL can read it, even for an image used
+in a personal entry.
+
+The router must preserve the visitor's scheme, host, port, path and query.
+Use `Hedge.Router.isHttps request` for the managed guest cookie. Register
+each provider callback at the public origin plus the site's `BASE_PATH`
+and `/api/auth/<provider>/callback`. Keep guest and OAuth secrets separate
+and unique to each site.
+
+Choose a mount that does not match the first segment of an app route.
+With `BASE_PATH=/auth`, Hedge treats `/auth/claim` as already mounted and
+the client strips `/auth`, so the visitor never reaches the claim page.
+Calendar needs root routes too. A prefix-only router misses the provider links under `/api/auth/` and uploaded images under `/blobs/`.
+
+Try `npm run dev:platform -- pro app-own` in calendar. The local preview
+generates disposable signing secrets and prints stub email links to its
+terminal. Open a link in the browser that requested it and choose an
+identity. Use the owner link in the same browser to approve a request.
