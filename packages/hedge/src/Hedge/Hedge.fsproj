@@ -27,6 +27,7 @@
     <Compile Include="Assertion.fs" />
     <Compile Include="Router.fs" />
     <Compile Include="Manifest.fs" />
+    <Compile Include="Instance.fs" />
     <Compile Include="Site.fs" />
     <Compile Include="EventHub.fs" />
     <Compile Include="Events.fs" />

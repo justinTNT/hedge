@@ -10,18 +10,27 @@ let private pkg: obj = jsNative
 
 let private id: string = pkg?name
 let private release: string = pkg?version
-let private title: string =
-    if isNull pkg?displayName then id.Substring(0, 1).ToUpperInvariant() + id.Substring(1)
-    else pkg?displayName
+[<Import("defaults", "../../lib/tenant.mjs")>]
+let private settings (package: obj) : obj = jsNative
+[<Emit("Object.entries($0)")>]
+let private entries (values: obj) : (string * string) array = jsNative
 
-let internal defaults =
-    [ "SITE_TITLE", title; "ADMIN_TITLE", title + " Admin"; "SITE_SLUG", id
-      "SITE_LOGO", "/public/logo.png"; "BASE_PATH", "" ]
+let internal defaults = settings pkg
+let private title: string = defaults?SITE_TITLE
+
+type Admission = OwnerOnly | AppOwn | AppMatched
+
+let internal admission = function
+    | OwnerOnly -> "owner-only"
+    | AppOwn -> "app-own"
+    | AppMatched -> "app-matched"
 
 type PaymentArrangement = Card | AuthorInvoice | NoPayments
 
 type Config<'plan, 'cap when 'plan: comparison and 'cap: comparison> = {
     Plans: ('plan * 'cap list) list
+    Admission: Admission list
+    FeatureRequirements: (string * 'cap) list
     PaymentArrangements: PaymentArrangement list
     SupportWindowDays: int
 }
@@ -44,10 +53,16 @@ let private compilePlans config =
         invalidArg "config" "Provide plans and payment arrangements"
     if config.SupportWindowDays < 0 || config.SupportWindowDays > 3650 then
         invalidArg "SupportWindowDays" "Expected 0 to 3650 days"
+    if config.Admission.IsEmpty then invalidArg "Admission" "Provide at least one admission setting"
+    distinct "admission" config.Admission
+    distinct "features" (List.map fst config.FeatureRequirements)
     distinct "plans" (List.map (fst >> publicId) config.Plans)
     distinct "payments" config.PaymentArrangements
     let caps = config.Plans |> List.collect snd |> List.distinct
     distinct "capabilities" (List.map publicId caps)
+    for name, cap in config.FeatureRequirements do
+        if name = "" || name.Trim() <> name || name.Contains(",") || not (List.contains cap caps) then
+            invalidArg "FeatureRequirements" "Use a single feature name and a declared plan capability"
     config.Plans |> List.map (fun (plan, caps) ->
         let id = publicId plan
         let named = caps |> List.map (fun cap -> publicId cap, cap)
@@ -61,13 +76,15 @@ let private manifest (config: Config<'plan, 'cap>) (plans: (string * 'plan * (st
     if not (Assertion.slug.IsMatch id) then invalidArg "name" "Use an app slug as the package name"
     if title.Length < 1 || title.Length > 80 then invalidArg "displayName" "Expected 1 to 80 characters"
     if isNull release || not (Regex.IsMatch(release, "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$")) then
-        invalidArg "version" "Expected a v0 release identifier"
-    {| contractsVersion = 0
+        invalidArg "version" "Expected a v1 release identifier"
+    {| contractsVersion = 1
        app = {| id = id; name = title; release = release
                 supportWindowDays = config.SupportWindowDays |}
        hosting = {| kind = "platform" |}
+       requestPath = "routed"
+       admission = config.Admission |> List.map admission |> List.toArray
        identity = {| kind = "assertion" |}
-       settings = [| for name, value in defaults ->
+       settings = [| for name, value in entries defaults ->
                         {| name = name; kind = "string"; ``default`` = value |} |]
        plans = [| for id, _, caps in plans ->
                      {| id = id; capabilities = List.map fst caps |> List.toArray |} |]

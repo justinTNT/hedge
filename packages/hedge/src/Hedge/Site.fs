@@ -43,26 +43,30 @@ let tenantAssets (env: obj) features managed =
 [<Emit("Object.assign({}, $0, $1)")>]
 let private scope (settings: obj) (env: obj) : obj = jsNative
 
-/// The new scaffold uses runtime settings even for an ordinary owner-key app.
-/// Existing apps with baked-in HTML can keep Router.createWorker unchanged.
-let internal createWith (prepare: WorkerRequest -> obj -> JS.Promise<bool * string array>)
+/// A fresh copy for each invocation. Only prepared bindings reach the router.
+let internal createWith (prepare: WorkerRequest option -> obj -> JS.Promise<Result<bool * string array, WorkerResponse>>)
                         (routes: Router.WorkerConfig) =
     let worker = Router.createWorker routes
-    let settings = createObj [ for name, value in Manifest.defaults -> name ==> value ]
     let fetch (request: WorkerRequest) (env: obj) (ctx: ExecutionContext) =
         promise {
-            let scoped = scope settings env
+            let scoped = scope Manifest.defaults env
             let routed = atRoot request scoped?BASE_PATH
-            let! managed, features = prepare routed scoped
-            scoped?ASSETS <- tenantAssets scoped features managed
-            return! worker.fetch routed scoped ctx
+            let! prepared = prepare (Some routed) scoped
+            match prepared with
+            | Error response -> return response
+            | Ok (managed, enabled) ->
+                scoped?ASSETS <- tenantAssets scoped enabled managed
+                return! worker.fetch routed scoped ctx
         }
     {| fetch = fun (request: WorkerRequest) (env: obj) (ctx: ExecutionContext) -> fetch request env ctx
-       scheduled = fun (controller: ScheduledController) (env: obj) (ctx: ExecutionContext) -> worker.scheduled controller env ctx |}
-
-let internal features (env: obj) =
-    let flags: string = env?SITE_FEATURES
-    if isNull flags then [||] else flags.Split(',')
+       scheduled = fun (controller: ScheduledController) (env: obj) (ctx: ExecutionContext) ->
+           promise {
+               let scoped = scope Manifest.defaults env
+               let! prepared = prepare None scoped
+               match prepared with
+               | Error _ -> return ()
+               | Ok _ -> return! worker.scheduled controller scoped ctx
+           } |}
 
 let createWorker routes =
-    createWith (fun _ env -> Promise.lift (false, features env)) routes
+    createWith (fun _ env -> Promise.lift (Ok (false, Instance.features env))) routes

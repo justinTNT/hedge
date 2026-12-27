@@ -1,0 +1,213 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { verifyAt } from './dist/packages/hedge/src/Hedge/Assertion.js';
+import { build, hasFeature, requireFeature } from './dist/packages/hedge/src/Hedge/Platform.js';
+import { createWorker } from './dist/packages/hedge/src/Hedge/Site.js';
+import { platform, Plan, Capability } from './dist/PlatformConfig.js';
+import { adminConfig } from './dist/AdminConfig.js';
+import { signer } from '../../packages/hedge/tools/local-platform.mjs';
+
+const fixture = name => readFileSync(new URL('fixtures/assertion-' + name + '.json', import.meta.url), 'utf8');
+const { issuer, instanceId, cases } = JSON.parse(fixture('tokens'));
+const trust = {
+  SAASAAS_INSTANCE_ID: instanceId, SAASAAS_ISSUER: issuer, SAASAAS_ASSERTION_KEYS: fixture('keys'),
+};
+for (const { name, token, verifyAt: now, expect } of cases) {
+  test('assertion / ' + name, async () => {
+    const result = await verifyAt(now, token, trust);
+    if (expect.kind === 'refused') {
+      assert.equal(result.tag, 1);
+      assert.equal(result.fields[0], expect.reason);
+    } else {
+      assert.equal(result.tag, 0);
+      const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url'));
+      assert.deepEqual({ ...result.fields[0] }, claims);
+    }
+  });
+}
+
+const pro = signer({ id: 'pro', capabilities: ['catalogue-export'] });
+const url = 'https://music.invalid/api/test';
+const assertion = token => ({ 'X-SaaSaaS-Assertion': token });
+
+function probe() {
+  const calls = [];
+  const worker = build(platform, adminConfig, admin => ({
+    Admin: (req, env, route) => admin(req)(env)(route),
+    Routes: async (_, env) => { calls.push(env); return new Response(); },
+    Scheduled: async (_, env) => { calls.push(env); },
+  }));
+  return {
+    calls, worker,
+    async request(bindings, headers = {}, status = 200, target = url) {
+      const response = await worker.fetch(new Request(target, { headers }), bindings, {});
+      assert.equal(response.status, status);
+    },
+    cron: bindings => worker.scheduled({}, bindings, {}),
+  };
+}
+
+test('the instance id alone disables the owner key, including with missing or broken keys', async () => {
+  const { request, calls } = probe();
+  const key = randomUUID();
+  const headers = { 'X-Admin-Key': key };
+  const standalone = { ADMIN_KEY: key, SAASAAS_ASSERTION_KEYS: 'unused' };
+  await request(standalone, headers);
+  assert.equal(calls[0].Caller.Role.toString(), 'Owner');
+  assert.equal(calls[0].Instance.Plan, undefined);
+  assert.equal([...calls[0].Instance.Capabilities].length, 1);
+  for (const keys of [undefined, 'bad', '{}', [pro.bindings.SAASAAS_ASSERTION_KEYS]]) {
+    const env = { ...pro.bindings, ADMIN_KEY: key };
+    if (keys === undefined) delete env.SAASAAS_ASSERTION_KEYS;
+    else env.SAASAAS_ASSERTION_KEYS = keys;
+    await request(env, headers);
+    const scoped = calls.at(-1);
+    assert.equal(scoped.Caller, undefined);
+    assert.equal(scoped.ADMIN_KEY, undefined);
+    assert.equal(scoped.Instance.Plan.toString(), 'Pro');
+    await request(env, headers, 401, 'https://music.invalid/api/admin/types');
+    await request(env, { ...headers, ...assertion(pro.issue()) }, 401);
+  }
+  assert.equal(calls.length, 5);
+});
+
+test('an invalid assertion never reaches a public handler', async () => {
+  const { request, calls } = probe();
+  for (const value of ['', 'bad', pro.issue() + ', ' + pro.issue()]) {
+    await request(pro.bindings, assertion(value), 401);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test('missing or undeclared admission stops all routes and skips scheduled work', async t => {
+  const { worker, calls, cron } = probe();
+  const log = t.mock.method(console, 'error', () => {});
+  const missing = { ...pro.bindings };
+  delete missing.SAASAAS_ADMISSION;
+  for (const env of [missing, { ...pro.bindings, SAASAAS_ADMISSION: 'app-matched' }]) {
+    for (const [path, method, headers] of [
+      ['/', 'GET'], ['/api/test', 'GET', assertion(pro.issue())],
+      ['/api/auth/me', 'GET'], ['/api/admin/types', 'GET', assertion('bad')],
+      ['/api/blobs', 'POST'], ['/api/test', 'OPTIONS'],
+    ]) {
+      const response = await worker.fetch(new Request(new URL(path, url), { method, headers }), env, {});
+      assert.equal(response.status, 503, path);
+      assert.match(response.headers.get('Content-Type'), /^text\/plain/);
+      assert.equal(await response.text(), 'Invalid instance admission');
+    }
+    assert.equal(log.mock.callCount(), 0);
+    await cron(env);
+    assert.equal(log.mock.callCount(), 1);
+    assert.match(log.mock.calls[0].arguments[0], /SAASAAS_ADMISSION/);
+    log.mock.resetCalls();
+  }
+  assert.deepEqual(calls, []);
+});
+
+test('a verified Pro assertion overrides Free bindings only for its own request', async () => {
+  const { request, calls } = probe();
+  const env = Object.freeze({
+    ...pro.bindings, SAASAAS_PLAN: 'free', SAASAAS_PLAN_CAPABILITIES: '', SITE_FEATURES: 'catalogueDownload',
+  });
+  await request(env, assertion(pro.issue()));
+  await request(env);
+  assert.deepEqual(calls.map(s => s.Caller?.Role.toString()), ['Owner', undefined]);
+  assert.deepEqual(calls.map(s => s.Instance.Plan.toString()), ['Pro', 'Free']);
+  assert.deepEqual(calls.map(s => hasFeature('catalogueDownload', s.Instance)), [true, false]);
+});
+
+test('ordinary sites and joined sites share the package default and respect an empty override', async () => {
+  const { request, calls, cron } = probe();
+  const ordinary = createWorker({
+    Routes: async (_, env) => { calls.push(env); return new Response(); },
+    Scheduled: async (_, env) => { calls.push(env); },
+  });
+  for (const settings of [{}, { SITE_FEATURES: '' }]) {
+    const expected = settings.SITE_FEATURES ?? 'catalogueDownload';
+    await ordinary.fetch(new Request(url), settings, {});
+    await ordinary.scheduled({}, settings, {});
+    await request({ ...pro.bindings, ...settings });
+    await cron({ ...pro.bindings, ...settings });
+    assert.equal(calls.length, 4);
+    for (const scoped of calls) assert.equal(scoped.SITE_FEATURES, expected);
+    calls.length = 0;
+  }
+});
+
+test('signed plan takes precedence, unknown plans and malformed capability lists allow nothing', async () => {
+  const { request, calls, cron } = probe();
+  const future = { ...pro.bindings, SAASAAS_PLAN: 'future' };
+  await request(future);
+  await cron(future);
+  await request(pro.bindings, assertion(pro.issue({ plan: 'future' })));
+  for (const env of calls) {
+    assert.equal(env.Instance.Plan, undefined);
+    assert.deepEqual([...env.Instance.Capabilities], []);
+  }
+  for (const value of ['catalogue-export, bad', ['catalogue-export'], undefined]) {
+    await request({ ...pro.bindings, SAASAAS_PLAN_CAPABILITIES: value });
+    assert.deepEqual([...calls.at(-1).Instance.Capabilities], []);
+  }
+  await request(future, assertion(pro.issue()));
+  const { Instance, Caller } = calls.at(-1);
+  assert.ok(Instance.Plan instanceof Plan);
+  assert.ok([...Instance.Capabilities][0] instanceof Capability);
+  assert.equal(Caller.Role.toString(), 'Owner');
+  assert.equal('Capabilities' in Caller || 'Plan' in Caller, false);
+});
+
+for (const wants of [false, true]) {
+  for (const allows of [false, true]) {
+    test(`feature / site ${wants}, plan ${allows}, same for public, signed-in, owner and cron`, async () => {
+      const { request, calls, cron } = probe();
+      const plan = allows ? { id: 'pro', capabilities: ['catalogue-export'] } : { id: 'free', capabilities: [] };
+      const local = signer(plan);
+      const env = Object.freeze({
+        ...local.bindings, SITE_LOCALE: 'en-AU',
+        SITE_FEATURES: wants ? 'extra, catalogueDownload ' : 'extra',
+      });
+      await request(env);
+      await request(env, assertion(local.issue()));
+      await request(env, assertion(local.issue({ role: 'signed-in', sub: 'visitor' })));
+      await cron(env);
+      assert.equal(calls.length, 4);
+      assert.deepEqual(calls.map(s => s.Caller?.Role.toString()), [undefined, 'Owner', 'SignedIn', undefined]);
+      for (const scoped of calls) {
+        assert.notEqual(scoped, env);
+        assert.equal(scoped.SITE_TITLE, 'Music');
+        assert.equal(scoped.SITE_LOCALE, env.SITE_LOCALE);
+        assert.equal(scoped.SITE_FEATURES, env.SITE_FEATURES);
+        assert.equal(scoped.Instance.Managed, true);
+        assert.equal(scoped.Instance.Admission.toString(), 'OwnerOnly');
+        assert.equal(hasFeature('extra', scoped.Instance), true);
+        assert.equal(hasFeature('catalogueDownload', scoped.Instance), wants && allows);
+        assert.equal(hasFeature('catalogue-export', scoped.Instance), false);
+        const run = () => {
+          assert.ok(wants && allows);
+          return Promise.resolve(new Response(null, { status: 204 }));
+        };
+        const response = await requireFeature('catalogueDownload', scoped.Instance, run);
+        assert.equal(response.status, wants && allows ? 204 : 403);
+      }
+    });
+  }
+}
+
+test('standalone public pages and cron use only the site list', async () => {
+  const { request, calls, cron } = probe();
+  for (const enabled of [false, true]) {
+    const env = { SITE_FEATURES: enabled ? 'catalogueDownload' : '' };
+    await request(env);
+    await cron(env);
+    for (const { Instance, Caller } of calls.slice(-2)) {
+      assert.equal(Caller, undefined);
+      assert.equal(Instance.Managed, false);
+      assert.equal(Instance.Admission, undefined);
+      assert.equal(Instance.Plan, undefined);
+      assert.ok([...Instance.Capabilities][0] instanceof Capability);
+      assert.equal(hasFeature('catalogueDownload', Instance), enabled);
+    }
+  }
+});

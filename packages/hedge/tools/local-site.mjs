@@ -21,6 +21,11 @@ export function previewPlan({ plans }, id) {
   return plan;
 }
 
+export function previewAdmission({ admission }, choice = admission[0]) {
+  if (!admission.includes(choice)) throw new Error('Choose a declared admission setting from ' + admission.join(', '));
+  return choice;
+}
+
 // Only the local preview wrapper answers this probe. The actual entry module
 // (including any Worker-only imports) runs in workerd, never in the build.
 const probe = 'https://hedge.invalid/__manifest';

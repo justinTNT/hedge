@@ -211,6 +211,8 @@ fi
 
 echo ""
 node --test "$ROOT/test/guest-session-runtime.test.mjs"
+echo "=== Step 1f2: Platform assertions, plans and site features ==="
+sh "$ROOT/test/Platform/run.sh"
 bash "$ROOT/test/BoundaryFixtures/run.sh"
 
 echo "=== Step 1g: Unified shell Stage 0 (client matrix + host-context probe) ==="

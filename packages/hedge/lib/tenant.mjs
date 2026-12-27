@@ -1,3 +1,20 @@
+// Only these public settings cross into HTML. The manifest, Worker and Vite
+// all start with this same list, even before an app has built its server.
+export function defaults(pkg) {
+  const title = pkg.displayName ?? pkg.name[0].toUpperCase() + pkg.name.slice(1);
+  return {
+    BASE_PATH: '', SITE_TITLE: title, ADMIN_TITLE: title + ' Admin',
+    SITE_SLUG: pkg.name, SITE_LOGO: '/public/logo.png', SITE_LOCALE: '',
+    SITE_FEATURES: pkg.siteFeatures?.join(',') ?? '', SITE_INFO_URL: '', SITE_INFO_LABEL: '',
+  };
+}
+
+const settings = Object.keys(defaults({ name: 'hedge' }));
+
+export function siteFeatures(env) {
+  return (env.SITE_FEATURES ?? '').split(',').map(name => name.trim()).filter(Boolean);
+}
+
 // Only allow local, unambiguous mount points in asset and API URLs.
 export function mount(value) {
   return /^(?:\/[A-Za-z0-9_-]+)*\/?$/.test(value) ? value.replace(/\/$/, '') : '';
@@ -13,15 +30,10 @@ export function atRoot(request, base) {
 }
 
 export function bootstrap(env, features, managed) {
-  const values = {
-    BASE_PATH: mount(env.BASE_PATH),
-    SITE_LOGO: env.SITE_LOGO,
-    SITE_SLUG: env.SITE_SLUG,
-    SITE_TITLE: env.SITE_TITLE,
-    SITE_FEATURES: features.join(','),
-    HEDGE_MANAGED_SIGN_IN: managed,
-  };
-  if (env.SITE_LOCALE) values.SITE_LOCALE = env.SITE_LOCALE;
+  const values = Object.fromEntries(settings.map(name => [name, env[name]]));
+  values.BASE_PATH = mount(env.BASE_PATH);
+  values.SITE_FEATURES = features.join(',');
+  values.HEDGE_MANAGED_SIGN_IN = managed;
   // JSON quoting protects the JS string. Escape every '<' for the HTML script tokenizer.
   const script = Object.entries(values).map(([key, value]) =>
     'window.' + key + '=' + JSON.stringify(value).replaceAll('<', '\\u003c') + ';').join('');

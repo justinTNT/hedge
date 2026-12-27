@@ -8,10 +8,10 @@ const fixture = role => ({
   role, sub: 'preview-' + role, email: [role, 'example.invalid'].join('@'),
 });
 const owner = { ...fixture('owner'), iss: 'https://platform.invalid', aud: 'local-preview' };
-const member = fixture('member');
+const signedIn = fixture('signed-in');
 const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
 
-export function signer(plan, kid = randomUUID()) {
+export function signer(plan, kid = randomUUID(), admission = 'owner-only') {
   const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const jwk = { ...publicKey.export({ format: 'jwk' }), kid, alg: 'ES256', use: 'sig' };
   return {
@@ -20,13 +20,16 @@ export function signer(plan, kid = randomUUID()) {
       SAASAAS_ASSERTION_KEYS: JSON.stringify({ keys: [jwk] }),
       SAASAAS_INSTANCE_ID: owner.aud,
       SAASAAS_ISSUER: owner.iss,
+      SAASAAS_ADMISSION: admission,
+      SAASAAS_PLAN: plan.id,
+      SAASAAS_PLAN_CAPABILITIES: plan.capabilities.join(','),
     },
     issue(changes = {}, header = {}) {
       const iat = Math.floor(Date.now() / 1000);
       const claims = {
         ...owner, iat, exp: iat + 60, plan: plan.id, capabilities: plan.capabilities, ...changes,
       };
-      const input = encode({ alg: 'ES256', kid, ...header }) + '.' + encode(claims);
+      const input = encode({ alg: 'ES256', typ: 'saasaas-assertion+jwt', kid, ...header }) + '.' + encode(claims);
       const signature = sign('sha256', Buffer.from(input), { key: privateKey, dsaEncoding: 'ieee-p1363' });
       return input + '.' + signature.toString('base64url');
     },
@@ -34,10 +37,10 @@ export function signer(plan, kid = randomUUID()) {
 }
 
 // The harness receives the public bindings directly. Signing stays in this process.
-export async function startPlatform(plan) {
-  const issuer = signer(plan);
+export async function startPlatform(plan, admission = 'owner-only') {
+  const issuer = signer(plan, undefined, admission);
   const roles = new Map([
-    ['/_hedge/owner', 'owner-test'], ['/_hedge/member', 'member-test'], ['/_hedge/anonymous', ''],
+    ['/_hedge/owner', 'owner-test'], ['/_hedge/signed-in', 'signed-in-test'], ['/_hedge/anonymous', ''],
   ]);
   const server = createServer((req, res) => {
     if (req.headers.host !== new URL(origin).host) {
@@ -66,15 +69,15 @@ export async function startPlatform(plan) {
     else delete headers.cookie;
 
     const session = sessions.length === 1 ? sessions[0] : '';
-    if (session === 'saasaas_session=owner-test' || session === 'saasaas_session=member-test') {
+    if (session === 'saasaas_session=owner-test' || (admission === 'app-matched' && session === 'saasaas_session=signed-in-test')) {
       const unsafe = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
       if (unsafe && (headers.origin !== origin ||
           (headers['sec-fetch-site'] && headers['sec-fetch-site'] !== 'same-origin'))) {
         res.writeHead(403).end();
         return;
       }
-      headers['x-saasaas-assertion'] = issuer.issue(session.endsWith('member-test')
-        ? member : {});
+      headers['x-saasaas-assertion'] = issuer.issue(session.endsWith('signed-in-test')
+        ? signedIn : {});
     }
     // An early denial may close the socket with an unread multipart body.
     // Use a new upstream connection per request, including consecutive denials.
