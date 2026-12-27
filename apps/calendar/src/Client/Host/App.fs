@@ -33,9 +33,10 @@ type Msg =
     | IdentityMsg of Identity.Msg
 
 let init () : Model * Cmd<Msg> =
+    Client.RichText.configureGuestUploads Chrome.basePath (Hedge.Tenant.hasFeature "entryImages")
     let route = Chrome.routeOf (Router.currentUrl ())
     match route with
-    | ClaimRoute ->
+    | ClaimRoute when not Hedge.Tenant.ownerOnly ->
         let claimFocus, returnTo = parseClaimFromRoute ()
         let idModel, idCmd = Identity.init claimFocus
         { Route = []; Content = CalApp.emptyHosted Models.Site.calendarFacets idModel.GuestSession; Identity = idModel },
@@ -44,7 +45,8 @@ let init () : Model * Cmd<Msg> =
         let idModel, idCmd = Identity.init None
         let content, cmd = CalApp.enterHosted ctx route (CalApp.emptyHosted Models.Site.calendarFacets idModel.GuestSession)
         { Route = route; Content = content; Identity = idModel },
-        Cmd.batch [ Cmd.map IdentityMsg idCmd; Cmd.map ContentMsg cmd ]
+        Cmd.batch [ if not Hedge.Tenant.ownerOnly then Cmd.map IdentityMsg idCmd
+                    Cmd.map ContentMsg cmd ]
 
 let private reload (model: Model) : Model * Cmd<Msg> =
     let content' = CalApp.invalidateContent model.Content
@@ -55,7 +57,7 @@ let update (msg: Msg) (model: Model) : Model * Cmd<Msg> =
     match msg with
     | UrlChanged route ->
         match route with
-        | ClaimRoute ->
+        | ClaimRoute when not Hedge.Tenant.ownerOnly ->
             let claimFocus, returnTo = parseClaimFromRoute ()
             { model with Identity = { model.Identity with PendingClaimFocus = claimFocus } },
             Cmd.batch [

@@ -7,7 +7,7 @@ open Hedge.Router
 open Server.Env
 
 [<ExportDefault>]
-let exports = createWorker {
+let exports = Hedge.Platform.createWorker PlatformConfig.platform AdminConfig.adminConfig <| fun admin -> {
     Routes = fun request env ctx ->
         let e = env :?> Env
         // Identity lifecycle (/api/auth/{identities,disconnect,revert,activate}) first; None falls through
@@ -15,8 +15,7 @@ let exports = createWorker {
         match Server.ModuleServices.identityHttp e request ctx with
         | Some p -> Some p
         | None -> Server.ModuleServices.dispatch e request ctx
-    Admin = Some (fun request env route ->
-        Hedge.Admin.handleRequest Server.AdminConfig.adminConfig request (env :?> Env) route)
+    Admin = Some admin
     OAuth = Some (fun env ->
         let e = env :?> Env
         { Secret = e.OAUTH_SECRET
@@ -39,8 +38,8 @@ let exports = createWorker {
     // Signed guest cookies (independent of OAuth), bound per request so the audience is the host. The one
     // builder Server.GuestConfig.deps is shared with the identity handlers and the entry handlers.
     GuestSession = Some (fun env request -> Server.GuestConfig.deps (env :?> Env) request)
-    // Personal entries may carry images: the guest-gated, raster-only, size-capped /api/blobs/guest.
-    AllowGuestUploads = true
+    // ModuleServices.dispatch gates guestUpload on the effective entryImages feature.
+    AllowGuestUploads = false
     Mounts = []
     BlobServing = { PrivatePrefixes = [] }
     Scheduled = None

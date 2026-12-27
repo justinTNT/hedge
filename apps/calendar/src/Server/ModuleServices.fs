@@ -16,7 +16,8 @@ open Server.Env
 /// identity is a provider account, not the anonymous fallback). No cookie → guest before the signing
 /// policy is bound, so a public read works on a deployment that has not configured GUEST_SECRET yet.
 let private viewer (env: Env) : Content.Server.Viewer.ViewerResolver =
-    Content.Server.Viewer.resolve (Server.GuestConfig.require env) (Identity.Server.signedIn env.DB)
+    if env.Instance.Admission = Some Hedge.Manifest.OwnerOnly then Content.Server.Viewer.guestOnly
+    else Content.Server.Viewer.resolve (Server.GuestConfig.require env) (Identity.Server.signedIn env.DB)
 
 /// The calendar module's Services, adapted from this app's Env.
 let calendar (env: Env) : Calendar.Services.Services =
@@ -38,6 +39,11 @@ let [<Literal>] private entryBodyCap = 64000
 let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
     let handlers = Calendar.Composition.bind (calendar env)
     match parseRoute request with
+    | POST "/api/blobs/guest" ->
+        Some (Hedge.Platform.requireFeature "entryImages" env.Instance (fun () ->
+            guestUpload (Server.GuestConfig.require env) env.BLOBS request))
+    | POST path when isExact entryWritePaths path && env.Instance.Admission = Some Hedge.Manifest.OwnerOnly ->
+        Some (Promise.lift (forbidden ()))
     | POST path when isExact entryWritePaths path ->
         Some (guestBoundedPost (Server.GuestConfig.require env) entryBodyCap (fun r -> Server.Routes.dispatch handlers r ctx) request)
     | _ -> Server.Routes.dispatch handlers request ctx
