@@ -2,10 +2,11 @@
 // all start with this same list, even before an app has built its server.
 export function defaults(pkg) {
   const title = pkg.displayName ?? pkg.name[0].toUpperCase() + pkg.name.slice(1);
+  const { slug = pkg.name, logo = '/public/logo.png', features = [] } = pkg.hedge ?? {};
   return {
     BASE_PATH: '', SITE_TITLE: title, ADMIN_TITLE: title + ' Admin',
-    SITE_SLUG: pkg.name, SITE_LOGO: '/public/logo.png', SITE_LOCALE: '',
-    SITE_FEATURES: pkg.siteFeatures?.join(',') ?? '', SITE_INFO_URL: '', SITE_INFO_LABEL: '',
+    SITE_SLUG: slug, SITE_LOGO: logo, SITE_LOCALE: '',
+    SITE_FEATURES: features.join(','), SITE_INFO_URL: '', SITE_INFO_LABEL: '',
   };
 }
 
@@ -34,6 +35,7 @@ export function bootstrap(env, features, managed) {
   values.BASE_PATH = mount(env.BASE_PATH);
   values.SITE_FEATURES = features.join(',');
   values.HEDGE_MANAGED_SIGN_IN = managed;
+  if (managed && env.SAASAAS_ADMISSION) values.HEDGE_ADMISSION = env.SAASAAS_ADMISSION;
   // JSON quoting protects the JS string. Escape every '<' for the HTML script tokenizer.
   const script = Object.entries(values).map(([key, value]) =>
     'window.' + key + '=' + JSON.stringify(value).replaceAll('<', '\\u003c') + ';').join('');

@@ -16,6 +16,13 @@ import { Color } from '@tiptap/extension-color'
 import TextStyle from '@tiptap/extension-text-style'
 import Highlight from '@tiptap/extension-highlight'
 
+// The page host decides once, before mounting any guest editors. Admin
+// and custom upload routes keep their own policy.
+let guestUploads = { basePath: '', enabled: true }
+export function configureGuestUploads(basePath, enabled) {
+    guestUploads = { basePath, enabled }
+}
+
 const editors = new Map()
 
 // Pending waitForElement polls, keyed by elementId. A poll left running after the
@@ -521,7 +528,7 @@ function createColorDropdown(editor, type, colors, container) {
 /**
  * Creates the toolbar with all formatting options.
  */
-function createToolbar(editor, container) {
+function createToolbar(editor, container, allowUploads) {
     const toolbar = document.createElement('div')
     toolbar.className = 'hamlet-rt-toolbar'
 
@@ -548,7 +555,7 @@ function createToolbar(editor, container) {
                     editor.chain().focus().unsetLink().run()
                 }
             }, active: () => editor.isActive('link'), title: 'Link' },
-            { label: '🖼', cmd: () => {
+            ...(allowUploads ? [{ label: '🖼', cmd: () => {
                 const input = document.createElement('input')
                 input.type = 'file'
                 input.accept = 'image/*'
@@ -558,7 +565,7 @@ function createToolbar(editor, container) {
                     uploadAndInsertImage(editor, file, container)
                 }
                 input.click()
-            }, active: () => false, title: 'Image' },
+            }, active: () => false, title: 'Image' }] : []),
         ],
         // Headings
         [
@@ -660,6 +667,8 @@ function createToolbar(editor, container) {
  * @returns {Editor|null} The TipTap editor instance, or null if container not found
  */
 export function createRichTextEditor({ elementId, initialContent, onChange, uploadEndpoint, onClose }) {
+    const guest = uploadEndpoint === '/api/blobs/guest'
+    const allowUploads = !guest || guestUploads.enabled
     const container = document.getElementById(elementId)
     if (!container) {
         console.warn(`[hamlet-rt] Container not found: ${elementId}`)
@@ -735,6 +744,7 @@ export function createRichTextEditor({ elementId, initialContent, onChange, uplo
                 const files = getImageFiles(event.dataTransfer)
                 if (files.length === 0) return false
                 event.preventDefault()
+                if (!allowUploads) return true
 
                 const coords = view.posAtCoords({ left: event.clientX, top: event.clientY })
                 const insertPos = coords ? coords.pos : view.state.selection.anchor
@@ -748,6 +758,7 @@ export function createRichTextEditor({ elementId, initialContent, onChange, uplo
                 const files = getImageFiles(event.clipboardData)
                 if (files.length === 0) return false
                 event.preventDefault()
+                if (!allowUploads) return true
 
                 for (const file of files) {
                     uploadAndInsertImage(editor, file, container)
@@ -764,12 +775,12 @@ export function createRichTextEditor({ elementId, initialContent, onChange, uplo
 
     container.classList.add('hamlet-rt-editor')
     if (uploadEndpoint) {
-        container._hamletUploadEndpoint = uploadEndpoint
+        container._hamletUploadEndpoint = guest ? guestUploads.basePath + uploadEndpoint : uploadEndpoint
     }
     if (onClose) {
         container._hamletOnClose = onClose
     }
-    createToolbar(editor, container)
+    createToolbar(editor, container, allowUploads)
     container.appendChild(editorEl)
 
     editors.set(elementId, editor)

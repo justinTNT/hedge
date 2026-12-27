@@ -1,3 +1,6 @@
+import { guestUpload, isHttps } from './dist/packages/hedge/src/Hedge/Router.js';
+import { BridgePolicy, configFor, keyringFrom, RequireResult } from './dist/packages/hedge/src/Hedge/GuestSession.js';
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,6 +11,19 @@ import { createWorker } from './dist/packages/hedge/src/Hedge/Site.js';
 import { platform, Plan, Capability } from './dist/PlatformConfig.js';
 import { adminConfig } from './dist/AdminConfig.js';
 import { signer } from '../../packages/hedge/tools/local-platform.mjs';
+import { defaults } from '../../packages/hedge/lib/tenant.mjs';
+
+test('hedge defaults preserve an empty theme and the top-level display name', () => {
+  const pkg = { name: 'demo', displayName: 'Demo site' };
+  const ordinary = defaults(pkg);
+  assert.equal(ordinary.SITE_SLUG, 'demo');
+  assert.equal(ordinary.SITE_LOGO, '/public/logo.png');
+  assert.equal(ordinary.SITE_FEATURES, '');
+  const hedge = { slug: '', logo: '', features: ['entryImages', 'extra'] };
+  assert.deepEqual(defaults({ ...pkg, hedge }), {
+    ...ordinary, SITE_TITLE: 'Demo site', SITE_SLUG: '', SITE_LOGO: '', SITE_FEATURES: 'entryImages,extra',
+  });
+});
 
 const fixture = name => readFileSync(new URL('fixtures/assertion-' + name + '.json', import.meta.url), 'utf8');
 const { issuer, instanceId, cases } = JSON.parse(fixture('tokens'));
@@ -209,5 +225,72 @@ test('standalone public pages and cron use only the site list', async () => {
       assert.ok([...Instance.Capabilities][0] instanceof Capability);
       assert.equal(hasFeature('catalogueDownload', Instance), enabled);
     }
+  }
+});
+
+test('owner-only closes framework and app guest routes before binding guest secrets', async () => {
+  const { worker, calls } = probe();
+  for (const [method, path] of [
+    ['GET', '/api/auth/me'], ['GET', '/api/auth/identities'], ['POST', '/api/auth/activate'],
+    ['GET', '/api/auth/github/login'], ['POST', '/api/blobs/guest'],
+  ]) {
+    const req = new Request(new URL(path, url), { method, headers: assertion(pro.issue()) });
+    const response = await worker.fetch(req, pro.bindings, {});
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.has('Set-Cookie'), false);
+  }
+  assert.deepEqual(calls, []);
+});
+
+test('both guest upload paths require a cookie before multipart parsing', async () => {
+  const makeRequest = () => new Request(new URL('/api/blobs/guest', url), { method: 'POST', body: 'unread' });
+  const req = makeRequest();
+  const response = await guestUpload(async () => new RequireResult(1, []), {}, req);
+  assert.equal(response.status, 401);
+  assert.equal(req.bodyUsed, false);
+  const worker = createWorker({
+    AllowGuestUploads: true, GuestSession: () => ({ Now: () => 0 }),
+    Routes: () => assert.fail('automatic guest uploads must still precede app routing'),
+  });
+  assert.equal((await worker.fetch(makeRequest(), {}, {})).status, 401);
+});
+
+test('email links and completion keep the public origin and a validated mount, once', async () => {
+  const secret = randomUUID();
+  const stateSecret = randomUUID();
+  let link;
+  let destination;
+  const worker = createWorker({
+    GuestSession: (_, req) => ({
+      Config: configFor('k1', secret, new URL(req.url).hostname, keyringFrom('')),
+      Bridge: new BridgePolicy(0, []), Now: () => Math.floor(Date.now() / 1000),
+      NewGuestId: randomUUID, Secure: isHttps(req),
+    }),
+    OAuth: () => ({
+      Secret: stateSecret,
+      SendEmail: async msg => {
+        link = new URL(msg.Text.split(/\s+/)[2]);
+        return { tag: 0 };
+      },
+      OnOAuthComplete: async () => ({ RedirectUrl: destination }),
+    }),
+  });
+  for (const [base, prefix, path] of [
+    ['/club/', '/club', '/auth/claim?x=1'], ['/club', '/club', '/club/next'],
+    ['//bad.invalid', '', '/auth/claim'], ['/club', '/club', '/clubhouse'],
+  ]) {
+    destination = path;
+    const env = { BASE_PATH: base };
+    const origin = 'https://site.invalid:8795';
+    const sent = await worker.fetch(new Request(origin + prefix + '/api/auth/email', {
+      method: 'POST', body: JSON.stringify({ email: [randomUUID(), 'example.invalid'].join('@') }),
+    }), env, {});
+    assert.equal(sent.status, 200);
+    assert.equal(link.origin + link.pathname, origin + prefix + '/api/auth/email/verify');
+    const cookie = sent.headers.get('Set-Cookie');
+    assert.match(cookie, /; Secure/);
+    const verified = await worker.fetch(new Request(link, { headers: { cookie: cookie.split(';')[0] } }), env, {});
+    assert.equal(verified.status, 302);
+    assert.equal(verified.headers.get('Location'), path.startsWith('/club/') ? path : prefix + path);
   }
 });

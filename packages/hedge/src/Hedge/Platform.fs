@@ -76,7 +76,10 @@ let build (config: Manifest.Config<'plan, 'cap>) (admin: Admin.AdminConfig<'env>
                         env?Caller <- Some owner
                     | _ -> ()
                 | _ -> ()
-                return Ok (managed, enabled)
+                match admission, request with
+                | Some Manifest.OwnerOnly, Some req when Router.isGuestRoute req ->
+                    return Error (Router.notFound ())
+                | _ -> return Ok (managed, enabled)
         }
     let prepare request (env: obj) =
         if not (Assertion.configured env) then populate None request env

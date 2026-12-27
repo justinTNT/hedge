@@ -4,6 +4,8 @@ open Fable.Core
 open Fable.Core.JsInterop
 open Hedge.Workers
 
+[<Import("mount", "../../lib/tenant.mjs")>]
+let private mount (value: string) : string = jsNative
 [<Import("atRoot", "../../lib/tenant.mjs")>]
 let atRoot (request: WorkerRequest) (basePath: string) : WorkerRequest = jsNative
 [<Import("render", "../../lib/tenant.mjs")>]
@@ -50,7 +52,8 @@ let internal createWith (prepare: WorkerRequest option -> obj -> JS.Promise<Resu
     let fetch (request: WorkerRequest) (env: obj) (ctx: ExecutionContext) =
         promise {
             let scoped = scope Manifest.defaults env
-            let routed = atRoot request scoped?BASE_PATH
+            scoped?HedgeMount <- mount scoped?BASE_PATH
+            let routed = atRoot request scoped?HedgeMount
             let! prepared = prepare (Some routed) scoped
             match prepared with
             | Error response -> return response

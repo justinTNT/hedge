@@ -44,7 +44,7 @@ function previewEntry(main, app) {
   ` } };
 }
 
-export function localSite(app, manifest) {
+export function localSite(app, manifest, handleStructuredLogs) {
   const require = createRequire(resolve(app, 'package.json'));
   const { Miniflare, convertV4MiniflareOptions } = require('miniflare');
   const { buildSync } = require('esbuild');
@@ -65,7 +65,7 @@ export function localSite(app, manifest) {
   async function withSite(bindings, run) {
     const mf = new Miniflare(convertV4MiniflareOptions({
       host: '127.0.0.1', port: 8796, cf: false, telemetry: { enabled: false },
-      ...workerOptions, modules: true, script: bundle.outputFiles[0].text,
+      ...workerOptions, handleStructuredLogs, modules: true, script: bundle.outputFiles[0].text,
       bindings: { ...workerOptions.bindings, ...bindings },
     }));
     try {

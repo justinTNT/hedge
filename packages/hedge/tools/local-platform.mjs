@@ -37,13 +37,16 @@ export function signer(plan, kid = randomUUID(), admission = 'owner-only') {
 }
 
 // The harness receives the public bindings directly. Signing stays in this process.
-export async function startPlatform(plan, admission = 'owner-only') {
+export async function startPlatform(plan, admission = 'owner-only', publicOrigin = origin) {
+  // A fixed test origin can model TLS termination and a mapped hostname.
+  // Keep the listener and upstream on loopback and reject all other hosts.
+  const host = new URL(publicOrigin).host;
   const issuer = signer(plan, undefined, admission);
   const roles = new Map([
     ['/_hedge/owner', 'owner-test'], ['/_hedge/signed-in', 'signed-in-test'], ['/_hedge/anonymous', ''],
   ]);
   const server = createServer((req, res) => {
-    if (req.headers.host !== new URL(origin).host) {
+    if (req.headers.host !== host || !req.url.startsWith('/')) {
       res.writeHead(403).end();
       return;
     }
@@ -59,7 +62,12 @@ export async function startPlatform(plan, admission = 'owner-only') {
     const headers = { ...req.headers };
     delete headers['x-saasaas-assertion'];
     delete headers['x-admin-key'];
-    delete headers.host;
+    // Same transport metadata as Miniflare.dispatchFetch. Never accept
+    // client overrides. The Worker needs only request.url and Host.
+    for (const name of Object.keys(headers)) {
+      if (name.startsWith('mf-')) delete headers[name];
+    }
+    headers['mf-original-url'] = publicOrigin + req.url;
     delete headers.connection;
     delete headers['keep-alive'];
     const cookies = (headers.cookie ?? '').split(';').map(c => c.trim());
@@ -71,7 +79,7 @@ export async function startPlatform(plan, admission = 'owner-only') {
     const session = sessions.length === 1 ? sessions[0] : '';
     if (session === 'saasaas_session=owner-test' || (admission === 'app-matched' && session === 'saasaas_session=signed-in-test')) {
       const unsafe = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
-      if (unsafe && (headers.origin !== origin ||
+      if (unsafe && (headers.origin !== publicOrigin ||
           (headers['sec-fetch-site'] && headers['sec-fetch-site'] !== 'same-origin'))) {
         res.writeHead(403).end();
         return;

@@ -6,6 +6,10 @@ open Fable.Core
 let commentEditorId = "comment-editor"
 let ownerCommentEditorId = "owner-comment-editor"
 
+/// Configure the standard guest endpoint before mounting hosted editors.
+[<Emit("window.HedgeRT.configureGuestUploads($0, $1)")>]
+let configureGuestUploads (basePath: string) (enabled: bool) : unit = jsNative
+
 // Editor lifecycle (deferred — waits for DOM element to appear)
 
 [<Emit("window.HedgeRT.waitForElement($0, function() { window.HedgeRT.createRichTextEditor({ elementId: $0, initialContent: $1, onChange: null }); })")>]

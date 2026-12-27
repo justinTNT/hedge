@@ -1,11 +1,13 @@
 module Hedge.Tenant
 
-// Per-tenant config, delivered to the client at build time: the app's
-// vite siteConfig plugin injects window.SITE_* (and stamps body.tenant-<slug>),
-// and this reads them into one typed accessor. Per-tenant *behaviour* gates on a
-// feature flag (Tenant.hasFeature "x") rather than hardcoded tenant-slug checks.
+// Read the public settings injected by the Worker or Vite.
+// Use Tenant.hasFeature for behaviour and the slug for styling.
 
 open Fable.Core
+
+/// Public-page hint only. The router and host enforce admission server-side.
+[<Emit("window.HEDGE_ADMISSION === 'owner-only'")>]
+let ownerOnly : bool = jsNative
 
 type TenantConfig = {
     Slug: string

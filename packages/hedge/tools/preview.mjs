@@ -1,4 +1,5 @@
 // Loopback only. Nothing persists after Ctrl-C.
+import { randomBytes } from 'node:crypto';
 import { localSite, previewAdmission, previewManifest, previewPlan } from './local-site.mjs';
 import { origin, startPlatform } from './local-platform.mjs';
 
@@ -12,7 +13,12 @@ const stop = new Promise(resolve => {
 });
 const platform = await startPlatform(plan, admission);
 try {
-  await withSite(platform.bindings, async () => {
+  const visitors = admission === 'app-own' ? {
+    GUEST_SECRET: randomBytes(32).toString('hex'),
+    OAUTH_SECRET: randomBytes(32).toString('hex'),
+    EMAIL_PROVIDER: 'stub',
+  } : {};
+  await withSite({ ...platform.bindings, ...visitors }, async () => {
     console.log('Hedge preview on plan ' + plan.id);
     console.log('Admission: ' + admission);
     const roles = admission === 'app-matched' ? ['owner', 'signed-in', 'anonymous'] : ['owner', 'anonymous'];
