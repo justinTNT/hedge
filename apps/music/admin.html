@@ -8,6 +8,11 @@
 </head>
 <body>
     <div id="app"></div>
+    <div class="admin-app" id="catalogue" hidden>
+      <button type="button">Download catalogue (owner)</button>
+      <span role="status"></span>
+    </div>
+    <script type="module" src="/catalogue.js"></script>
     <script data-hedge-owner-key>
       var m = window.location.hash.match(/key=([^&]*)/);
       if (m) {

@@ -4,6 +4,7 @@ open Fable.Core
 open Thoth.Json
 open Hedge.Workers
 open Hedge.Router
+open Hedge.Platform
 open Codecs
 open Models.Api
 open Server.Env
@@ -55,9 +56,10 @@ let getAlbums (env: Env) : JS.Promise<WorkerResponse> =
     }
 
 let exportCatalogue (env: Env) =
-    Hedge.Platform.requireCapability PlatformConfig.CatalogueExport env.Caller (fun caller ->
-        promise {
-            let! items = catalogue env
-            let export : ExportCatalogue.Response = { ExportedBy = caller.UserId; Albums = items }
-            return Hedge.Codec.encode export |> Encode.toString 0 |> okJson
-        })
+    requireOwner env.Caller (fun caller ->
+        requireFeature "catalogueDownload" env.Instance (fun () ->
+            promise {
+                let! items = catalogue env
+                let export : ExportCatalogue.Response = { ExportedBy = caller.UserId; Albums = items }
+                return Hedge.Codec.encode export |> Encode.toString 0 |> okJson
+            }))
