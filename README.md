@@ -19,7 +19,7 @@ packages/
 │   │                 #   Schema, Validate, Codec, Router, Workers, OAuth,
 │   │                 #   Admin (schema-driven CRUD), EventHub/Events (WS)
 │   ├── src/Admin/    # Generic admin client + admin.css baseline
-│   ├── src/Gen/      # The code generator (Program.fs) + Scaffold.fs
+│   ├── src/Gen/      # The code generator (its files listed in Gen.props) + Scaffold.fs
 │   ├── src/Client/   # Shared client helpers: Api.fs (HTTP), GuestSession.fs
 │   └── tools/        # check_sql.py (SQL-vs-schema drift checker)
 ├── modules/          # Composable content modules (shared across apps)
