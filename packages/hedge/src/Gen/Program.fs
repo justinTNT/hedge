@@ -1727,16 +1727,29 @@ let wranglerQuery (remote: bool) (dbName: string) (sql: string) : Text.Json.Json
     | Some results -> [| for i in 0 .. results.GetArrayLength() - 1 -> results.[i] |]
     | None -> failwithf "wrangler JSON had no 'results' array. Payload:\n%s" jsonText
 
-let getCurrentTables (remote: bool) (dbName: string) : string list =
-    let rows = wranglerQuery remote dbName "SELECT name FROM sqlite_master WHERE type='table'"
+/// The database a diff reads, as the one thing the diff asks of it: the rows a statement returns.
+/// `wranglerQuery remote dbName` is a D1; `sqliteQuery file` is a SQLite file (a copy of one, or a
+/// test's), so the same diff can be run and its migration rehearsed without a D1.
+type Query = string -> Text.Json.JsonElement array
+
+let sqliteQuery (file: string) : Query =
+    fun sql ->
+        let output = execProcess "sqlite3" (sprintf "-json \"%s\" \"%s\"" file (sql.Replace("\"", "\\\"")))
+        if String.IsNullOrWhiteSpace output then [||]
+        else
+            let doc = Text.Json.JsonDocument.Parse(output)
+            [| for i in 0 .. doc.RootElement.GetArrayLength() - 1 -> doc.RootElement.[i] |]
+
+let getCurrentTables (query: Query) : string list =
+    let rows = query "SELECT name FROM sqlite_master WHERE type='table'"
     rows
     |> Array.map (fun r -> r.GetProperty("name").GetString())
     |> Array.filter (fun n ->
         not (n.StartsWith("d1_") || n.StartsWith("sqlite_") || n.StartsWith("_cf_")))
     |> Array.toList
 
-let getTableColumns (remote: bool) (dbName: string) (tableName: string) : ColInfo list =
-    let rows = wranglerQuery remote dbName (sprintf "PRAGMA table_info(%s)" tableName)
+let getTableColumns (query: Query) (tableName: string) : ColInfo list =
+    let rows = query (sprintf "PRAGMA table_info(%s)" tableName)
     rows
     |> Array.map (fun r ->
         { ColName = r.GetProperty("name").GetString()
@@ -1747,17 +1760,19 @@ let getTableColumns (remote: bool) (dbName: string) (tableName: string) : ColInf
 
 /// Current foreign keys of a table as a set of (fromColumn, referencedTable), for
 /// diffing against the model's desired FKs (a change needs a table rebuild).
-let getTableForeignKeys (remote: bool) (dbName: string) (tableName: string) : Set<string * string> =
-    wranglerQuery remote dbName (sprintf "PRAGMA foreign_key_list(%s)" tableName)
+let getTableForeignKeys (query: Query) (tableName: string) : Set<string * string> =
+    query (sprintf "PRAGMA foreign_key_list(%s)" tableName)
     |> Array.map (fun r -> r.GetProperty("from").GetString(), r.GetProperty("table").GetString())
     |> Set.ofArray
 
-/// Current Gen-managed index names (idx_*) of a table; sqlite auto-indexes are ignored.
-let getTableIndexNames (remote: bool) (dbName: string) (tableName: string) : Set<string> =
-    wranglerQuery remote dbName (sprintf "PRAGMA index_list(%s)" tableName)
+/// Current Gen-managed indexes (idx_*) of a table as (name, unique); sqlite auto-indexes are
+/// ignored. Uniqueness is part of what an index is: a plain index and a unique one over the same
+/// column share a name, so a diff by name alone would never see the one become the other.
+let getTableIndexes (query: Query) (tableName: string) : Set<string * bool> =
+    query (sprintf "PRAGMA index_list(%s)" tableName)
     |> Array.choose (fun r ->
         let name = r.GetProperty("name").GetString()
-        if name.StartsWith "idx_" then Some name else None)
+        if name.StartsWith "idx_" then Some (name, r.GetProperty("unique").GetInt32() = 1) else None)
     |> Set.ofArray
 
 // ============================================================
@@ -1805,8 +1820,10 @@ let desiredForeignKeys (m: TableMeta) (metasByName: Map<string, TableMeta>) : Se
             | _ -> None))
     |> Set.ofList
 
-/// The Gen-managed index names the model expects (the same list schema.sql is generated from).
-let desiredIndexNames (m: TableMeta) : Set<string> = managedIndexes m |> List.map fst |> Set.ofList
+/// The Gen-managed indexes the model expects, as (name, unique): the same list schema.sql is
+/// generated from.
+let desiredIndexes (m: TableMeta) : Set<string * bool> =
+    managedIndexes m |> List.map (fun (name, create) -> name, create.StartsWith "CREATE UNIQUE ") |> Set.ofList
 
 // ============================================================
 // Migration SQL generation
@@ -1819,7 +1836,9 @@ let generateAddColumnSql (tableName: string) (col: string) (typ: string) (notNul
     else
         sprintf "ALTER TABLE %s ADD COLUMN %s %s;" tableName col typ
 
-let generateRecreateTableSql (m: TableMeta) (currentCols: ColInfo list) (metasByName: Map<string, TableMeta>) : string =
+/// `columnsNow` is the columns a table has at this point of the migration, or None if it is not in
+/// the database yet (a table the same migration goes on to create has no rows to carry).
+let generateRecreateTableSql (m: TableMeta) (columnsNow: TableMeta -> Set<string> option) (metasByName: Map<string, TableMeta>) : string =
     // Point a table's OWN self-referential FK at its <t>_new during the rebuild window.
     // generateCreateTable emits self-FKs as `REFERENCES <table>(...)`; the trailing "("
     // guards against prefix collisions (REFERENCES item( never matches REFERENCES items().
@@ -1844,25 +1863,25 @@ let generateRecreateTableSql (m: TableMeta) (currentCols: ColInfo list) (metasBy
           yield sprintf "ALTER TABLE %s_new RENAME TO %s;" t.TableName t.TableName
           yield! generateIndexes t ]
 
-    let currentColNames = currentCols |> List.map (fun c -> c.ColName) |> Set.ofList
     // For each schema column: copy it when the source table has it. If the schema
     // ADDS a NOT NULL column the source lacks, seed a default in the SELECT (it
     // can't be backfilled) so the populate INSERT never violates NOT NULL — the
     // old code silently omitted such columns, producing a broken migration. New
-    // nullable/PK columns are omitted and default to NULL.
-    let insertCols = ResizeArray<string>()
-    let selectExprs = ResizeArray<string>()
-    for f in m.DbFields do
-        let col = toSnakeCase f.Name
-        if currentColNames |> Set.contains col then
-            insertCols.Add col
-            selectExprs.Add col
-        elif not (isNullable f) && not (isPrimaryKey f) then
-            insertCols.Add col
-            selectExprs.Add (if sqlType f.Type = "TEXT" then "''" else "0")
-
-    let colList = insertCols |> String.concat ", "
-    let selList = selectExprs |> String.concat ", "
+    // nullable/PK columns are omitted and default to NULL. A column the source has and
+    // the schema does not is left behind: planMigration lets that happen only when asked.
+    let copying (t: TableMeta) : string * string =
+        let have = columnsNow t |> Option.defaultValue Set.empty
+        let insertCols = ResizeArray<string>()
+        let selectExprs = ResizeArray<string>()
+        for f in t.DbFields do
+            let col = toSnakeCase f.Name
+            if have.Contains col then
+                insertCols.Add col
+                selectExprs.Add col
+            elif not (isNullable f) && not (isPrimaryKey f) then
+                insertCols.Add col
+                selectExprs.Add (if sqlType f.Type = "TEXT" then "''" else "0")
+        String.concat ", " insertCols, String.concat ", " selectExprs
 
     // Tables that reference m: DROPping a populated parent orphans their rows, which the
     // deferred check catches at COMMIT (a clean foreign_key_check notwithstanding). Rebuild
@@ -1870,7 +1889,9 @@ let generateRecreateTableSql (m: TableMeta) (currentCols: ColInfo list) (metasBy
     // the parent while it's rebuilt, then recreate the children from their snapshots. A
     // self-FK on m alone (the estate's real trigger: comments.parent_id) needs no children,
     // just the rewrite above.
-    let allMetas = metasByName |> Map.toList |> List.map snd |> List.distinctBy (fun t -> t.TableName)
+    let allMetas =
+        metasByName |> Map.toList |> List.map snd |> List.distinctBy (fun t -> t.TableName)
+        |> List.filter (fun t -> (columnsNow t).IsSome)
     let referencesTable (t: TableMeta) (target: string) =
         desiredForeignKeys t metasByName |> Set.exists (fun (_, r) -> r = target)
     let children =
@@ -1919,13 +1940,14 @@ let generateRecreateTableSql (m: TableMeta) (currentCols: ColInfo list) (metasBy
         lines.Add(sprintf "DROP TABLE %s;" c.TableName)
 
     // Rebuild the parent from its live table (with the NOT-NULL-seeding column mapping).
+    let colList, selList = copying m
     lines.AddRange(rebuildOne m m.TableName colList selList)
 
-    // Recreate each child from its snapshot (children are assumed in sync with their model;
-    // their own schema drift is handled by their own recreate, not here).
+    // Recreate each child from its snapshot, by the same mapping: a child comes out of its
+    // parent's rebuild as its own model has it (columns, FKs, indexes), whatever it was before.
     for c in children do
-        let childCols = c.DbFields |> List.map (fun f -> toSnakeCase f.Name) |> String.concat ", "
-        lines.AddRange(rebuildOne c (sprintf "%s_bak" c.TableName) childCols childCols)
+        let childCols, childSel = copying c
+        lines.AddRange(rebuildOne c (sprintf "%s_bak" c.TableName) childCols childSel)
 
     lines |> String.concat "\n"
 
@@ -1964,88 +1986,258 @@ let writeMigration (sql: string) : string =
 // Migrate command
 // ============================================================
 
-let runMigrate (metas: TableMeta list) (dryRun: bool) (remote: bool) =
+/// What the person running migrate says about the change, because the model cannot say it: once a
+/// field is renamed, the old database and the new model look exactly as they would had one field
+/// been deleted and another added. `--rename table.column=new_column` keeps the column's values
+/// under the new name; `--drop table.column` lets them go. Told neither, migrate writes nothing
+/// (planMigration), so no migration discards a column that nobody asked it to.
+type Intent =
+    { Renames: (string * string * string) list   // table, the column as the database has it, as the model has it
+      Drops: Set<string * string> }              // table, column
+
+let parseIntent (argv: string array) : Intent =
+    let valuesOf (flag: string) (shape: string) =
+        [ for i in 0 .. argv.Length - 1 do
+            if argv.[i] = flag then
+                if i + 1 >= argv.Length || argv.[i + 1].StartsWith "--" then
+                    failwithf "%s needs a value: %s %s" flag flag shape
+                yield argv.[i + 1] ]
+    let column (flag: string) (text: string) =
+        match text.Split('.') with
+        | [| table; column |] when table <> "" && column <> "" -> table, column
+        | _ -> failwithf "%s %s: expected table.column" flag text
+    { Renames =
+        valuesOf "--rename" "table.column=new_column"
+        |> List.map (fun value ->
+            match value.Split('=') with
+            | [| from; into |] when into <> "" && not (into.Contains ".") ->
+                let table, column = column "--rename" from
+                table, column, into
+            | _ -> failwithf "--rename %s: expected table.column=new_column" value)
+      Drops = valuesOf "--drop" "table.column" |> List.map (column "--drop") |> Set.ofList }
+
+type Plan =
+    | UpToDate                 // the database already matches the model
+    | Migration of string      // the SQL that takes it there
+    | Refused of string list   // why nothing was written, as lines to print
+
+/// The migration that takes the database `query` reads to the model, or the reason there is none,
+/// and what there is to tell whoever ran it. Renames go first, as plain RENAME COLUMN statements,
+/// and the rest is diffed against the database as it will then be: so a rename costs no rebuild,
+/// and a rebuild later in the same migration (the table's own, or its parent's, which snapshots
+/// it) copies the column by the name it has by then.
+let planMigration (query: Query) (metas: TableMeta list) (intent: Intent) (header: string) : Plan * string list =
     let metasByName = metas |> List.map (fun m -> m.DisplayName, m) |> Map.ofList
+    let currentTables = getCurrentTables query
+    let currentTableSet = currentTables |> Set.ofList
+    let modelTables = metas |> List.map (fun m -> m.TableName) |> Set.ofList
+
+    let unmeant = ResizeArray<string>()   // something said that the database or the model contradicts
+    let losses = ResizeArray<string>()    // values that would go without anyone having said so
+    let notes = ResizeArray<string>()
+    let renames = ResizeArray<string>()
+    let drops = ResizeArray<string>()     // columns left behind because that was asked
+    let parts = ResizeArray<string>()
+
+    for (table, column, into) in intent.Renames do
+        if not (modelTables.Contains table) then
+            unmeant.Add(sprintf "--rename %s.%s=%s: the model has no table %s." table column into table)
+    for (table, column) in intent.Drops do
+        if not (modelTables.Contains table) then
+            unmeant.Add(sprintf "--drop %s.%s: the model has no table %s." table column table)
+
+    // First, every table that is already there: what was said of it, what would change, and
+    // whether anything would be lost. Nothing is written yet, because what one table needs can
+    // already have been done by the time its turn comes (a parent's rebuild carries its children).
+    let pending = Collections.Generic.Dictionary<string, Set<string> * ColumnChange list * bool * Set<string * bool> * Set<string * bool>>()
+    for m in metas |> List.filter (fun m -> currentTableSet.Contains m.TableName) do
+        let t = m.TableName
+        let liveCols = getTableColumns query t
+        let live = liveCols |> List.map (fun c -> c.ColName) |> Set.ofList
+        let desired = m.DbFields |> List.map (fun f -> toSnakeCase f.Name) |> Set.ofList
+
+        // What was said of this table's columns, held against both sides before it is believed.
+        let mutable renamed : Map<string, string> = Map.empty
+        for (_, column, into) in intent.Renames |> List.filter (fun (table, _, _) -> table = t) do
+            let said = sprintf "--rename %s.%s=%s" t column into
+            if not (desired.Contains into) then
+                unmeant.Add(sprintf "%s: the model's %s has no column %s." said t into)
+            elif desired.Contains column then
+                unmeant.Add(sprintf "%s: %s is still in the model, so it has not been renamed." said column)
+            elif live.Contains column && live.Contains into then
+                unmeant.Add(sprintf "%s: the database has both columns already." said)
+            elif renamed |> Map.exists (fun from target -> from = column || target = into) then
+                unmeant.Add(sprintf "%s: said twice, or two columns renamed to one." said)
+            elif live.Contains column then
+                renamed <- renamed |> Map.add column into
+            elif live.Contains into then
+                notes.Add(sprintf "%s.%s is already called %s in this database: nothing to rename." t column into)
+            else
+                unmeant.Add(sprintf "%s: the database's %s has no column %s." said t column)
+        let nameNow (column: string) = renamed |> Map.tryFind column |> Option.defaultValue column
+        for KeyValue(column, into) in renamed do
+            renames.Add(sprintf "ALTER TABLE %s RENAME COLUMN %s TO %s;" t column into)
+
+        // From here the table is read as it will be once the renames above have run.
+        let currentCols = liveCols |> List.map (fun c -> { c with ColName = nameNow c.ColName })
+        let changes = diffTable m currentCols
+        let added = changes |> List.choose (function AddColumn(col, typ, _) -> Some (col, typ) | _ -> None)
+
+        for change in changes do
+            match change with
+            | DropColumn col when intent.Drops.Contains (t, col) ->
+                notes.Add(sprintf "%s.%s is dropped and its values discarded, as asked." t col)
+                drops.Add(sprintf "--   %s.%s" t col)
+            | DropColumn col ->
+                let typeOf =
+                    currentCols |> List.tryFind (fun c -> c.ColName = col)
+                    |> Option.map (fun c -> c.ColType.ToUpper()) |> Option.defaultValue ""
+                // A column the model adds may be this one under a new name: one of its type first.
+                let sameType, others = added |> List.partition (fun (_, typ) -> typ.ToUpper() = typeOf)
+                losses.Add(sprintf "  %s.%s is in the database and not in the model: its values would be discarded." t col)
+                for (into, _) in sameType @ others do
+                    losses.Add(sprintf "      to keep them as %s:  --rename %s.%s=%s" into t col into)
+                losses.Add(sprintf "      to let them go:  --drop %s.%s" t col)
+            | _ -> ()
+        for (_, column) in intent.Drops |> Set.filter (fun (table, _) -> table = t) do
+            if renamed.ContainsKey column then
+                unmeant.Add(sprintf "--drop %s.%s: that column is being renamed, not dropped." t column)
+            elif desired.Contains column then
+                unmeant.Add(sprintf "--drop %s.%s: the model still has that column." t column)
+            elif not (live.Contains column) then
+                notes.Add(sprintf "%s.%s is not in this database: nothing to drop." t column)
+
+        // Beyond columns, diff the model's FKs and Gen-managed indexes against the
+        // live table — otherwise a FK/unique/index change silently produces no
+        // migration (schema evolution weaker than generation).
+        let fkChanged =
+            (getTableForeignKeys query t |> Set.map (fun (from, target) -> nameNow from, target))
+            <> desiredForeignKeys m metasByName
+        let currentIdx = getTableIndexes query t
+        let desiredIdx = desiredIndexes m
+        pending.[t] <-
+            (currentCols |> List.map (fun c -> c.ColName) |> Set.ofList, changes, fkChanged,
+             Set.difference desiredIdx currentIdx, Set.difference currentIdx desiredIdx)
+
+    // Then the statements, parents before children. A table that a rebuild has already brought to
+    // its model (its own, or its parent's) has nothing left to do, and its columns are the model's.
+    let rebuilt = Collections.Generic.HashSet<string>()
+    let columnsNow (t: TableMeta) : Set<string> option =
+        if rebuilt.Contains t.TableName then Some (t.DbFields |> List.map (fun f -> toSnakeCase f.Name) |> Set.ofList)
+        else
+            match pending.TryGetValue t.TableName with
+            | true, (columns, _, _, _, _) -> Some columns
+            | _ -> None
+    for m in topoSort metas metasByName do
+        let t = m.TableName
+        match pending.TryGetValue t with
+        | false, _ ->
+            parts.Add(sprintf "-- New table: %s" t)
+            parts.Add(generateCreateTable m metasByName)
+            for idx in generateIndexes m do
+                parts.Add(idx)
+            parts.Add("")
+        | true, _ when rebuilt.Contains t -> ()
+        | true, (_, changes, fkChanged, idxToAdd, idxToDrop) ->
+            let hasOnlyAdds =
+                not changes.IsEmpty && (changes |> List.forall (function AddColumn _ -> true | _ -> false))
+            // Column type/drop changes OR any FK change need a full rebuild (SQLite
+            // can't ALTER a constraint); the rebuild also restores the right indexes.
+            let needsRecreate = (not changes.IsEmpty && not hasOnlyAdds) || fkChanged
+
+            if needsRecreate || not changes.IsEmpty || not idxToAdd.IsEmpty || not idxToDrop.IsEmpty then
+                parts.Add(sprintf "-- Changes to %s" t)
+
+                if needsRecreate then
+                    // Rebuild reconciles columns, FKs, and indexes in one step, for the table and
+                    // for every table that references it.
+                    parts.Add(generateRecreateTableSql m columnsNow metasByName)
+                    rebuilt.Add t |> ignore
+                    for child in metas do
+                        if pending.ContainsKey child.TableName
+                           && (desiredForeignKeys child metasByName |> Set.exists (fun (_, target) -> target = t)) then
+                            rebuilt.Add child.TableName |> ignore
+                else
+                    // Additive-only: ADD COLUMN(s), then reconcile indexes directly. An index
+                    // whose uniqueness changed is in both sets: dropped, then made again.
+                    for change in changes do
+                        match change with
+                        | AddColumn(col, typ, notNull) ->
+                            parts.Add(generateAddColumnSql t col typ notNull)
+                        | _ -> ()
+                    for (name, _) in idxToDrop do
+                        parts.Add(sprintf "DROP INDEX %s;" name)
+                    let idxStmts = generateIndexes m
+                    for (name, _) in idxToAdd do
+                        match idxStmts |> List.tryFind (fun s -> s.Contains(sprintf " %s ON " name)) with
+                        | Some stmt -> parts.Add stmt
+                        | None -> ()
+
+                parts.Add("")
+
+    for t in currentTables do
+        if not (modelTables.Contains t) then
+            notes.Add(sprintf "WARNING: Table '%s' exists in DB but not in Domain.fs (not auto-dropped)" t)
+
+    let plan =
+        if unmeant.Count > 0 || losses.Count > 0 then
+            Refused
+                [ if losses.Count > 0 then
+                      yield "Nothing written: this migration would discard values that nobody asked it to."
+                      yield ""
+                      yield! losses
+                      yield ""
+                      yield "A field renamed and a field deleted look the same from here. Add what is meant to the"
+                      yield "same command (npm run migrate -- <the option above>) and run it again."
+                  if unmeant.Count > 0 then
+                      if losses.Count > 0 then yield ""
+                      yield "Nothing written: what was asked does not fit the database and the model."
+                      yield ""
+                      for line in unmeant do
+                          yield "  " + line ]
+        elif renames.Count = 0 && parts.Count = 0 then
+            UpToDate
+        else
+            Migration
+                ([ yield header
+                   yield ""
+                   if drops.Count > 0 then
+                       yield "-- Dropped because that was asked (--drop): these columns are not copied when their"
+                       yield "-- tables are rebuilt below, and their values are discarded."
+                       yield! drops
+                       yield ""
+                   if renames.Count > 0 then
+                       yield "-- Renamed columns: the values stay, under the new names."
+                       yield! renames
+                       yield ""
+                   yield! parts ]
+                 |> String.concat "\n")
+    plan, List.ofSeq notes
+
+let runMigrate (metas: TableMeta list) (dryRun: bool) (remote: bool) (intent: Intent) : int =
     let dbName = getDbName ()
     let envFlag = siteEnvFlag ()   // introspection + apply target the same site
     let siteLabel = match hedgeSite () with s when System.String.IsNullOrEmpty s -> "default" | s -> s
     if dbName = "" then
         printfn "ERROR: Could not find database_name for site '%s' in wrangler.toml" siteLabel
+        0
     else
         printfn "Diffing schema against the %s database (%s, site: %s)." (if remote then "REMOTE" else "local") dbName siteLabel
-        let currentTables = getCurrentTables remote dbName
-        let currentTableSet = currentTables |> Set.ofList
-
-        let migrationParts = ResizeArray<string>()
         // Label the target so a generated migration is self-evidently for one site/db,
         // not silently anonymous (the migrations/ dir is shared across envs today).
-        migrationParts.Add(sprintf "-- Auto-generated migration for site: %s (db: %s)" siteLabel dbName)
-        migrationParts.Add("")
-
-        let mutable hasChanges = false
-
-        let sorted = topoSort metas metasByName
-
-        for m in sorted do
-            if not (currentTableSet |> Set.contains m.TableName) then
-                hasChanges <- true
-                migrationParts.Add(sprintf "-- New table: %s" m.TableName)
-                migrationParts.Add(generateCreateTable m metasByName)
-                let indexes = generateIndexes m
-                for idx in indexes do
-                    migrationParts.Add(idx)
-                migrationParts.Add("")
-            else
-                let currentCols = getTableColumns remote dbName m.TableName
-                let changes = diffTable m currentCols
-                // Beyond columns, diff the model's FKs and Gen-managed indexes against the
-                // live table — otherwise a FK/unique/index change silently produces no
-                // migration (schema evolution weaker than generation).
-                let fkChanged = getTableForeignKeys remote dbName m.TableName <> desiredForeignKeys m metasByName
-                let currentIdx = getTableIndexNames remote dbName m.TableName
-                let desiredIdx = desiredIndexNames m
-                let idxToAdd = Set.difference desiredIdx currentIdx
-                let idxToDrop = Set.difference currentIdx desiredIdx
-
-                let hasOnlyAdds =
-                    not changes.IsEmpty && (changes |> List.forall (function AddColumn _ -> true | _ -> false))
-                // Column type/drop changes OR any FK change need a full rebuild (SQLite
-                // can't ALTER a constraint); the rebuild also restores the right indexes.
-                let needsRecreate = (not changes.IsEmpty && not hasOnlyAdds) || fkChanged
-
-                if needsRecreate || not changes.IsEmpty || not idxToAdd.IsEmpty || not idxToDrop.IsEmpty then
-                    hasChanges <- true
-                    migrationParts.Add(sprintf "-- Changes to %s" m.TableName)
-
-                    if needsRecreate then
-                        // Rebuild reconciles columns, FKs, and indexes in one step.
-                        migrationParts.Add(generateRecreateTableSql m currentCols metasByName)
-                    else
-                        // Additive-only: ADD COLUMN(s), then reconcile indexes directly.
-                        for change in changes do
-                            match change with
-                            | AddColumn(col, typ, notNull) ->
-                                migrationParts.Add(generateAddColumnSql m.TableName col typ notNull)
-                            | _ -> ()
-                        for idx in idxToDrop do
-                            migrationParts.Add(sprintf "DROP INDEX %s;" idx)
-                        let idxStmts = generateIndexes m
-                        for name in idxToAdd do
-                            match idxStmts |> List.tryFind (fun s -> s.Contains(sprintf " %s ON " name)) with
-                            | Some stmt -> migrationParts.Add stmt
-                            | None -> ()
-
-                    migrationParts.Add("")
-
-        for t in currentTables do
-            let inDesired = metas |> List.exists (fun m -> m.TableName = t)
-            if not inDesired then
-                printfn "WARNING: Table '%s' exists in DB but not in Domain.fs (not auto-dropped)" t
-
-        if not hasChanges then
+        let header = sprintf "-- Auto-generated migration for site: %s (db: %s)" siteLabel dbName
+        let plan, notes = planMigration (wranglerQuery remote dbName) metas intent header
+        for note in notes do
+            printfn "%s" note
+        match plan with
+        | Refused lines ->
+            for line in lines do
+                eprintfn "%s" line
+            1
+        | UpToDate ->
             printfn "No schema changes detected."
-        else
-            let migrationSql = migrationParts |> String.concat "\n"
+            0
+        | Migration migrationSql ->
             let filename = writeMigration migrationSql
             printfn "Generated migration: %s" filename
 
@@ -2061,6 +2253,7 @@ let runMigrate (metas: TableMeta list) (dryRun: bool) (remote: bool) =
                 let output = execProcess "npx" args
                 printfn "%s" output
                 printfn "Migration applied locally."
+            0
 
 // ============================================================
 // File writing helpers
@@ -2289,10 +2482,7 @@ let private runSite (argv: string array) =
     let hasDryRun = argv |> Array.exists (fun a -> a = "--dry-run")
     let hasRemote = argv |> Array.exists (fun a -> a = "--remote")
 
-    if hasMigrate then
-        runMigrate metas hasDryRun hasRemote
-
-    0
+    if hasMigrate then runMigrate metas hasDryRun hasRemote (parseIntent argv) else 0
 
 /// Print the recreate migration SQL for one domain type without touching D1 — the
 /// live columns are synthesized from the model (a FK-only change, the estate's real
@@ -2308,15 +2498,36 @@ let private runEmitRecreate (displayName: string) =
             displayName (metas |> List.map (fun m -> m.DisplayName) |> String.concat ", ")
         1
     | Some m ->
-        let currentCols =
-            m.DbFields
-            |> List.map (fun f ->
-                { ColName = toSnakeCase f.Name
-                  ColType = sqlType f.Type
-                  NotNull = not (isNullable f) && not (isPrimaryKey f)
-                  IsPk = isPrimaryKey f })
-        printfn "%s" (generateRecreateTableSql m currentCols metasByName)
+        let asModelled (t: TableMeta) = Some (t.DbFields |> List.map (fun f -> toSnakeCase f.Name) |> Set.ofList)
+        printfn "%s" (generateRecreateTableSql m asModelled metasByName)
         0
+
+/// Print the migration that would take a SQLite file to the model, without a D1 and without
+/// writing a migration file: what `migrate` would write for a database of that schema. For
+/// rehearsing a migration on a copy of a database, and for test/rename, which applies what is
+/// printed and checks that the values are where they should be.
+let private runEmitMigration (file: string) (argv: string array) : int =
+    validateSite ()
+    let metas = readModules () |> List.collect (fun mo -> let _, _, _, ms = reflectModule mo in ms)
+    if not (File.Exists file) then
+        eprintfn "emit-migration: no such file: %s" file
+        1
+    else
+        let header = sprintf "-- Migration for a database like %s" (Path.GetFileName file)
+        let plan, notes = planMigration (sqliteQuery file) metas (parseIntent argv) header
+        for note in notes do
+            eprintfn "%s" note
+        match plan with
+        | Refused lines ->
+            for line in lines do
+                eprintfn "%s" line
+            1
+        | UpToDate ->
+            eprintfn "No schema changes detected."
+            0
+        | Migration sql ->
+            printfn "%s" sql
+            0
 
 /// Read-only deploy guardrail: diff the live (remote/local) schema for the current
 /// HEDGE_SITE against the model and return a non-zero exit code if any change is
@@ -2336,17 +2547,20 @@ let private runCheck (remote: bool) : int =
         1
     else
         printfn "Schema check: %s database %s (site: %s)." (if remote then "REMOTE" else "local") dbName siteLabel
-        let currentTableSet = getCurrentTables remote dbName |> Set.ofList
+        let query = wranglerQuery remote dbName
+        let currentTableSet = getCurrentTables query |> Set.ofList
         let pending = ResizeArray<string>()
         for m in topoSort metas metasByName do
             if not (currentTableSet |> Set.contains m.TableName) then
                 pending.Add(sprintf "missing table '%s'" m.TableName)
             else
-                let changes = diffTable m (getTableColumns remote dbName m.TableName)
-                let fkChanged = getTableForeignKeys remote dbName m.TableName <> desiredForeignKeys m metasByName
-                let currentIdx = getTableIndexNames remote dbName m.TableName
-                let desiredIdx = desiredIndexNames m
-                let idxDelta = Set.union (Set.difference desiredIdx currentIdx) (Set.difference currentIdx desiredIdx)
+                let changes = diffTable m (getTableColumns query m.TableName)
+                let fkChanged = getTableForeignKeys query m.TableName <> desiredForeignKeys m metasByName
+                let currentIdx = getTableIndexes query m.TableName
+                let desiredIdx = desiredIndexes m
+                // By name: an index whose uniqueness changed is in both differences, and is one change.
+                let idxDelta =
+                    Set.union (Set.difference desiredIdx currentIdx) (Set.difference currentIdx desiredIdx) |> Set.map fst
                 if not changes.IsEmpty || fkChanged || not idxDelta.IsEmpty then
                     let bits =
                         [ if not changes.IsEmpty then sprintf "%d column change(s)" (List.length changes)
@@ -2374,6 +2588,9 @@ let main (argv: string array) =
         match argv |> Array.tryFindIndex ((=) "emit-recreate") with
         | Some i when i + 1 < argv.Length -> runEmitRecreate argv.[i + 1]
         | _ ->
-            if argv |> Array.exists ((=) "check") then
-                runCheck (argv |> Array.exists ((=) "--remote"))
-            else runSite argv
+            match argv |> Array.tryFindIndex ((=) "emit-migration") with
+            | Some i when i + 1 < argv.Length -> runEmitMigration argv.[i + 1] argv
+            | _ ->
+                if argv |> Array.exists ((=) "check") then
+                    runCheck (argv |> Array.exists ((=) "--remote"))
+                else runSite argv

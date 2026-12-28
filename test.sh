@@ -210,6 +210,22 @@ else
 fi
 
 echo ""
+echo "=== Step 1f-ii: A migration discards nothing unasked (renames, drops) ==="
+# A field renamed in the model looks, from the database, like one field deleted and another
+# added, and the generator used to treat it so: the table rebuilt without the old column, the
+# new one filled with '' or 0, and nothing in the SQL to say it. It now writes no migration
+# until told which was meant (--rename keeps the values, --drop lets them go). This runs its
+# ACTUAL diff against real SQLite DBs aged to an earlier model, applies what it writes, and
+# checks the values are where they should be.
+cd "$ROOT"
+if command -v sqlite3 >/dev/null 2>&1; then
+    ./test/rename/run.sh
+    echo "--- Migration intent OK ---"
+else
+    echo "--- SKIP: sqlite3 not on PATH (migration intent check needs it) ---"
+fi
+
+echo ""
 node --test "$ROOT/test/guest-session-runtime.test.mjs"
 bash "$ROOT/test/BoundaryFixtures/run.sh"
 
