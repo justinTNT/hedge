@@ -1,0 +1,877 @@
+{ "jurisdiction": "vic",
+  "election": "vic-1999",
+  "contests": [
+    { "electorate": "Albert Park", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 39365, "formal": 33668, "informal": 989, "turnout": 34657, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultAlbertParkDistrict.html",
+      "candidates": [
+        { "name": "John Thwaites", "party": "Labor", "votes": 18997, "pct": "56.42", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Rob Rushford", "party": "Liberal", "votes": 14671, "pct": "43.58", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Altona", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 36589, "formal": 33319, "informal": 1303, "turnout": 34622, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultAltonaDistrict.html",
+      "candidates": [
+        { "name": "Lynne Kosky", "party": "Labor", "votes": 21545, "pct": "64.66", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Steve Lambrinakos", "party": "Liberal", "votes": 11774, "pct": "35.34", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Ballarat East", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 32526, "formal": 29986, "informal": 706, "turnout": 30692, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBallaratEastDistrict.html",
+      "candidates": [
+        { "name": "Barry Traynor", "party": "Liberal", "votes": 13886, "pct": "46.31", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Geoff Howard", "party": "Labor", "votes": 16100, "pct": "53.69", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Ballarat West", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 32893, "formal": 30437, "informal": 744, "turnout": 31181, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBallaratWestDistrict.html",
+      "candidates": [
+        { "name": "Judy Verlin", "party": "Liberal", "votes": 14910, "pct": "48.99", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Karen Overington", "party": "Labor", "votes": 15527, "pct": "51.01", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Bayswater", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 35427, "formal": 32277, "informal": 786, "turnout": 33063, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBayswaterDistrict.html",
+      "candidates": [
+        { "name": "James Bristow", "party": "Hope Party", "votes": 1380, "pct": "4.28", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Susan Craven", "party": "Labor", "votes": 13732, "pct": "42.54", "swing": "", "elected": false, "order": null, "finalVotes": 14623, "finalPct": "45.30" },
+        { "name": "Gordon Ashley", "party": "Liberal", "votes": 17165, "pct": "53.18", "swing": "", "elected": true, "order": null, "finalVotes": 17654, "finalPct": "54.70" }
+      ] },
+    { "electorate": "Bellarine", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34423, "formal": 32094, "informal": 599, "turnout": 32693, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBellarineDistrict.html",
+      "candidates": [
+        { "name": "Kerri Erler", "party": "Labor", "votes": 14289, "pct": "44.52", "swing": "", "elected": false, "order": null, "finalVotes": 15495, "finalPct": "48.28" },
+        { "name": "Erica C. Menheere-Thompson", "party": "Australian Democrats", "votes": 1930, "pct": "6.01", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Garry Spry", "party": "Liberal", "votes": 15875, "pct": "49.46", "swing": "", "elected": true, "order": null, "finalVotes": 16599, "finalPct": "51.72" }
+      ] },
+    { "electorate": "Benalla", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34087, "formal": 30556, "informal": 1128, "turnout": 31684, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBenallaDistrict.html",
+      "candidates": [
+        { "name": "Denise Allen", "party": "Labor", "votes": 13013, "pct": "42.59", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Pat McNamara", "party": "National", "votes": 17543, "pct": "57.41", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Benalla", "heldOn": "2000-05-13", "kind": "by-election", "cause": "Resignation of Pat McNamara", "replaces": "Pat McNamara", "seats": 1,
+      "enrolled": 34144, "formal": 29745, "informal": 849, "turnout": 30594, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/stateby2000resultBenallaDistrict.html",
+      "candidates": [
+        { "name": "Maurie Smith", "party": "Independent", "votes": 234, "pct": "0.79", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Bill Hill", "party": "Independent", "votes": 1983, "pct": "6.67", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Alf Thorpe", "party": "Australian Reform", "votes": 101, "pct": "0.34", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Denise Allen", "party": "Labor", "votes": 12514, "pct": "42.07", "swing": "", "elected": true, "order": null, "finalVotes": 14991, "finalPct": "50.40" },
+        { "name": "Janet Mackenzie", "party": "Greens", "votes": 597, "pct": "2.01", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Bill Sykes", "party": "National", "votes": 12244, "pct": "41.16", "swing": "", "elected": false, "order": null, "finalVotes": 14754, "finalPct": "49.60" },
+        { "name": "Geoff Rowe", "party": "Independent", "votes": 2072, "pct": "6.97", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Benambra", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 35378, "formal": 31577, "informal": 931, "turnout": 32508, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBenambraDistrict.html",
+      "candidates": [
+        { "name": "Tony Plowman", "party": "Liberal", "votes": 18016, "pct": "57.05", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Barbara Murdoch", "party": "Labor", "votes": 13561, "pct": "42.95", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Bendigo East", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34094, "formal": 31981, "informal": 567, "turnout": 32548, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBendigoEastDistrict.html",
+      "candidates": [
+        { "name": "Bruce Rivendell", "party": "Greens", "votes": 1552, "pct": "4.85", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Michael John", "party": "Liberal", "votes": 14123, "pct": "44.16", "swing": "", "elected": false, "order": null, "finalVotes": 15004, "finalPct": "46.92" },
+        { "name": "Alf Thorpe", "party": "Australian Reform", "votes": 828, "pct": "2.59", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jacinta Allan", "party": "Labor", "votes": 15478, "pct": "48.40", "swing": "", "elected": true, "order": null, "finalVotes": 16977, "finalPct": "53.08" }
+      ] },
+    { "electorate": "Bendigo West", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34932, "formal": 32477, "informal": 638, "turnout": 33115, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBendigoWestDistrict.html",
+      "candidates": [
+        { "name": "Bob Cameron", "party": "Labor", "votes": 18315, "pct": "56.39", "swing": "", "elected": true, "order": null, "finalVotes": 19893, "finalPct": "61.26" },
+        { "name": "Alan Howard", "party": "Independent", "votes": 1092, "pct": "3.36", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Anne Frances Hall", "party": "Greens", "votes": 1391, "pct": "4.28", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Felix Cappy", "party": "Liberal", "votes": 11679, "pct": "35.96", "swing": "", "elected": false, "order": null, "finalVotes": 12582, "finalPct": "38.74" }
+      ] },
+    { "electorate": "Bennettswood", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 32822, "formal": 29818, "informal": 733, "turnout": 30551, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBennettswoodDistrict.html",
+      "candidates": [
+        { "name": "Ron Wilson", "party": "Liberal", "votes": 16715, "pct": "56.06", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Meryl Andrews", "party": "Labor", "votes": 13103, "pct": "43.94", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Bentleigh", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34492, "formal": 31437, "informal": 865, "turnout": 32302, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBentleighDistrict.html",
+      "candidates": [
+        { "name": "Cartha Maloney", "party": "Labor", "votes": 13831, "pct": "44.00", "swing": "", "elected": false, "order": null, "finalVotes": 15090, "finalPct": "48.07" },
+        { "name": "Nick Brunton", "party": "Greens", "votes": 1139, "pct": "3.62", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Gail King", "party": "Democratic Labor", "votes": 492, "pct": "1.57", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Marcus P. Barber", "party": "Independent", "votes": 296, "pct": "0.94", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Inga Peulich", "party": "Liberal", "votes": 15679, "pct": "49.87", "swing": "", "elected": true, "order": null, "finalVotes": 16300, "finalPct": "51.93" }
+      ] },
+    { "electorate": "Berwick", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 44452, "formal": 40725, "informal": 1241, "turnout": 41966, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBerwickDistrict.html",
+      "candidates": [
+        { "name": "Robert Dean", "party": "Liberal", "votes": 21958, "pct": "53.92", "swing": "", "elected": true, "order": null, "finalVotes": 22376, "finalPct": "54.95" },
+        { "name": "Philip J. Reed", "party": "Labor", "votes": 17248, "pct": "42.35", "swing": "", "elected": false, "order": null, "finalVotes": 18348, "finalPct": "45.05" },
+        { "name": "Michael Rowe", "party": "Democratic Labor", "votes": 1519, "pct": "3.73", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Box Hill", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34099, "formal": 30821, "informal": 671, "turnout": 31492, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBoxHillDistrict.html",
+      "candidates": [
+        { "name": "June Waters", "party": "Hope Party", "votes": 1356, "pct": "4.40", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Claire L. Thorn", "party": "Labor", "votes": 12166, "pct": "39.47", "swing": "", "elected": false, "order": null, "finalVotes": 13067, "finalPct": "42.40" },
+        { "name": "Robert Clark", "party": "Liberal", "votes": 17299, "pct": "56.13", "swing": "", "elected": true, "order": null, "finalVotes": 17754, "finalPct": "57.60" }
+      ] },
+    { "electorate": "Brighton", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34221, "formal": 30594, "informal": 664, "turnout": 31258, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBrightonDistrict.html",
+      "candidates": [
+        { "name": "Alex Del Porto", "party": "Independent", "votes": 5920, "pct": "19.35", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Irene Dunsmuir", "party": "Labor", "votes": 6973, "pct": "22.79", "swing": "", "elected": false, "order": null, "finalVotes": 10529, "finalPct": "34.42" },
+        { "name": "Louise Asher", "party": "Liberal", "votes": 17701, "pct": "57.86", "swing": "", "elected": true, "order": null, "finalVotes": 20061, "finalPct": "65.58" }
+      ] },
+    { "electorate": "Broadmeadows", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 36559, "formal": 31687, "informal": 1898, "turnout": 33585, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBroadmeadowsDistrict.html",
+      "candidates": [
+        { "name": "Graeme David Marr", "party": "Independent", "votes": 1022, "pct": "3.23", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Paul Tay", "party": "Liberal", "votes": 6889, "pct": "21.74", "swing": "", "elected": false, "order": null, "finalVotes": 8019, "finalPct": "25.32" },
+        { "name": "John Brumby", "party": "Labor", "votes": 22718, "pct": "71.70", "swing": "", "elected": true, "order": null, "finalVotes": 23651, "finalPct": "74.68" },
+        { "name": "Abboud Haidar", "party": "Independent", "votes": 789, "pct": "2.49", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Joseph Kaliniy", "party": "Independent", "votes": 269, "pct": "0.85", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Bulleen", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33760, "formal": 30375, "informal": 982, "turnout": 31357, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBulleenDistrict.html",
+      "candidates": [
+        { "name": "Damian J. Manassa", "party": "Hope Party", "votes": 890, "pct": "2.93", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Christos Miras", "party": "Labor", "votes": 9810, "pct": "32.30", "swing": "", "elected": false, "order": null, "finalVotes": 11662, "finalPct": "38.40" },
+        { "name": "Robert Trafficante", "party": "Greens", "votes": 1832, "pct": "6.03", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Nicholas Kotsiras", "party": "Liberal", "votes": 17843, "pct": "58.74", "swing": "", "elected": true, "order": null, "finalVotes": 18709, "finalPct": "61.60" }
+      ] },
+    { "electorate": "Bundoora", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 36747, "formal": 33794, "informal": 973, "turnout": 34767, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBundooraDistrict.html",
+      "candidates": [
+        { "name": "Ngaire Mason", "party": "Natural Law", "votes": 807, "pct": "2.39", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Sherryl Garbutt", "party": "Labor", "votes": 18375, "pct": "54.37", "swing": "", "elected": true, "order": null, "finalVotes": 18942, "finalPct": "56.05" },
+        { "name": "Carol McCabe", "party": "Liberal", "votes": 14612, "pct": "43.24", "swing": "", "elected": false, "order": null, "finalVotes": 14852, "finalPct": "43.95" }
+      ] },
+    { "electorate": "Burwood", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34668, "formal": 31445, "informal": 789, "turnout": 32234, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultBurwoodDistrict.html",
+      "candidates": [
+        { "name": "Mark Bunn", "party": "Natural Law", "votes": 734, "pct": "2.33", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jeff Kennett", "party": "Liberal", "votes": 17455, "pct": "55.51", "swing": "", "elected": true, "order": null, "finalVotes": 17858, "finalPct": "56.79" },
+        { "name": "Bob Stensholt", "party": "Labor", "votes": 13062, "pct": "41.54", "swing": "", "elected": false, "order": null, "finalVotes": 13585, "finalPct": "43.21" },
+        { "name": "Justice Abolish Child Support And Family Court", "party": "Abolish Child Support and Family Court", "votes": 194, "pct": "0.62", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Burwood", "heldOn": "1999-12-11", "kind": "by-election", "cause": "Resignation of Jeff Kennett", "replaces": "Jeff Kennett", "seats": 1,
+      "enrolled": 34964, "formal": 29767, "informal": 741, "turnout": 30508, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/stateby1999resultBurwoodDistrict.html",
+      "candidates": [
+        { "name": "Bob Stensholt", "party": "Labor", "votes": 13410, "pct": "45.05", "swing": "", "elected": true, "order": null, "finalVotes": 15963, "finalPct": "53.63" },
+        { "name": "Lana McLean", "party": "Liberal", "votes": 12054, "pct": "40.49", "swing": "", "elected": false, "order": null, "finalVotes": 13804, "finalPct": "46.37" },
+        { "name": "Philip Crohn", "party": "Greens", "votes": 1875, "pct": "6.30", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Ferwerda", "party": "Democratic Labor", "votes": 453, "pct": "1.52", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Stephen Mayne", "party": "Independent", "votes": 1975, "pct": "6.63", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Carrum", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 38150, "formal": 34765, "informal": 899, "turnout": 35664, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultCarrumDistrict.html",
+      "candidates": [
+        { "name": "Dan Bray", "party": "Greens", "votes": 1896, "pct": "5.45", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jenny Lindell", "party": "Labor", "votes": 16099, "pct": "46.31", "swing": "", "elected": true, "order": null, "finalVotes": 17444, "finalPct": "50.18" },
+        { "name": "David Lean", "party": "Liberal", "votes": 16770, "pct": "48.24", "swing": "", "elected": false, "order": null, "finalVotes": 17321, "finalPct": "49.82" }
+      ] },
+    { "electorate": "Caulfield", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 37601, "formal": 32407, "informal": 1024, "turnout": 33431, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultCaulfieldDistrict.html",
+      "candidates": [
+        { "name": "Helen Shardey", "party": "Liberal", "votes": 18947, "pct": "58.47", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Harry Simon", "party": "Labor", "votes": 13460, "pct": "41.53", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Clayton", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 36653, "formal": 32478, "informal": 1503, "turnout": 33981, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultClaytonDistrict.html",
+      "candidates": [
+        { "name": "Collin Lok", "party": "Liberal", "votes": 12441, "pct": "38.31", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Hong Lim", "party": "Labor", "votes": 20037, "pct": "61.69", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Coburg", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 35338, "formal": 29189, "informal": 1248, "turnout": 30437, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultCoburgDistrict.html",
+      "candidates": [
+        { "name": "Carlo Carli", "party": "Labor", "votes": 18877, "pct": "64.67", "swing": "", "elected": true, "order": null, "finalVotes": 20951, "finalPct": "71.79" },
+        { "name": "Emma Rush", "party": "Greens", "votes": 2547, "pct": "8.73", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Mark Hrycek", "party": "Liberal", "votes": 7765, "pct": "26.60", "swing": "", "elected": false, "order": null, "finalVotes": 8232, "finalPct": "28.21" }
+      ] },
+    { "electorate": "Cranbourne", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 41084, "formal": 37715, "informal": 997, "turnout": 38712, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultCranbourneDistrict.html",
+      "candidates": [
+        { "name": "Carol McCormack", "party": "Independent", "votes": 2379, "pct": "6.31", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jude Perera", "party": "Labor", "votes": 14892, "pct": "39.49", "swing": "", "elected": false, "order": null, "finalVotes": 16708, "finalPct": "44.31" },
+        { "name": "Gary Rowe", "party": "Liberal", "votes": 20444, "pct": "54.21", "swing": "", "elected": true, "order": null, "finalVotes": 21002, "finalPct": "55.69" }
+      ] },
+    { "electorate": "Dandenong", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 46056, "formal": 41426, "informal": 1733, "turnout": 43159, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultDandenongDistrict.html",
+      "candidates": [
+        { "name": "Astrid Miller", "party": "Liberal", "votes": 18297, "pct": "44.17", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John Pandazopoulos", "party": "Labor", "votes": 23129, "pct": "55.83", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Dandenong North", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33802, "formal": 30410, "informal": 1302, "turnout": 31712, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultDandenongNorthDistrict.html",
+      "candidates": [
+        { "name": "John Lenders", "party": "Labor", "votes": 16406, "pct": "53.95", "swing": "", "elected": true, "order": null, "finalVotes": 17634, "finalPct": "57.99" },
+        { "name": "Greg Harris", "party": "Independent", "votes": 1820, "pct": "5.98", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "George Emmanouil", "party": "Liberal", "votes": 11908, "pct": "39.16", "swing": "", "elected": false, "order": null, "finalVotes": 12775, "finalPct": "42.01" },
+        { "name": "Fred Klimek", "party": "Australian Reform", "votes": 276, "pct": "0.91", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Doncaster", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 35902, "formal": 32412, "informal": 915, "turnout": 33327, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultDoncasterDistrict.html",
+      "candidates": [
+        { "name": "Sam Fyfield", "party": "Greens", "votes": 1497, "pct": "4.62", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Victor Perton", "party": "Liberal", "votes": 19707, "pct": "60.80", "swing": "", "elected": true, "order": null, "finalVotes": 20518, "finalPct": "63.31" },
+        { "name": "Jessie McCallum", "party": "Labor", "votes": 10579, "pct": "32.64", "swing": "", "elected": false, "order": null, "finalVotes": 11892, "finalPct": "36.69" },
+        { "name": "Geoff Dawe", "party": "Hope Party", "votes": 629, "pct": "1.94", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Dromana", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 36014, "formal": 32883, "informal": 799, "turnout": 33682, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultDromanaDistrict.html",
+      "candidates": [
+        { "name": "Martin Dixon", "party": "Liberal", "votes": 17900, "pct": "54.44", "swing": "", "elected": true, "order": null, "finalVotes": 18480, "finalPct": "56.20" },
+        { "name": "Diane Thompson", "party": "Labor", "votes": 13542, "pct": "41.18", "swing": "", "elected": false, "order": null, "finalVotes": 14403, "finalPct": "43.80" },
+        { "name": "Pat Crea", "party": "Democratic Labor", "votes": 951, "pct": "2.89", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jan Charlwood", "party": "Natural Law", "votes": 490, "pct": "1.49", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Eltham", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 40355, "formal": 37178, "informal": 907, "turnout": 38085, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultElthamDistrict.html",
+      "candidates": [
+        { "name": "June Engish", "party": "Independent", "votes": 546, "pct": "1.47", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Margaret Jennings", "party": "Independent", "votes": 1310, "pct": "3.52", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Pam Hanney", "party": "Labor", "votes": 14325, "pct": "38.53", "swing": "", "elected": false, "order": null, "finalVotes": 17315, "finalPct": "46.45" },
+        { "name": "Wendy Rosenfeldt", "party": "Natural Law", "votes": 98, "pct": "0.26", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jeremy Whitehead", "party": "Greens", "votes": 1237, "pct": "3.33", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Wayne Phillips", "party": "Liberal", "votes": 18696, "pct": "50.29", "swing": "", "elected": true, "order": null, "finalVotes": 19960, "finalPct": "53.55" },
+        { "name": "Sean Carter", "party": "Australian Democrats", "votes": 966, "pct": "2.60", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Essendon", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34636, "formal": 31624, "informal": 839, "turnout": 32463, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultEssendonDistrict.html",
+      "candidates": [
+        { "name": "Judy Maddigan", "party": "Labor", "votes": 18489, "pct": "58.47", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ken Saunders", "party": "Liberal", "votes": 13135, "pct": "41.53", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Evelyn", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 36733, "formal": 33533, "informal": 1042, "turnout": 34575, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultEvelynDistrict.html",
+      "candidates": [
+        { "name": "Colin Gillam", "party": "Independent", "votes": 1824, "pct": "5.44", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Christine Fyffe", "party": "Liberal", "votes": 18367, "pct": "54.77", "swing": "", "elected": true, "order": null, "finalVotes": 19957, "finalPct": "59.52" },
+        { "name": "Natasha Marquez-Bridger", "party": "Labor", "votes": 11480, "pct": "34.23", "swing": "", "elected": false, "order": null, "finalVotes": 13571, "finalPct": "40.48" },
+        { "name": "Rick Houlihan", "party": "Independent", "votes": 1862, "pct": "5.55", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Footscray", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34174, "formal": 29449, "informal": 1503, "turnout": 30952, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultFootscrayDistrict.html",
+      "candidates": [
+        { "name": "Dina Lynch", "party": "Liberal", "votes": 9533, "pct": "32.37", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Bruce Mildenhall", "party": "Labor", "votes": 19916, "pct": "67.63", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Forest Hill", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34556, "formal": 31478, "informal": 816, "turnout": 32294, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultForestHillDistrict.html",
+      "candidates": [
+        { "name": "John Richardson", "party": "Liberal", "votes": 17583, "pct": "55.86", "swing": "", "elected": true, "order": null, "finalVotes": 17974, "finalPct": "57.10" },
+        { "name": "Julie L. Buxton", "party": "Labor", "votes": 12895, "pct": "40.97", "swing": "", "elected": false, "order": null, "finalVotes": 13503, "finalPct": "42.90" },
+        { "name": "Sandra Hardiman", "party": "Hope Party", "votes": 1000, "pct": "3.18", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Frankston", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33431, "formal": 30337, "informal": 635, "turnout": 30972, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultFrankstonDistrict.html",
+      "candidates": [
+        { "name": "Frank Borg", "party": "Independent", "votes": 626, "pct": "2.06", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Darren Vincent Koch", "party": "Labor", "votes": 10083, "pct": "33.24", "swing": "", "elected": false, "order": null, "finalVotes": 11891, "finalPct": "39.26" },
+        { "name": "Henry Kelsall", "party": "Greens", "votes": 1850, "pct": "6.10", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Andrea McCall", "party": "Liberal", "votes": 17778, "pct": "58.60", "swing": "", "elected": true, "order": null, "finalVotes": 18399, "finalPct": "60.74" }
+      ] },
+    { "electorate": "Frankston East", "heldOn": "1999-10-16", "kind": "supplementary", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 28877, "formal": 25562, "informal": 1280, "turnout": 26842, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultFrankstonEastDistrict.html",
+      "candidates": [
+        { "name": "Mervyn K. Vogt", "party": "Greens", "votes": 486, "pct": "1.90", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ian Bunyan", "party": "Independent", "votes": 72, "pct": "0.28", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Malcolm McClure", "party": "Independent", "votes": 77, "pct": "0.30", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Cherie McLean", "party": "Liberal", "votes": 10632, "pct": "41.59", "swing": "", "elected": false, "order": null, "finalVotes": 11603, "finalPct": "45.40" },
+        { "name": "Scott Rankin", "party": "Independent", "votes": 131, "pct": "0.51", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Robert Anderson", "party": "Independent", "votes": 95, "pct": "0.37", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ivan Pavlekovich-Smith", "party": "Independent", "votes": 13, "pct": "0.05", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Matt Viney", "party": "Labor", "votes": 13127, "pct": "51.35", "swing": "", "elected": true, "order": null, "finalVotes": 13953, "finalPct": "54.60" },
+        { "name": "Geoff Clark", "party": "Independent", "votes": 21, "pct": "0.08", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Raymond Hoser", "party": "Independent", "votes": 11, "pct": "0.04", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Garry William Burleigh", "party": "Independent", "votes": 140, "pct": "0.55", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Pat Crea", "party": "Democratic Labor", "votes": 93, "pct": "0.36", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Lawrence Clarke", "party": "Natural Law", "votes": 24, "pct": "0.09", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Graham Eames", "party": "Independent", "votes": 319, "pct": "1.25", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "David Dawn", "party": "Independent", "votes": 58, "pct": "0.23", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jason Coppard", "party": "Independent", "votes": 263, "pct": "1.03", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Geelong", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33830, "formal": 30984, "informal": 802, "turnout": 31786, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultGeelongDistrict.html",
+      "candidates": [
+        { "name": "Rosemary Faris", "party": "Independent", "votes": 1292, "pct": "4.17", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Luke Grose", "party": "Independent", "votes": 641, "pct": "2.07", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John O'Dea", "party": "Independent", "votes": 331, "pct": "1.07", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ann Henderson", "party": "Liberal", "votes": 14719, "pct": "47.51", "swing": "", "elected": false, "order": null, "finalVotes": 15484, "finalPct": "49.97" },
+        { "name": "Ian Trezise", "party": "Labor", "votes": 14001, "pct": "45.19", "swing": "", "elected": true, "order": null, "finalVotes": 15500, "finalPct": "50.03" }
+      ] },
+    { "electorate": "Geelong North", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34379, "formal": 31176, "informal": 1158, "turnout": 32334, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultGeelongNorthDistrict.html",
+      "candidates": [
+        { "name": "Bryan Kennett", "party": "Liberal", "votes": 12176, "pct": "39.06", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Loney", "party": "Labor", "votes": 19000, "pct": "60.94", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Gippsland East", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33075, "formal": 30007, "informal": 812, "turnout": 30819, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultGippslandEastDistrict.html",
+      "candidates": [
+        { "name": "Ben Buckley", "party": "Independent", "votes": 1704, "pct": "5.68", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Craig Ingram", "party": "Independent", "votes": 7439, "pct": "24.79", "swing": "", "elected": true, "order": null, "finalVotes": 17317, "finalPct": "57.71" },
+        { "name": "Bill Bolitho", "party": "Labor", "votes": 8177, "pct": "27.25", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "David Treasure", "party": "National", "votes": 10776, "pct": "35.91", "swing": "", "elected": false, "order": null, "finalVotes": 12690, "finalPct": "42.29" },
+        { "name": "Michael Freshwater", "party": "One Nation", "votes": 1911, "pct": "6.37", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Gippsland South", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 32761, "formal": 29952, "informal": 800, "turnout": 30752, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultGippslandSouthDistrict.html",
+      "candidates": [
+        { "name": "Mal Sayers", "party": "Independent", "votes": 4411, "pct": "14.73", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Ryan", "party": "National", "votes": 15130, "pct": "50.51", "swing": "", "elected": true, "order": null, "finalVotes": 17238, "finalPct": "57.50" },
+        { "name": "Howard S. Emanuel", "party": "Labor", "votes": 9955, "pct": "33.24", "swing": "", "elected": false, "order": null, "finalVotes": 12740, "finalPct": "42.50" },
+        { "name": "Rohin Clarke", "party": "Natural Law", "votes": 456, "pct": "1.52", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Gippsland West", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 32796, "formal": 30294, "informal": 821, "turnout": 31115, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultGippslandWestDistrict.html",
+      "candidates": [
+        { "name": "Pauline Taylor", "party": "Labor", "votes": 5487, "pct": "18.11", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Wesley Head", "party": "National", "votes": 1973, "pct": "6.51", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Martin John Richardson", "party": "Natural Law", "votes": 128, "pct": "0.42", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Gerard McRae", "party": "Liberal", "votes": 11502, "pct": "37.97", "swing": "", "elected": false, "order": null, "finalVotes": 13934, "finalPct": "46.00" },
+        { "name": "Mike Lowry", "party": "Independent", "votes": 385, "pct": "1.27", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Susan Davies", "party": "Independent", "votes": 10819, "pct": "35.71", "swing": "", "elected": true, "order": null, "finalVotes": 16360, "finalPct": "54.00" }
+      ] },
+    { "electorate": "Gisborne", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 36390, "formal": 33648, "informal": 981, "turnout": 34629, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultGisborneDistrict.html",
+      "candidates": [
+        { "name": "Russell Stewart Mowatt", "party": "Australian Democrats", "votes": 1260, "pct": "3.74", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "George Reynolds", "party": "Independent", "votes": 643, "pct": "1.91", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Joanne Duncan", "party": "Labor", "votes": 13589, "pct": "40.39", "swing": "", "elected": true, "order": null, "finalVotes": 17371, "finalPct": "51.63" },
+        { "name": "Deb Dunn", "party": "Independent", "votes": 3394, "pct": "10.09", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Rob Knowles", "party": "Liberal", "votes": 14084, "pct": "41.86", "swing": "", "elected": false, "order": null, "finalVotes": 16277, "finalPct": "48.37" },
+        { "name": "Lawrie Hall", "party": "Greens", "votes": 678, "pct": "2.01", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Glen Waverley", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 31984, "formal": 29148, "informal": 714, "turnout": 29862, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultGlenWaverleyDistrict.html",
+      "candidates": [
+        { "name": "Ross Smith", "party": "Liberal", "votes": 18410, "pct": "63.16", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Robert Dalby", "party": "Labor", "votes": 10738, "pct": "36.84", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Hawthorn", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 36943, "formal": 32833, "informal": 792, "turnout": 33625, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultHawthornDistrict.html",
+      "candidates": [
+        { "name": "Ted Baillieu", "party": "Liberal", "votes": 20548, "pct": "62.58", "swing": "", "elected": true, "order": null, "finalVotes": 21042, "finalPct": "64.09" },
+        { "name": "N.R. Wickiramasingham", "party": "Labor", "votes": 10635, "pct": "32.39", "swing": "", "elected": false, "order": null, "finalVotes": 11791, "finalPct": "35.91" },
+        { "name": "Kerry Dawborn", "party": "Hope Party", "votes": 1650, "pct": "5.03", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Ivanhoe", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33205, "formal": 30094, "informal": 858, "turnout": 30952, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultIvanhoeDistrict.html",
+      "candidates": [
+        { "name": "Lee-Anne Poynton", "party": "Hope Party", "votes": 358, "pct": "1.19", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Don McLean", "party": "Liberal", "votes": 12788, "pct": "42.49", "swing": "", "elected": false, "order": null, "finalVotes": 13413, "finalPct": "44.57" },
+        { "name": "Craig Langdon", "party": "Labor", "votes": 15079, "pct": "50.11", "swing": "", "elected": true, "order": null, "finalVotes": 16679, "finalPct": "55.43" },
+        { "name": "Lawrence Clarke", "party": "Natural Law", "votes": 132, "pct": "0.44", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Robyn Roberts", "party": "Greens", "votes": 1737, "pct": "5.77", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Keilor", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 42091, "formal": 38064, "informal": 1967, "turnout": 40031, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultKeilorDistrict.html",
+      "candidates": [
+        { "name": "George Seitz", "party": "Labor", "votes": 22338, "pct": "58.69", "swing": "", "elected": true, "order": null, "finalVotes": 23529, "finalPct": "61.90" },
+        { "name": "Heather Burns", "party": "Independent", "votes": 2875, "pct": "7.55", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Joe Fenech", "party": "Liberal", "votes": 12851, "pct": "33.76", "swing": "", "elected": false, "order": null, "finalVotes": 14481, "finalPct": "38.10" }
+      ] },
+    { "electorate": "Kew", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 35644, "formal": 31725, "informal": 795, "turnout": 32520, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultKewDistrict.html",
+      "candidates": [
+        { "name": "Peter David Hale", "party": "Hope Party", "votes": 1380, "pct": "4.35", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Andrew McIntosh", "party": "Liberal", "votes": 19594, "pct": "61.76", "swing": "", "elected": true, "order": null, "finalVotes": 20247, "finalPct": "63.82" },
+        { "name": "Jonathon Lewes", "party": "Labor", "votes": 10751, "pct": "33.89", "swing": "", "elected": false, "order": null, "finalVotes": 11478, "finalPct": "36.18" }
+      ] },
+    { "electorate": "Knox", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 39768, "formal": 36573, "informal": 943, "turnout": 37516, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultKnoxDistrict.html",
+      "candidates": [
+        { "name": "Ken Wells", "party": "Democratic Labor", "votes": 1408, "pct": "3.85", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Christopher P. Smith", "party": "Labor", "votes": 14684, "pct": "40.15", "swing": "", "elected": false, "order": null, "finalVotes": 15611, "finalPct": "42.68" },
+        { "name": "Hurtle Lupton", "party": "Liberal", "votes": 20481, "pct": "56.00", "swing": "", "elected": true, "order": null, "finalVotes": 20962, "finalPct": "57.32" }
+      ] },
+    { "electorate": "Malvern", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 35940, "formal": 31712, "informal": 697, "turnout": 32409, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultMalvernDistrict.html",
+      "candidates": [
+        { "name": "Robert Doyle", "party": "Liberal", "votes": 21129, "pct": "66.63", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jude Wallace", "party": "Labor", "votes": 10583, "pct": "33.37", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Melbourne", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 41000, "formal": 34680, "informal": 1334, "turnout": 36014, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultMelbourneDistrict.html",
+      "candidates": [
+        { "name": "Bronwyn Pike", "party": "Labor", "votes": 20572, "pct": "59.32", "swing": "", "elected": true, "order": null, "finalVotes": 22112, "finalPct": "63.76" },
+        { "name": "Lana McLean", "party": "Liberal", "votes": 12122, "pct": "34.95", "swing": "", "elected": false, "order": null, "finalVotes": 12568, "finalPct": "36.24" },
+        { "name": "Jorge Jorquera", "party": "Independent", "votes": 1986, "pct": "5.73", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Melton", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 44047, "formal": 39531, "informal": 1862, "turnout": 41393, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultMeltonDistrict.html",
+      "candidates": [
+        { "name": "John McGeary", "party": "Liberal", "votes": 15294, "pct": "38.69", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Don Nardella", "party": "Labor", "votes": 24237, "pct": "61.31", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Mildura", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33191, "formal": 30527, "informal": 763, "turnout": 31290, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultMilduraDistrict.html",
+      "candidates": [
+        { "name": "Anne Mansell", "party": "National", "votes": 6015, "pct": "19.70", "swing": "", "elected": false, "order": null, "finalVotes": 11039, "finalPct": "43.89" },
+        { "name": "Peter Danson", "party": "Liberal", "votes": 7998, "pct": "26.20", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Russell Savage", "party": "Independent", "votes": 13551, "pct": "44.39", "swing": "", "elected": true, "order": null, "finalVotes": 14110, "finalPct": "56.11" },
+        { "name": "John Zigouras", "party": "Labor", "votes": 2572, "pct": "8.43", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Tom Joyce", "party": "Australian Democrats", "votes": 391, "pct": "1.28", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Mill Park", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 41456, "formal": 37636, "informal": 1541, "turnout": 39177, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultMillParkDistrict.html",
+      "candidates": [
+        { "name": "Andrew Davenport", "party": "Liberal", "votes": 12405, "pct": "32.96", "swing": "", "elected": false, "order": null, "finalVotes": 12864, "finalPct": "34.18" },
+        { "name": "Rosie D'Angelo", "party": "Natural Law", "votes": 924, "pct": "2.46", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Alex Andrianopoulos", "party": "Labor", "votes": 24307, "pct": "64.58", "swing": "", "elected": true, "order": null, "finalVotes": 24772, "finalPct": "65.82" }
+      ] },
+    { "electorate": "Mitcham", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34479, "formal": 31877, "informal": 729, "turnout": 32606, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultMitchamDistrict.html",
+      "candidates": [
+        { "name": "Tony Robinson", "party": "Labor", "votes": 14411, "pct": "45.21", "swing": "", "elected": true, "order": null, "finalVotes": 16110, "finalPct": "50.54" },
+        { "name": "Tim Petherbridge", "party": "Hope Party", "votes": 894, "pct": "2.80", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Andrew Munroe", "party": "Liberal", "votes": 15043, "pct": "47.19", "swing": "", "elected": false, "order": null, "finalVotes": 15767, "finalPct": "49.46" },
+        { "name": "Chris Aubrey", "party": "Independent", "votes": 1529, "pct": "4.80", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Monbulk", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33627, "formal": 30515, "informal": 870, "turnout": 31385, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultMonbulkDistrict.html",
+      "candidates": [
+        { "name": "Lorna Scurfield", "party": "Natural Law", "votes": 258, "pct": "0.85", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Wolf Voigt", "party": "Christian Democrats", "votes": 414, "pct": "1.36", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Steve McArthur", "party": "Liberal", "votes": 15206, "pct": "49.83", "swing": "", "elected": true, "order": null, "finalVotes": 16241, "finalPct": "53.17" },
+        { "name": "Leslie Margaret Wood", "party": "Labor", "votes": 12266, "pct": "40.20", "swing": "", "elected": false, "order": null, "finalVotes": 14306, "finalPct": "46.83" },
+        { "name": "Robyn Holtham", "party": "Greens", "votes": 1928, "pct": "6.32", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Frank Feltham", "party": "Democratic Labor", "votes": 443, "pct": "1.45", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Mooroolbark", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34835, "formal": 32058, "informal": 896, "turnout": 32954, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultMooroolbarkDistrict.html",
+      "candidates": [
+        { "name": "Lorraine Elliott", "party": "Liberal", "votes": 19509, "pct": "60.86", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Darren McCrorey", "party": "Labor", "votes": 12549, "pct": "39.14", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Mordialloc", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 32829, "formal": 29715, "informal": 955, "turnout": 30670, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultMordiallocDistrict.html",
+      "candidates": [
+        { "name": "Robyn McLeod", "party": "Labor", "votes": 14200, "pct": "47.79", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Geoff Leigh", "party": "Liberal", "votes": 15515, "pct": "52.21", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Mornington", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 36840, "formal": 33618, "informal": 813, "turnout": 34431, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultMorningtonDistrict.html",
+      "candidates": [
+        { "name": "Vivienne Nicholson", "party": "Independent", "votes": 2816, "pct": "8.38", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Gwen Cornelius", "party": "Labor", "votes": 12198, "pct": "36.28", "swing": "", "elected": false, "order": null, "finalVotes": 14880, "finalPct": "44.27" },
+        { "name": "Snez Plunkett", "party": "Independent", "votes": 783, "pct": "2.33", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Robin Cooper", "party": "Liberal", "votes": 17821, "pct": "53.01", "swing": "", "elected": true, "order": null, "finalVotes": 18733, "finalPct": "55.73" }
+      ] },
+    { "electorate": "Morwell", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33737, "formal": 31318, "informal": 700, "turnout": 32018, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultMorwellDistrict.html",
+      "candidates": [
+        { "name": "Peter Tyler", "party": "Liberal", "votes": 11040, "pct": "35.25", "swing": "", "elected": false, "order": null, "finalVotes": 12856, "finalPct": "41.06" },
+        { "name": "Keith Hamilton", "party": "Labor", "votes": 17366, "pct": "55.45", "swing": "", "elected": true, "order": null, "finalVotes": 18457, "finalPct": "58.94" },
+        { "name": "Helen Hoppner", "party": "Independent", "votes": 2912, "pct": "9.30", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Murray Valley", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34790, "formal": 31710, "informal": 990, "turnout": 32700, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultMurrayValleyDistrict.html",
+      "candidates": [
+        { "name": "Ken Jasper", "party": "National", "votes": 20899, "pct": "65.91", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Zuvele Leschen", "party": "Labor", "votes": 10811, "pct": "34.09", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Narracan", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 31688, "formal": 28684, "informal": 939, "turnout": 29623, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultNarracanDistrict.html",
+      "candidates": [
+        { "name": "Michael Fozard", "party": "Australian Democrats", "votes": 1534, "pct": "5.35", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ray Mathieson", "party": "Independent", "votes": 504, "pct": "1.76", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ian Maxfield", "party": "Labor", "votes": 13074, "pct": "45.58", "swing": "", "elected": true, "order": null, "finalVotes": 15063, "finalPct": "52.51" },
+        { "name": "Colin Dowling", "party": "Shooters", "votes": 1292, "pct": "4.50", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Florian Andrighetto", "party": "Liberal", "votes": 11925, "pct": "41.57", "swing": "", "elected": false, "order": null, "finalVotes": 13621, "finalPct": "47.49" },
+        { "name": "Heather J. Robinson", "party": "Independent", "votes": 355, "pct": "1.24", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Niddrie", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33802, "formal": 31286, "informal": 1252, "turnout": 32538, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultNiddrieDistrict.html",
+      "candidates": [
+        { "name": "Susannah Kruger", "party": "Liberal", "votes": 13525, "pct": "43.23", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Rob Hulls", "party": "Labor", "votes": 17761, "pct": "56.77", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Northcote", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 35695, "formal": 31285, "informal": 1306, "turnout": 32591, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultNorthcoteDistrict.html",
+      "candidates": [
+        { "name": "Elizabeth Richardson", "party": "Liberal", "votes": 8124, "pct": "25.97", "swing": "", "elected": false, "order": null, "finalVotes": 8552, "finalPct": "27.34" },
+        { "name": "Susanna Duffy", "party": "Independent", "votes": 2480, "pct": "7.93", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Mary Delahunty", "party": "Labor", "votes": 20681, "pct": "66.11", "swing": "", "elected": true, "order": null, "finalVotes": 22733, "finalPct": "72.66" }
+      ] },
+    { "electorate": "Oakleigh", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34347, "formal": 30593, "informal": 1118, "turnout": 31711, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultOakleighDistrict.html",
+      "candidates": [
+        { "name": "Ann Barker", "party": "Labor", "votes": 15060, "pct": "49.23", "swing": "", "elected": true, "order": null, "finalVotes": 16286, "finalPct": "53.31" },
+        { "name": "Stephanie McGregor", "party": "Independent", "votes": 452, "pct": "1.48", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Loredana Eboli", "party": "Independent", "votes": 268, "pct": "0.88", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Susan Walters", "party": "Greens", "votes": 1107, "pct": "3.62", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Denise McGill", "party": "Liberal", "votes": 13558, "pct": "44.32", "swing": "", "elected": false, "order": null, "finalVotes": 14262, "finalPct": "46.69" },
+        { "name": "Raymond Schlager", "party": "Natural Law", "votes": 148, "pct": "0.48", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Pakenham", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 35194, "formal": 32359, "informal": 802, "turnout": 33161, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultPakenhamDistrict.html",
+      "candidates": [
+        { "name": "Daniel Scoullar", "party": "Greens", "votes": 2571, "pct": "7.95", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Robert Maclellan", "party": "Liberal", "votes": 17202, "pct": "53.16", "swing": "", "elected": true, "order": null, "finalVotes": 18284, "finalPct": "56.53" },
+        { "name": "Frank Dean", "party": "Independent", "votes": 637, "pct": "1.97", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John C. Anderson", "party": "Labor", "votes": 11949, "pct": "36.93", "swing": "", "elected": false, "order": null, "finalVotes": 14059, "finalPct": "43.47" }
+      ] },
+    { "electorate": "Pascoe Vale", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 31045, "formal": 27294, "informal": 1098, "turnout": 28392, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultPascoeValeDistrict.html",
+      "candidates": [
+        { "name": "Valentine Aghajani", "party": "Liberal", "votes": 9569, "pct": "35.06", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Christine Campbell", "party": "Labor", "votes": 17725, "pct": "64.94", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Polwarth", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33217, "formal": 30912, "informal": 686, "turnout": 31598, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultPolwarthDistrict.html",
+      "candidates": [
+        { "name": "Brian Crook", "party": "Independent", "votes": 4574, "pct": "14.80", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Sally-Anne Brown", "party": "Greens", "votes": 1161, "pct": "3.76", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Paul Couch", "party": "National", "votes": 5116, "pct": "16.55", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Steve Gartland", "party": "Labor", "votes": 7393, "pct": "23.92", "swing": "", "elected": false, "order": null, "finalVotes": 12237, "finalPct": "39.59" },
+        { "name": "Terry Mulder", "party": "Liberal", "votes": 12668, "pct": "40.98", "swing": "", "elected": true, "order": null, "finalVotes": 18675, "finalPct": "60.41" }
+      ] },
+    { "electorate": "Portland", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 29156, "formal": 27262, "informal": 515, "turnout": 27777, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultPortlandDistrict.html",
+      "candidates": [
+        { "name": "Lesley Ann Jackson", "party": "Labor", "votes": 8016, "pct": "29.40", "swing": "", "elected": false, "order": null, "finalVotes": 12394, "finalPct": "45.46" },
+        { "name": "Patrick Kempton", "party": "Independent", "votes": 7153, "pct": "26.24", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Denis Napthine", "party": "Liberal", "votes": 12093, "pct": "44.36", "swing": "", "elected": true, "order": null, "finalVotes": 14868, "finalPct": "54.54" }
+      ] },
+    { "electorate": "Prahran", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 39089, "formal": 32900, "informal": 904, "turnout": 33804, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultPrahranDistrict.html",
+      "candidates": [
+        { "name": "Wendy Salter", "party": "Greens", "votes": 2282, "pct": "6.94", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Leonie Burke", "party": "Liberal", "votes": 16789, "pct": "51.03", "swing": "", "elected": true, "order": null, "finalVotes": 17785, "finalPct": "54.04" },
+        { "name": "Joseph O'Reilly", "party": "Labor", "votes": 13056, "pct": "39.68", "swing": "", "elected": false, "order": null, "finalVotes": 15126, "finalPct": "45.96" },
+        { "name": "Margaret Dawson", "party": "Natural Law", "votes": 164, "pct": "0.50", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Frances Murphy", "party": "Democratic Labor", "votes": 609, "pct": "1.85", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Preston", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33794, "formal": 29908, "informal": 1339, "turnout": 31247, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultPrestonDistrict.html",
+      "candidates": [
+        { "name": "Michael Dickins", "party": "Natural Law", "votes": 1052, "pct": "3.52", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ruth Padgett", "party": "Liberal", "votes": 8769, "pct": "29.32", "swing": "", "elected": false, "order": null, "finalVotes": 9384, "finalPct": "31.38" },
+        { "name": "Michael Leighton", "party": "Labor", "votes": 20087, "pct": "67.16", "swing": "", "elected": true, "order": null, "finalVotes": 20522, "finalPct": "68.62" }
+      ] },
+    { "electorate": "Richmond", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 41466, "formal": 35050, "informal": 1348, "turnout": 36398, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultRichmondDistrict.html",
+      "candidates": [
+        { "name": "Stephen Jolly", "party": "Independent", "votes": 4213, "pct": "12.02", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Duc-Dung Tran", "party": "Liberal", "votes": 10716, "pct": "30.57", "swing": "", "elected": false, "order": null, "finalVotes": 11837, "finalPct": "33.78" },
+        { "name": "Richard Wynne", "party": "Labor", "votes": 20121, "pct": "57.41", "swing": "", "elected": true, "order": null, "finalVotes": 23204, "finalPct": "66.22" }
+      ] },
+    { "electorate": "Ripon", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 31732, "formal": 29624, "informal": 668, "turnout": 30292, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultRiponDistrict.html",
+      "candidates": [
+        { "name": "Joe Helper", "party": "Labor", "votes": 15579, "pct": "52.59", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Stephen Elder", "party": "Liberal", "votes": 14045, "pct": "47.41", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Rodney", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 32526, "formal": 30151, "informal": 692, "turnout": 30843, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultRodneyDistrict.html",
+      "candidates": [
+        { "name": "Mal McCullough", "party": "Labor", "votes": 8565, "pct": "28.41", "swing": "", "elected": false, "order": null, "finalVotes": 10358, "finalPct": "34.35" },
+        { "name": "Noel Maughan", "party": "National", "votes": 18329, "pct": "60.79", "swing": "", "elected": true, "order": null, "finalVotes": 19793, "finalPct": "65.65" },
+        { "name": "Dorothy Hutton", "party": "One Nation", "votes": 3257, "pct": "10.80", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Sandringham", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34629, "formal": 31171, "informal": 828, "turnout": 31999, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultSandringhamDistrict.html",
+      "candidates": [
+        { "name": "Murray Thompson", "party": "Liberal", "votes": 19478, "pct": "62.49", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Janice Munt", "party": "Labor", "votes": 11693, "pct": "37.51", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Seymour", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 35717, "formal": 32882, "informal": 879, "turnout": 33761, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultSeymourDistrict.html",
+      "candidates": [
+        { "name": "Ben Hardman", "party": "Labor", "votes": 15410, "pct": "46.86", "swing": "", "elected": true, "order": null, "finalVotes": 16672, "finalPct": "50.70" },
+        { "name": "Di Rule", "party": "Liberal", "votes": 15675, "pct": "47.67", "swing": "", "elected": false, "order": null, "finalVotes": 16210, "finalPct": "49.30" },
+        { "name": "Jim Romagnesi", "party": "Greens", "votes": 1797, "pct": "5.46", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Shepparton", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33823, "formal": 30936, "informal": 865, "turnout": 31801, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultSheppartonDistrict.html",
+      "candidates": [
+        { "name": "Wendy Boyle", "party": "Labor", "votes": 7616, "pct": "24.62", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Don Kilgour", "party": "National", "votes": 12355, "pct": "39.94", "swing": "", "elected": true, "order": null, "finalVotes": 16724, "finalPct": "54.06" },
+        { "name": "Chris Hazelman", "party": "Independent", "votes": 10965, "pct": "35.44", "swing": "", "elected": false, "order": null, "finalVotes": 14212, "finalPct": "45.94" }
+      ] },
+    { "electorate": "South Barwon", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 36107, "formal": 33297, "informal": 761, "turnout": 34058, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultSouthBarwonDistrict.html",
+      "candidates": [
+        { "name": "Alister Paterson", "party": "Liberal", "votes": 16892, "pct": "50.73", "swing": "", "elected": true, "order": null, "finalVotes": 18222, "finalPct": "54.72" },
+        { "name": "Michael Paul Crutchfield", "party": "Labor", "votes": 12468, "pct": "37.44", "swing": "", "elected": false, "order": null, "finalVotes": 15076, "finalPct": "45.28" },
+        { "name": "Jeffrey Paull", "party": "Australian Democrats", "votes": 1891, "pct": "5.68", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Tierry Lauren", "party": "Independent", "votes": 598, "pct": "1.80", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Michael Gannon", "party": "Independent", "votes": 215, "pct": "0.65", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Stephen Chenery", "party": "Greens", "votes": 1233, "pct": "3.70", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Springvale", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 35438, "formal": 31460, "informal": 1476, "turnout": 32936, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultSpringvaleDistrict.html",
+      "candidates": [
+        { "name": "Barbara Liu-Hyland", "party": "Independent", "votes": 1680, "pct": "5.34", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John Campbell", "party": "Liberal", "votes": 11152, "pct": "35.45", "swing": "", "elected": false, "order": null, "finalVotes": 12322, "finalPct": "39.20" },
+        { "name": "Robert J. Bisset", "party": "Independent", "votes": 398, "pct": "1.27", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Tim Holding", "party": "Labor", "votes": 18230, "pct": "57.95", "swing": "", "elected": true, "order": null, "finalVotes": 19114, "finalPct": "60.80" }
+      ] },
+    { "electorate": "Sunshine", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 38506, "formal": 33706, "informal": 1987, "turnout": 35693, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultSunshineDistrict.html",
+      "candidates": [
+        { "name": "Simon Morgan", "party": "Liberal", "votes": 9100, "pct": "27.00", "swing": "", "elected": false, "order": null, "finalVotes": 10062, "finalPct": "29.85" },
+        { "name": "Telmo Languiller", "party": "Labor", "votes": 19826, "pct": "58.82", "swing": "", "elected": true, "order": null, "finalVotes": 23643, "finalPct": "70.15" },
+        { "name": "Ian Baker", "party": "Independent", "votes": 4780, "pct": "14.18", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Swan Hill", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 30088, "formal": 27375, "informal": 1066, "turnout": 28441, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultSwanHillDistrict.html",
+      "candidates": [
+        { "name": "Gerrit Hendrik Schorel", "party": "Independent", "votes": 257, "pct": "0.94", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Carl Ditterich", "party": "Independent", "votes": 6192, "pct": "22.62", "swing": "", "elected": false, "order": null, "finalVotes": 12925, "finalPct": "47.21" },
+        { "name": "Dallas Williams", "party": "Labor", "votes": 5511, "pct": "20.13", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Bill Maher", "party": "Independent", "votes": 1435, "pct": "5.24", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Bill Croft", "party": "One Nation", "votes": 1383, "pct": "5.05", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Barry Steggall", "party": "National", "votes": 12378, "pct": "45.22", "swing": "", "elected": true, "order": null, "finalVotes": 14450, "finalPct": "52.79" },
+        { "name": "Leigh A. Bonney", "party": "Independent", "votes": 219, "pct": "0.80", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Thomastown", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 35416, "formal": 31517, "informal": 1479, "turnout": 32996, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultThomastownDistrict.html",
+      "candidates": [
+        { "name": "Michael Gidley", "party": "Liberal", "votes": 8212, "pct": "26.06", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Batchelor", "party": "Labor", "votes": 23305, "pct": "73.94", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Tullamarine", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 39652, "formal": 36290, "informal": 1210, "turnout": 37500, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultTullamarineDistrict.html",
+      "candidates": [
+        { "name": "Liz Beattie", "party": "Labor", "votes": 18346, "pct": "50.55", "swing": "", "elected": true, "order": null, "finalVotes": 19502, "finalPct": "53.79" },
+        { "name": "Pat Fraser", "party": "Greens", "votes": 996, "pct": "2.74", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Russell Grenfell", "party": "Shooters", "votes": 719, "pct": "1.98", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Bernie Finn", "party": "Liberal", "votes": 15561, "pct": "42.88", "swing": "", "elected": false, "order": null, "finalVotes": 16751, "finalPct": "46.21" },
+        { "name": "John Mulholland", "party": "Democratic Labor", "votes": 668, "pct": "1.84", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Wantirna", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 37964, "formal": 34880, "informal": 931, "turnout": 35811, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultWantirnaDistrict.html",
+      "candidates": [
+        { "name": "Chrys Abraham", "party": "Labor", "votes": 13301, "pct": "38.13", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Kim Wells", "party": "Liberal", "votes": 21579, "pct": "61.87", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Warrandyte", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34386, "formal": 31670, "informal": 620, "turnout": 32290, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultWarrandyteDistrict.html",
+      "candidates": [
+        { "name": "David Orr", "party": "Labor", "votes": 10630, "pct": "33.56", "swing": "", "elected": false, "order": null, "finalVotes": 11571, "finalPct": "36.54" },
+        { "name": "Phil Honeywood", "party": "Liberal", "votes": 19395, "pct": "61.24", "swing": "", "elected": true, "order": null, "finalVotes": 20096, "finalPct": "63.46" },
+        { "name": "Patti Roberts", "party": "Natural Law", "votes": 288, "pct": "0.91", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Kate Stockdale", "party": "Hope Party", "votes": 1357, "pct": "4.28", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Warrnambool", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34226, "formal": 31700, "informal": 962, "turnout": 32662, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultWarrnamboolDistrict.html",
+      "candidates": [
+        { "name": "Gillian Blair", "party": "Greens", "votes": 740, "pct": "2.33", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Greg Walsh", "party": "National", "votes": 5550, "pct": "17.51", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Robert O'Brien", "party": "Independent", "votes": 435, "pct": "1.37", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John Vogels", "party": "Liberal", "votes": 12739, "pct": "40.19", "swing": "", "elected": true, "order": null, "finalVotes": 18682, "finalPct": "58.93" },
+        { "name": "Maggie Lindop", "party": "Independent", "votes": 1864, "pct": "5.88", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Roy Reekie", "party": "Labor", "votes": 9993, "pct": "31.52", "swing": "", "elected": false, "order": null, "finalVotes": 13018, "finalPct": "41.07" },
+        { "name": "Barry M. Wilson", "party": "Australian Reform", "votes": 379, "pct": "1.20", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Werribee", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 41644, "formal": 38296, "informal": 1221, "turnout": 39517, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultWerribeeDistrict.html",
+      "candidates": [
+        { "name": "Mary J. Gillett", "party": "Labor", "votes": 22652, "pct": "59.15", "swing": "", "elected": true, "order": null, "finalVotes": 23540, "finalPct": "61.47" },
+        { "name": "Cynthia Manson", "party": "Greens", "votes": 913, "pct": "2.38", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Gary Impson", "party": "Independent", "votes": 353, "pct": "0.92", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "David McLaren", "party": "Liberal", "votes": 14120, "pct": "36.87", "swing": "", "elected": false, "order": null, "finalVotes": 14754, "finalPct": "38.53" },
+        { "name": "W. E. Batman Backhouse", "party": "Independent", "votes": 258, "pct": "0.67", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Williamstown", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34501, "formal": 30686, "informal": 1155, "turnout": 31841, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultWilliamstownDistrict.html",
+      "candidates": [
+        { "name": "Noel Dyson", "party": "Independent", "votes": 1341, "pct": "4.37", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Alan Evers-Buckland", "party": "Liberal", "votes": 8877, "pct": "28.93", "swing": "", "elected": false, "order": null, "finalVotes": 9671, "finalPct": "31.52" },
+        { "name": "Steve Bracks", "party": "Labor", "votes": 20468, "pct": "66.70", "swing": "", "elected": true, "order": null, "finalVotes": 21011, "finalPct": "68.48" }
+      ] },
+    { "electorate": "Wimmera", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 32652, "formal": 30414, "informal": 878, "turnout": 31292, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultWimmeraDistrict.html",
+      "candidates": [
+        { "name": "Doug Hallam", "party": "Independent", "votes": 1446, "pct": "4.75", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Garry Cross", "party": "Liberal", "votes": 9450, "pct": "31.07", "swing": "", "elected": false, "order": null, "finalVotes": 12904, "finalPct": "42.43" },
+        { "name": "Bob Mackley", "party": "One Nation", "votes": 1630, "pct": "5.36", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Laurie Liston", "party": "Independent", "votes": 792, "pct": "2.60", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Les Power", "party": "Labor", "votes": 7230, "pct": "23.77", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Hugh Delahunty", "party": "National", "votes": 9866, "pct": "32.44", "swing": "", "elected": true, "order": null, "finalVotes": 17510, "finalPct": "57.57" }
+      ] },
+    { "electorate": "Yan Yean", "heldOn": "1999-09-18", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 38305, "formal": 35374, "informal": 1048, "turnout": 36422, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state1999resultYanYeanDistrict.html",
+      "candidates": [
+        { "name": "Lynlee Smith", "party": "Independent", "votes": 1371, "pct": "3.88", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Byron Rigby", "party": "Natural Law", "votes": 341, "pct": "0.96", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Heather Tivendale", "party": "Liberal", "votes": 15397, "pct": "43.53", "swing": "", "elected": false, "order": null, "finalVotes": 16204, "finalPct": "45.81" },
+        { "name": "Andre Haermeyer", "party": "Labor", "votes": 18265, "pct": "51.63", "swing": "", "elected": true, "order": null, "finalVotes": 19170, "finalPct": "54.19" }
+      ] }
+  ] }

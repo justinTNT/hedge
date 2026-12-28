@@ -16,13 +16,25 @@ preferences, the result after the distribution of preferences, and a two-candida
 
 The by-elections are those its timeline lists (state-by-elections-timeline, from 2006), each a
 page of the same kind; an earlier one is read from the page data/sources/vic.json gives for it
-("page", beside its cause). A supplementary election, held when a candidate dies before polling
-day, is that district's general election: its contest is "general", dated the day it was held,
-which is the timeline's or, before 2006, the one data/sources/vic.json gives ("supplementary").
+("page", beside its cause), and one it marks "unread" is known to have been held and cannot be
+read: it is skipped. A supplementary election, held when a candidate dies before polling day, is
+that district's general election put off: its contest is "supplementary", dated the day it was
+held, which is the timeline's or, before 2006, the one data/sources/vic.json gives
+("supplementary").
+
+Before 2006 the pages carry no dates. The by-elections of 1999 and 2000 and their days are those
+the commission's old timeline lists (Results/results-state-timeline.html, as the Archive kept
+it); why each was held is from its report on that by-election, and the day of the Frankston East
+supplementary election from its results of the 1999 election (files/ER-1999-Burwood-Report.pdf,
+ER-2000-Benalla-Report.pdf, ER-1999-ResultsPart1.pdf, listed on Publications/
+publications-state.html). That timeline has no by-election for a district between the elections
+of 2002 and 2006.
 
 A candidate's party is as the table of first preferences has it. Before 2014 that is a short form
 ("ALP"), which a note on the page spells out: it is the name spelt out that data/sources/vic.json
-lists.
+lists. The pages call the National Party of 1999 and 2002 "Nationals", as they do the party of
+2006: those two elections and their by-elections have it as "National", which is what the
+commission's reports on them call it (files/ER-1999-ResultsPart1.pdf, ER-2002-Section9.pdf).
 
 The count between the last two is the first of these that the commission published:
 
@@ -41,8 +53,8 @@ between two there is, and it is kept: as "tpp" where it is between Labor and the
 "tcp" where it is not. The loader names each such district as it runs ("note:").
 
 The 2022 first preferences are also in the commission's workbook of every district by voting
-centre, and are held against it; from 2006 to 2018 the members elected are held against the seats
-each party won in the commission's summary.
+centre, and are held against it; from 1999 to 2018 the members elected are held against the seats
+each party won in the commission's summary of the election.
 """
 
 import datetime
@@ -63,6 +75,11 @@ SITE = "https://www.vec.vic.gov.au"
 RESULTS = SITE + "/results/state-election-results"
 BLOB = "https://itsitecoreblobvecprd01.blob.core.windows.net/public-files/historical-results"
 ARCHIVE = "https://web.archive.org/web/2011id_/http://www.vec.vic.gov.au/Results/"
+# The pages give a party one short form at every election ("Nationals"). At those of 1999 and
+# 2002 it was the National Party, which is what the commission's reports on them call it, and the
+# index keeps the name a party went by: {the index's name: (the first election year it is used
+# for, the name before)}.
+EARLIER = {"Nationals": ("2006", "National")}
 TIMELINE = RESULTS + "/state-by-elections-timeline"
 WORKBOOKS = {"2022": SITE + "/-/media/c4665365795d431e811d0ce818e373d4.xlsx"}
 WRONG_PAIR = re.compile(r"In this instance the two candidates selected for this count were not")
@@ -118,6 +135,20 @@ def lines(chunk):
     return found
 
 
+def party_then(notes, spelling, day):
+    """The index's name for a party as the commission's pages spell it, at a day or in a year."""
+    label = notes.party(spelling)
+    since, before = EARLIER.get(label, ("", label))
+    return before if day < since else label
+
+
+def legend_of(page):
+    """{short form: the party's name}. Before 2014 the tables name a party by a short form, which
+    a note above them spells out."""
+    return {text(short): text(full).rstrip(",").strip()
+            for short, full in re.findall(r"(?s)<span[^>]*>\s*([^<=]+?)\s*=\s*</span>([^<]*)", page)}
+
+
 def district_page(page):
     """What a district's page says: the member elected, the roll and the votes, the first
     preferences, the result after the distribution, the two-candidate-preferred count where the
@@ -145,9 +176,7 @@ def district_page(page):
                        ("informal", "Informal votes"), ("turnout", "Total votes")):
         match = re.search(label + r"[^:]{0,40}:\s*([\d,]+)", words, re.I)
         found[key] = count(match.group(1)) if match else None
-    # Before 2014 the tables name a party by a short form, which a note above them spells out.
-    found["legend"] = {text(short): text(full).rstrip(",").strip()
-                       for short, full in re.findall(r"(?s)<span[^>]*>\s*([^<=]+?)\s*=\s*</span>([^<]*)", page)}
+    found["legend"] = legend_of(page)
     return found
 
 
@@ -232,7 +261,7 @@ def contest_of(raw, electorate, address, source, held_on, kind, notes, problems,
     after = found["after"]
     last = after or first
     majority = [name for name, _, votes, _ in last if 2 * votes > sum(line[2] for line in last)]
-    parties = {name: notes.party(found["legend"].get(label, label)) for name, label, _, _ in first}
+    parties = {name: party_then(notes, found["legend"].get(label, label), held_on) for name, label, _, _ in first}
 
     # The count between the last two: the distribution, or failing that the count on the night.
     pair, final = [], ""
@@ -276,7 +305,7 @@ def contest_of(raw, electorate, address, source, held_on, kind, notes, problems,
                     pair, final = [], ""
                 else:
                     sides = sorted(parties[name] for name in names)
-                    final = "tpp" if sides in (["Labor", "Liberal"], ["Labor", "Nationals"]) else "tcp"
+                    final = "tpp" if sides in (["Labor", "Liberal"], ["Labor", "Nationals"], ["Labor", "National"]) else "tcp"
                     remarks.append("%s: the distribution stopped at %s; the only count between two is the commission's two-candidate-preferred count between %s, who were not the leading two: kept as %s" % (
                         where, stopped, " and ".join(names), final))
             elif after and not majority:
@@ -308,6 +337,16 @@ def contest_of(raw, electorate, address, source, held_on, kind, notes, problems,
         "outcome": "", "swing": "", "finalCount": final, "source": source, "candidates": standing}
 
 
+def summary_of(year):
+    """Where the commission's summary of a general election before 2022 is: the seats each party
+    won, and a link to every district's page."""
+    if int(year) >= 2014:
+        return "%s/state%s/summary.html" % (BLOB, year)
+    if int(year) >= 2006:
+        return "%s/state%s/state%sresultsummary.html" % (BLOB, year, year)
+    return ARCHIVE + ("State%sresultsummary.html" if year == "1999" else "state%sresultsummary.html") % year
+
+
 def districts(raw, year):
     """[(electorate, the address its page is read at, the address the commission shows it at)]
     for a general election, in the order of the commission's list."""
@@ -316,12 +355,12 @@ def districts(raw, year):
         wanted = r'(?is)<a[^>]*href="(%s/results-by-district/[^"/]+)"[^>]*>(.*?)</a>' % re.escape(index[len(SITE):])
         place = lambda href: (SITE + href, SITE + href)
     elif int(year) >= 2006:
-        folder = "%s/state%s/" % (BLOB, year)
-        index = folder + ("summary.html" if int(year) >= 2014 else "state%sresultsummary.html" % year)
+        index = summary_of(year)
+        folder = index.rsplit("/", 1)[0] + "/"
         wanted = r'(?is)<a[^>]*href="([^"/]*district\.html)"[^>]*>(.*?)</a>'
         place = lambda href: (folder + href, "%s/%s-state-election?target=%s" % (RESULTS, year, href[:-len(".html")]))
     else:
-        index = ARCHIVE + ("State%sresultsummary.html" if year == "1999" else "state%sresultsummary.html") % year
+        index = summary_of(year)
         wanted = r'(?is)<a[^>]*href="(state%sresult[^"/]*District\.html)"[^>]*>(.*?)</a>' % year
         place = lambda href: (ARCHIVE + href, shown(ARCHIVE + href))
     listing = page_at(raw, index)
@@ -396,19 +435,23 @@ def workbook_check(raw, year, held_on, contests, problems):
 def summary_check(raw, year, contests, notes, problems):
     """Hold the members elected against the seats each party won in the commission's summary of
     the Lower House, which counts the independents as "other candidates"."""
-    if not 2006 <= int(year) <= 2018:
+    if int(year) > 2018:
         return
-    index = "%s/state%s/%s" % (BLOB, year, "summary.html" if int(year) >= 2014 else "state%sresultsummary.html" % year)
+    index = summary_of(year)
+    page = page_at(raw, index) or ""
+    legend = legend_of(page)
     stated = Counter()
-    for head, chunk in sections(page_at(raw, index) or ""):
+    for head, chunk in sections(page):
         if "lower house" in head and not stated:
             for row in common.table_rows(chunk):
                 if len(row) == 4 and count(row[1]) is not None and count(row[3]) and row[0].lower() != "total":
-                    stated[notes.party(row[0]) if notes.knows(row[0]) else "Independent"] += count(row[3])
+                    label = legend.get(row[0], row[0])
+                    stated[party_then(notes, label, year) if notes.knows(label) else "Independent"] += count(row[3])
     if sum(stated.values()) != 88:
         problems.append("the commission's summary of the Lower House could not be read (%s)" % index)
         return
-    won = Counter(c["party"] for contest in contests if contest["kind"] == "general" for c in contest["candidates"] if c["elected"])
+    won = Counter(c["party"] for contest in contests if contest["kind"] in ("general", "supplementary")
+                  for c in contest["candidates"] if c["elected"])
     for label in sorted(set(stated) | set(won)):
         if stated[label] != won[label]:
             problems.append("the commission's summary gives %s %d seats; the districts' pages elect %d" % (label, stated[label], won[label]))
@@ -426,6 +469,9 @@ def load(raw, year, notes):
     for vacancy in notes.vacancies.values():  # those the timeline does not go back to
         if vacancy.get("page") and within(vacancy["heldOn"]) and (vacancy["electorate"], vacancy["heldOn"]) not in [(e, d) for e, d, _, _, _ in later]:
             later.append((vacancy["electorate"], vacancy["heldOn"], "by-election", vacancy["page"], shown(vacancy["page"])))
+    # Held, but no count the index can use has been found: the seed says so.
+    unread = set(key for key, vacancy in notes.vacancies.items() if vacancy.get("unread"))
+    later = [one for one in later if (one[0], one[1]) not in unread]
     late = {one["electorate"]: one["heldOn"] for one in notes.supplementary if within(one["heldOn"])}
 
     contests = []

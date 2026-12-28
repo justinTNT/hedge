@@ -2,8 +2,9 @@
     "Labor": ["Australian Labor Party", "Australian Labor Party - Victorian Branch", "ALP"],
     "Liberal": ["Liberal Party of Australia - Victorian Division"],
     "Nationals": ["The Nationals", "National Party of Australia - Victoria"],
+    "National": [],
     "Greens": ["Australian Greens", "The Greens", "The Australian Greens - Victoria"],
-    "One Nation": ["Pauline Hanson's One Nation", "One Nation Victoria"],
+    "One Nation": ["Pauline Hanson's One Nation", "One Nation Victoria", "One Nation (Victoria)"],
     "Family First": ["Family First Victoria", "Family First Victoria Inc."],
     "Animal Justice": ["Animal Justice Party"],
     "Victorian Socialists": [],
@@ -48,16 +49,23 @@
     "Christian Democrats": ["Christian Democratic Party (Fred Nile Group)"],
     "Citizens Electoral Council": ["Citizens Electoral Council (Victorian Division)"],
     "Australian Democrats": ["Australian Democrats (Victorian Division)"],
+    "Hope Party": ["Hope Party Victoria Ethics Equality Ecology"],
+    "Natural Law": ["Natural Law Party"],
+    "Australian Reform": ["Australian Reform Party"],
+    "Shooters": ["Shooters Party (Vic)"],
+    "Abolish Child Support and Family Court": [],
     "Independent": [""]
   },
-  "keys": {},
+  "keys": { "National": "nat" },
   "names": {
     "Jacob Van Der Eynden": "Jacob van der Eynden",
     "Jordan Van Den Lamb": "Jordan van den Lamb",
     "Kath Van Der End": "Kath van der End",
     "Gabrielle De Vietri": "Gabrielle de Vietri"
   },
-  "supplementary": [],
+  "supplementary": [
+    { "electorate": "Frankston East", "heldOn": "1999-10-16" }
+  ],
   "vacancies": [
     { "electorate": "Nepean", "heldOn": "2026-05-02", "cause": "Resignation of Sam Groth", "replaces": "Sam Groth" },
     { "electorate": "Prahran", "heldOn": "2025-02-08", "cause": "Resignation of Sam Hibbins", "replaces": "Sam Hibbins" },
@@ -75,6 +83,10 @@
     { "electorate": "Altona", "heldOn": "2010-02-13", "cause": "Resignation of Lynne Kosky", "replaces": "Lynne Kosky" },
     { "electorate": "Kororoit", "heldOn": "2008-06-28", "cause": "Resignation of Andre Haermeyer", "replaces": "Andre Haermeyer" },
     { "electorate": "Albert Park", "heldOn": "2007-09-15", "cause": "Resignation of John Thwaites", "replaces": "John Thwaites" },
-    { "electorate": "Williamstown", "heldOn": "2007-09-15", "cause": "Resignation of Steve Bracks", "replaces": "Steve Bracks" }
+    { "electorate": "Williamstown", "heldOn": "2007-09-15", "cause": "Resignation of Steve Bracks", "replaces": "Steve Bracks" },
+    { "electorate": "Benalla", "heldOn": "2000-05-13", "cause": "Resignation of Pat McNamara", "replaces": "Pat McNamara",
+      "page": "https://web.archive.org/web/2011id_/http://www.vec.vic.gov.au/Results/stateby2000resultBenallaDistrict.html" },
+    { "electorate": "Burwood", "heldOn": "1999-12-11", "cause": "Resignation of Jeff Kennett", "replaces": "Jeff Kennett",
+      "page": "https://web.archive.org/web/2011id_/http://www.vec.vic.gov.au/Results/stateby1999resultBurwoodDistrict.html" }
   ]
 }

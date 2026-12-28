@@ -54,5 +54,19 @@
     "seats": 88,
     "electorates": 88,
     "sourceUrl": "https://www.vec.vic.gov.au/results/state-election-results/2006-state-election"
+  },
+  {
+    "id": "vic-2002",
+    "heldOn": "2002-11-30",
+    "seats": 88,
+    "electorates": 88,
+    "sourceUrl": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/state2002resultsummary.html"
+  },
+  {
+    "id": "vic-1999",
+    "heldOn": "1999-09-18",
+    "seats": 88,
+    "electorates": 88,
+    "sourceUrl": "https://web.archive.org/web/2011/http://www.vec.vic.gov.au/Results/State1999resultsummary.html"
   }
 ]
