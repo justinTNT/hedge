@@ -1,9 +1,9 @@
 module Client.App
 
 // The political index: one page for the country (who governs each parliament), one for each
-// parliament (its last election by party, and who sits for every seat on a map of its electorates),
-// and one for each electorate (every election held in it under that parliament, with everyone who
-// stood).
+// parliament (its last election by party, and who sits for every seat on a map of its electorates;
+// and the same for each earlier election the index holds, at /<parliament>/<year>), and one for
+// each electorate (every election held in an electorate of that name, with everyone who stood).
 
 open Feliz
 open Feliz.Router
@@ -25,7 +25,8 @@ type Remote<'a> =
 type Model =
     { Route: string list
       Index: Remote<GetIndex.Entry list>
-      /// The parliament in view: its id and its results.
+      /// The parliament in view: its id ("nsw": as its latest election left it) or one of its
+      /// elections' ("nsw-2019"), and its results.
       Detail: (string * Remote<GetJurisdiction.Response>) option
       /// The boundaries its election was fought on: the layer's id and the layer.
       Layer: (string * Remote<Layer.Layer>) option
@@ -75,12 +76,22 @@ let private getLayer (id: string) =
 let private setTitle (title: string) =
     Cmd.ofEffect (fun _ -> document.title <- (if title = "" then siteName else title + " \u2014 " + siteName))
 
+/// A second segment that is a year ("2019"; "1913-01" where a year had two elections) is one of
+/// the parliament's elections. Anything else is an electorate.
+let private isElection (segment: string) =
+    segment <> "" && System.Char.IsDigit segment.[0] && segment |> Seq.forall (fun c -> System.Char.IsDigit c || c = '-')
+
+/// An election's year as its address has it: "nsw-2019" is "2019".
+let private yearPart (election: string) = election.Substring (election.IndexOf '-' + 1)
+
 /// What the tab is called for the page the model is on.
 let private titleOf (model: Model) : string =
     match model.Route, model.Detail, model.Electorate with
     | [], _, _ -> ""
     | _, Some (_, Failed _), _ -> "Not found"
     | [ _ ], Some (_, Loaded detail), _ -> detail.Entry.Name
+    | [ _; second ], Some (_, Loaded detail), _ when isElection second ->
+        sprintf "%s, %s" detail.Entry.Name (yearPart detail.Entry.Election)
     | _ :: _ :: _, _, Some (_, Failed _) -> "Not found"
     | _ :: _ :: _, Some (_, Loaded detail), Some (_, Loaded electorate) ->
         electorate.Electorate + ", " + detail.Entry.Name
@@ -107,6 +118,7 @@ let private enter (route: string list) (model: Model) : Model * Cmd<Msg> =
             { model with Index = Loading; Electorate = None },
             Cmd.OfPromise.either getIndex () GotIndex (fun ex -> GotIndex (Error ex.Message))
     | [ id ] -> withDetail id { model with Electorate = None }
+    | id :: year :: _ when isElection year -> withDetail (id + "-" + year) { model with Electorate = None }
     | id :: slug :: _ ->
         let address = id + "-" + slug
         let model, detail = withDetail id model
@@ -158,6 +170,9 @@ let private step msg model =
         match model.Detail, result with
         // A reply for a page since left is ignored.
         | Some (current, _), _ when current <> id -> model, Cmd.none
+        // An election nobody has drawn the boundaries of has no map to load.
+        | _, Ok response when response.Entry.Boundaries = "" ->
+            { model with Detail = Some (id, Loaded response); Layer = None }, Cmd.none
         | _, Ok response ->
             let layer = response.Entry.Boundaries
             { model with Detail = Some (id, Loaded response); Layer = Some (layer, Loading) },
@@ -259,6 +274,7 @@ let private governmentSeats (entry: GetIndex.Entry) =
 let private kindName (kind: string) =
     match kind with
     | "by-election" -> "By-election"
+    | "supplementary" -> "Supplementary election"
     | "countback" -> "Countback"
     | _ -> "General election"
 
@@ -476,19 +492,19 @@ let private seatCard (members: Map<string, GetJurisdiction.Seat list>) (name: st
             | _ -> Html.none
         ] ]
 
-let private partyTable (entry: GetIndex.Entry) =
+let private partyTable (past: bool) (entry: GetIndex.Entry) =
     // The by-elections since get a column only where they have moved a seat.
     let moved = entry.Parties |> List.exists (fun line -> line.SeatsNow <> line.Seats)
     Html.table [
         prop.className "parties"
         prop.children [
             if moved then
-                Html.caption [ prop.className "parties-note soft"; prop.text "Now: after the by-elections since." ]
+                Html.caption [ prop.className "parties-note soft"; prop.text (if past then "At the end: after the by-elections of that parliament." else "Now: after the by-elections since.") ]
             Html.thead [
                 Html.tr [
                     Html.th [ prop.scope "col"; prop.text "Party" ]
                     Html.th [ prop.scope "col"; prop.className "num"; prop.text (if moved then "Seats won" else "Seats") ]
-                    if moved then Html.th [ prop.scope "col"; prop.className "num"; prop.text "Now" ]
+                    if moved then Html.th [ prop.scope "col"; prop.className "num"; prop.text (if past then "At the end" else "Now") ]
                     Html.th [ prop.scope "col"; prop.className "num"; prop.text "Vote %" ] ] ]
             Html.tbody [
                 for line in entry.Parties do
@@ -538,7 +554,7 @@ let private facts (entry: GetIndex.Entry) =
         prop.children [
             if entry.TwoPartyPreferred <> "" then
                 Html.div [ Html.dt "Two-party-preferred"; Html.dd entry.TwoPartyPreferred ]
-            Html.div [ Html.dt "Next election"; Html.dd entry.NextDue ]
+            if entry.NextDue <> "" then Html.div [ Html.dt "Next election"; Html.dd entry.NextDue ]
             if entry.SourceUrl <> "" then
                 Html.div [ Html.dt "Source"; Html.dd [ sourceLink entry.SourceUrl ] ]
         ] ]
@@ -554,21 +570,24 @@ let private chamber (entry: GetIndex.Entry) =
             seatBar entry
         ] ]
 
-/// The seats filled since the general election, each a way in to its electorate.
-let private changesView (id: string) (changes: GetJurisdiction.Change list) =
+/// The seats filled since the general election, each a way in to its electorate. `past`: the
+/// parliament has since been dissolved.
+let private changesView (id: string) (past: bool) (changes: GetJurisdiction.Change list) =
     Html.section [
         prop.className "changes"
         prop.children [
-            Html.h2 "Since the election"
+            Html.h2 (if past then "During the parliament" else "Since the election")
             Html.p [
                 prop.className "lede"
-                prop.text "Seats filled since. Each is shown below by the result of its latest election, not the general election\u2019s." ]
+                prop.text (
+                    if past then "Seats filled before the next general election. Each is shown below by the result of the last election held in it, not the general election\u2019s."
+                    else "Seats filled since. Each is shown below by the result of its latest election, not the general election\u2019s.") ]
             Html.ul [
                 prop.className "changes-list"
                 prop.children [
                     for change in changes do
                         Html.li [
-                            prop.key (change.Slug + string change.HeldOn)
+                            prop.key (change.Slug + string change.HeldOn + change.Member)
                             prop.children [
                                 Html.a [
                                     prop.className "change"
@@ -695,12 +714,45 @@ let private electorateMap
             Places = (match close with | Some place -> [ place ] | None -> places entry)
             Zoomable = true }
 
+/// The general elections the index holds for a parliament, each a way to the parliament as that
+/// election left it.
+let private electionPicker (entry: GetIndex.Entry) (elections: GetJurisdiction.ElectionRef list) =
+    match elections with
+    | [] | [ _ ] -> Html.none
+    | latest :: _ ->
+        Html.nav [
+            prop.className "elections"
+            prop.ariaLabel "General elections"
+            prop.children [
+                Html.span [ prop.className "elections-label soft"; prop.text "Elections" ]
+                Html.ul [
+                    for election in elections do
+                        let year = yearPart election.Id
+                        Html.li [
+                            prop.key election.Id
+                            prop.children [
+                                if election.Id = entry.Election then
+                                    Html.span [ prop.className "is-current"; prop.custom ("aria-current", "page"); prop.text year ]
+                                elif election.Id = latest.Id then
+                                    Html.a [ yield! internalLink ("/" + entry.Id) [ entry.Id ]; prop.title (longDate election.HeldOn); prop.text year ]
+                                else
+                                    Html.a [
+                                        yield! internalLink (sprintf "/%s/%s" entry.Id year) [ entry.Id; year ]
+                                        prop.title (longDate election.HeldOn)
+                                        prop.text year ]
+                            ] ]
+                ]
+            ] ]
+
 let private detailView (model: Model) (dispatch: Msg -> unit) (response: GetJurisdiction.Response) =
     let entry = response.Entry
+    // An election that is not the latest: its parliament has been dissolved since.
+    let past = response.Elections |> List.tryHead |> Option.exists (fun latest -> latest.Id <> entry.Election)
     // List.groupBy keeps the order of first appearance: the electorates, alphabetically.
     let electorates = response.Seats |> List.groupBy (fun seat -> seat.Electorate)
     let members = Map.ofList electorates
     let multiMember = electorates |> List.exists (fun (_, sitting) -> sitting.Length > 1)
+    let mapped = entry.Boundaries <> ""
     Html.div [
         prop.className "detail"
         prop.children [
@@ -712,30 +764,38 @@ let private detailView (model: Model) (dispatch: Msg -> unit) (response: GetJuri
             Html.p [
                 prop.className "lede"
                 prop.text (sprintf "%s \u00b7 election of %s" entry.Chamber (longDate entry.HeldOn)) ]
+            electionPicker entry response.Elections
             Html.section [
                 prop.className "result"
                 prop.children [
                     Html.div [
                         prop.className "result-headline"
                         prop.children [
-                            Html.p [
-                                prop.className "headline"
-                                prop.children [
-                                    swatch entry.GovernmentKey
-                                    Html.text (sprintf "%s government" (governmentLabel entry)) ] ]
-                            Html.p [
-                                prop.className "headline-sub"
-                                prop.text (
-                                    sprintf "%s %s \u00b7 %d of %d seats"
-                                        entry.HeadTitle entry.Head (governmentSeats entry) entry.Seats) ]
+                            // Who formed government is not something a count says: it is here
+                            // where it has been entered, and the seats alone where it has not.
+                            if entry.Government <> "" then
+                                Html.p [
+                                    prop.className "headline"
+                                    prop.children [
+                                        swatch entry.GovernmentKey
+                                        Html.text (sprintf "%s government" (governmentLabel entry)) ] ]
+                                Html.p [
+                                    prop.className "headline-sub"
+                                    prop.text (
+                                        [ (if entry.Head <> "" then entry.HeadTitle + " " + entry.Head else "")
+                                          sprintf "%d of %d seats" (governmentSeats entry) entry.Seats ]
+                                        |> List.filter (fun part -> part <> "")
+                                        |> String.concat " \u00b7 ") ]
+                            else
+                                Html.p [ prop.className "headline"; prop.text (sprintf "%d seats" entry.Seats) ]
                             if entry.Summary <> "" then Html.p [ prop.className "summary"; prop.text entry.Summary ]
                             facts entry
                         ] ]
                     Html.div [
                         prop.className "result-numbers"
-                        prop.children [ chamber entry; partyTable entry ] ]
+                        prop.children [ chamber entry; partyTable past entry ] ]
                 ] ]
-            if not response.Changes.IsEmpty then changesView entry.Id response.Changes
+            if not response.Changes.IsEmpty then changesView entry.Id past response.Changes
             Html.section [
                 prop.className "electorates"
                 prop.children [
@@ -743,24 +803,29 @@ let private detailView (model: Model) (dispatch: Msg -> unit) (response: GetJuri
                     Html.p [
                         prop.className "lede"
                         prop.text (
-                            if multiMember then
+                            if multiMember && mapped then
                                 "Each electorate returns several members: a dot for each, in their party\u2019s colour. Pick an electorate for everyone who stood."
+                            elif multiMember then
+                                "Each electorate returned several members. Pick an electorate for everyone who stood."
+                            elif mapped then
+                                "Each seat is coloured by the party that won the last election held in it. The percentage is the winner\u2019s share after preferences, and against whom. Pick a seat for everyone who stood."
                             else
-                                "Each seat is coloured by the party that won the last election held in it. The percentage is the winner\u2019s share after preferences, and against whom. Pick a seat for everyone who stood.") ]
+                                "Each seat with whoever won the last election held in it during this parliament. The percentage is the winner\u2019s share after preferences, and against whom. Pick a seat for everyone who stood. The boundaries this election was fought on have not been drawn here, so there is no map.") ]
                     Html.div [
-                        prop.className "electorates-body"
+                        prop.className (if mapped then "electorates-body" else "electorates-body is-unmapped")
                         prop.children [
-                            Html.div [
-                                prop.className "electorates-map"
-                                prop.children [
-                                    match model.Layer with
-                                    | Some (_, Loaded layer) ->
-                                        electorateMap model dispatch entry members layer None
-                                        legend (response.Seats |> List.map (fun seat -> seat.Key))
-                                        Html.p [ prop.className "credit"; prop.text layer.Attribution ]
-                                    | Some (_, Failed _) -> status "The map of these electorates could not be loaded. The results are in the list."
-                                    | _ -> status "Loading the map\u2026"
-                                ] ]
+                            if mapped then
+                                Html.div [
+                                    prop.className "electorates-map"
+                                    prop.children [
+                                        match model.Layer with
+                                        | Some (_, Loaded layer) ->
+                                            electorateMap model dispatch entry members layer None
+                                            legend (response.Seats |> List.map (fun seat -> seat.Key))
+                                            Html.p [ prop.className "credit"; prop.text layer.Attribution ]
+                                        | Some (_, Failed _) -> status "The map of these electorates could not be loaded. The results are in the list."
+                                        | _ -> status "Loading the map\u2026"
+                                    ] ]
                             seatList model dispatch entry.Id electorates
                         ] ]
                 ] ]
@@ -858,7 +923,8 @@ let private finalCount (contest: GetElectorate.Contest) =
             prop.className "final"
             prop.children [
                 Html.h3 (
-                    if contest.FinalCount = "tpp" then "After preferences \u00b7 two-party-preferred"
+                    if contest.Kind = "countback" then "The last count of the recount"
+                    elif contest.FinalCount = "tpp" then "After preferences \u00b7 two-party-preferred"
                     else "After preferences \u00b7 two-candidate-preferred")
                 Html.table [
                     prop.className "cands"
@@ -945,13 +1011,11 @@ let private neighboursView
                 ]
             ] ]
 
-let private contestView (contest: GetElectorate.Contest) =
+/// A contest's results: what happened in a line, everyone who stood, the count after preferences
+/// and the tallies.
+let private contestBody (contest: GetElectorate.Contest) =
     let multiMember = contest.Seats > 1 || contest.Quota.IsSome
-    Html.section [
-        prop.key (string contest.HeldOn + contest.Kind)
-        prop.className "contest"
-        prop.children [
-            Html.h2 (sprintf "%s \u00b7 %s" (kindName contest.Kind) (longDate contest.HeldOn))
+    React.fragment [
             let line =
                 [ contest.Cause
                   contest.Outcome
@@ -969,13 +1033,58 @@ let private contestView (contest: GetElectorate.Contest) =
                                 Html.p [
                                     prop.className "contest-note soft"
                                     prop.text (
-                                        sprintf "A vacancy here is filled by recounting the ballot papers that elected %s among the candidates who stood again. The votes are each one’s total at the end of that recount."
+                                        sprintf "A vacancy here is filled by recounting the ballot papers that elected %s among the candidates who stood again. The votes are each one’s share of those papers when the recount began."
                                             (if contest.Replaces <> "" then contest.Replaces else "the departing member")) ]
                             firstPreferences contest
                             if not multiMember then finalCount contest
                         ] ]
                     tallies contest
                 ] ]
+        ]
+
+let private contestView (contest: GetElectorate.Contest) =
+    Html.section [
+        prop.key (string contest.HeldOn + contest.Kind + contest.Replaces)
+        prop.className "contest"
+        prop.children [
+            Html.h2 (sprintf "%s \u00b7 %s" (kindName contest.Kind) (longDate contest.HeldOn))
+            contestBody contest
+        ] ]
+
+/// An election of an earlier parliament, folded to a line: when, who won, by how much. Opened, it
+/// is the whole result.
+let private earlierView (contest: GetElectorate.Contest) =
+    let won = contest.Candidates |> List.filter (fun candidate -> candidate.Elected > 0) |> List.sortBy (fun candidate -> candidate.Elected)
+    let last = contest.Candidates |> List.filter (fun candidate -> candidate.FinalVotes.IsSome)
+    let by =
+        match won, last with
+        | [ winner ], [ _; _ ] ->
+            let other = last |> List.filter (fun candidate -> candidate.Name <> winner.Name)
+            match other with
+            | [ loser ] when winner.FinalShare <> "" -> sprintf "%s%% v %s" (share winner.FinalShare) loser.Party
+            | _ -> ""
+        | [ winner ], _ -> sprintf "%s%% of first preferences" (fixedTo (numberOf winner.Share) 1)
+        | _ -> ""
+    Html.details [
+        prop.key (string contest.HeldOn + contest.Kind + contest.Replaces)
+        prop.className "earlier-contest"
+        prop.children [
+            Html.summary [
+                Html.span [ prop.className "earlier-when"; prop.text (sprintf "%s \u00b7 %s" (kindName contest.Kind) (longDate contest.HeldOn)) ]
+                Html.span [
+                    prop.className "earlier-who"
+                    prop.children [
+                        for winner in won do
+                            Html.span [
+                                prop.key winner.Name
+                                prop.className "earlier-member"
+                                prop.children [
+                                    swatch winner.Key
+                                    Html.span [ prop.text winner.Name ]
+                                    Html.span [ prop.className "soft"; prop.text winner.Party ] ] ] ] ]
+                Html.span [ prop.className "earlier-by soft"; prop.text by ]
+            ]
+            contestBody contest
         ] ]
 
 let private electorateView
@@ -986,6 +1095,11 @@ let private electorateView
     let entry = detail.Entry
     let members = detail.Seats |> List.groupBy (fun seat -> seat.Electorate) |> Map.ofList
     let sitting = detail.Seats |> List.filter (fun seat -> seat.Slug = response.Slug)
+    // The elections of the latest parliament it was contested in are shown whole; the rest fold.
+    let current, earlier =
+        match response.Contests with
+        | latest :: _ -> response.Contests |> List.partition (fun contest -> contest.Election = latest.Election)
+        | [] -> [], []
     let layer =
         match model.Layer with
         | Some (_, Loaded layer) -> Some layer
@@ -1037,14 +1151,23 @@ let private electorateView
                                             if latest.Outcome <> "" then Html.div [ Html.dt "Result"; Html.dd latest.Outcome ]
                                             if latest.Swing <> "" then Html.div [ Html.dt "Swing"; Html.dd (swingText latest.Swing) ]
                                         | [] -> Html.none
-                                        if response.Contests.Length > 1 then
+                                        if current.Length > 1 then
                                             Html.div [
-                                                Html.dt "Elections here"
+                                                Html.dt "Elections this parliament"
                                                 Html.dd (
-                                                    response.Contests
+                                                    current
                                                     |> List.map (fun contest -> sprintf "%s %d" (kindName(contest.Kind).ToLowerInvariant ()) (yearOf contest.HeldOn))
                                                     |> String.concat ", ") ]
                                     ] ]
+                            | [] ->
+                                // An electorate of an earlier parliament that the latest election was not held in.
+                                Html.p [ prop.className "headline"; prop.text "Not an electorate now" ]
+                                match response.Contests with
+                                | latest :: _ ->
+                                    Html.p [
+                                        prop.className "headline-sub"
+                                        prop.text (sprintf "Last contested at the %s of %s" (kindName(latest.Kind).ToLowerInvariant ()) (longDate latest.HeldOn)) ]
+                                | [] -> Html.none
                             | _ ->
                                 Html.p [ prop.className "headline"; prop.text (sprintf "%d members" sitting.Length) ]
                                 Html.ul [
@@ -1063,19 +1186,31 @@ let private electorateView
                             | Some layer -> neighboursView entry members layer response.Electorate
                             | None -> Html.none
                         ] ]
-                    Html.div [
-                        prop.className "electorate-map"
-                        prop.children [
-                            match model.Layer with
-                            | Some (_, Loaded layer) ->
-                                electorateMap model dispatch entry members layer (Some response.Electorate)
-                                legend (detail.Seats |> List.map (fun seat -> seat.Key))
-                                Html.p [ prop.className "credit"; prop.text layer.Attribution ]
-                            | Some (_, Failed _) -> status "The map of this electorate could not be loaded."
-                            | _ -> status "Loading the map\u2026"
-                        ] ]
+                    // The map is of the latest election's boundaries: an electorate not among them is not on it.
+                    if not sitting.IsEmpty then
+                        Html.div [
+                            prop.className "electorate-map"
+                            prop.children [
+                                match model.Layer with
+                                | Some (_, Loaded layer) ->
+                                    electorateMap model dispatch entry members layer (Some response.Electorate)
+                                    legend (detail.Seats |> List.map (fun seat -> seat.Key))
+                                    Html.p [ prop.className "credit"; prop.text layer.Attribution ]
+                                | Some (_, Failed _) -> status "The map of this electorate could not be loaded."
+                                | _ -> status "Loading the map\u2026"
+                            ] ]
                 ] ]
-            yield! response.Contests |> List.map contestView
+            yield! current |> List.map contestView
+            if not earlier.IsEmpty then
+                Html.section [
+                    prop.className "earlier"
+                    prop.children [
+                        Html.h2 "Earlier elections"
+                        Html.p [
+                            prop.className "lede"
+                            prop.text "Every earlier election the index holds for an electorate of this name. Boundaries move between elections, so one year\u2019s result is not always like for like with another\u2019s." ]
+                        yield! earlier |> List.map earlierView
+                    ] ]
         ] ]
 
 let private notFound (text: string) (href: string) (segments: string list) (label: string) =
@@ -1088,9 +1223,12 @@ let private notFound (text: string) (href: string) (segments: string list) (labe
 let private mainView (model: Model) (dispatch: Msg -> unit) =
     match model.Route, model.Detail, model.Electorate with
     | [], _, _ -> homeView model dispatch
+    | id :: year :: _, Some (_, Failed _), _ when isElection year ->
+        notFound "The index does not hold an election of that year for this parliament." ("/" + id) [ id ] "\u2190 Its latest election"
     | _, Some (_, Failed _), _ ->
         notFound "There is no parliament at this address." "/" [] "\u2190 All nine parliaments"
     | [ _ ], Some (_, Loaded response), _ -> detailView model dispatch response
+    | _ :: year :: _, Some (_, Loaded response), _ when isElection year -> detailView model dispatch response
     | id :: _ :: _, _, Some (_, Failed _) ->
         notFound "There is no electorate at this address." ("/" + id) [ id ] "\u2190 Its parliament"
     | _ :: _ :: _, Some (_, Loaded detail), Some (_, Loaded response) -> electorateView model dispatch detail response

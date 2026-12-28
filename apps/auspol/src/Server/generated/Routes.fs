@@ -24,4 +24,13 @@ let dispatch (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)
         | _ ->
         None
 
+    | POST path when matchPath "/api/import/election" path = Some (Exact "/api/import/election") ->
+        Some (promise {
+            let! bodyText = request.text()
+            match Decode.fromString Decode.importElectionReq bodyText with
+            | Error err -> return badRequest err
+            | Ok req ->
+                return! Server.Handlers.importElection req request env ctx
+        })
+
     | _ -> None

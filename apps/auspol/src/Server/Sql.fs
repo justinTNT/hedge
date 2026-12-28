@@ -1,10 +1,11 @@
 module Server.Sql
 
-/// Hand-written SQL for the index: read-only, and always about each jurisdiction's LATEST general
-/// election and the contests (that election in each electorate, and by-elections since) under it.
+/// Hand-written SQL for the index: read-only. A parliament is a jurisdiction at one of its general
+/// elections, with the contests under it (that election in each electorate, and the by-elections
+/// before the next); unless an election is asked for by id, it is the jurisdiction's latest.
 
-/// A jurisdiction joined to its latest election.
-let private latest = """
+/// A jurisdiction joined to its elections.
+let private elections = """
     SELECT j.id AS id, j.name AS name, j.level AS level, j.region AS region, j.chamber AS chamber,
            j.head_title AS head_title,
            e.id AS election_id, e.held_on AS held_on, e.seats AS seats, e.government AS government,
@@ -12,7 +13,11 @@ let private latest = """
            e.two_party_preferred AS two_party_preferred, e.next_due AS next_due,
            e.source_url AS source_url, e.boundaries AS boundaries
     FROM jurisdictions j
-    JOIN elections e ON e.jurisdiction_id = j.id
+    JOIN elections e ON e.jurisdiction_id = j.id"""
+
+/// A jurisdiction joined to its latest election.
+let private latest =
+    elections + """
     WHERE e.held_on = (SELECT MAX(held_on) FROM elections WHERE jurisdiction_id = j.id)"""
 
 /// Every jurisdiction with its latest election, in index order.
@@ -20,6 +25,13 @@ let latestElections = latest + " ORDER BY j.sort_order"
 
 /// One jurisdiction with its latest election. Bind: [jurisdiction id].
 let latestElection = latest + " AND j.id = ?"
+
+/// One election, with its jurisdiction. Bind: [election id].
+let electionById = elections + " WHERE e.id = ?"
+
+/// The general elections held for a jurisdiction, the latest first. Bind: [jurisdiction id].
+let electionsOf = """
+    SELECT id, held_on FROM elections WHERE jurisdiction_id = ? ORDER BY held_on DESC"""
 
 /// Every party line (the index is nine elections; filtering in the handler is cheaper than nine queries).
 let partyResults = """
@@ -45,7 +57,8 @@ let seatResultsOf = """
     WHERE s.election_id = ?
     ORDER BY s.sort_order"""
 
-/// The seats filled since the general election, with who won each, the latest first.
+/// The seats filled since the general election, with who won each, the latest first. A
+/// supplementary election is not one of them: it is the general election in its electorate.
 /// Bind: [election id].
 let changesOf = """
     SELECT c.electorate AS electorate, c.slug AS slug, c.held_on AS held_on, c.kind AS kind,
@@ -53,20 +66,20 @@ let changesOf = """
            k.name AS member, k.party AS party, k.party_key AS party_key
     FROM contests c
     JOIN candidates k ON k.contest_id = c.id AND k.elected > 0
-    WHERE c.election_id = ? AND c.kind <> 'general'
+    WHERE c.election_id = ? AND c.kind NOT IN ('general', 'supplementary')
     ORDER BY c.held_on DESC, c.electorate"""
 
-/// Every election held in one electorate under a jurisdiction's latest general election, the
-/// latest first. Bind: [jurisdiction id; electorate slug].
+/// Every election held in an electorate of that name, under whichever of the jurisdiction's
+/// general elections, the latest first. Bind: [jurisdiction id; electorate slug].
 let contestsOf = """
-    SELECT c.id AS id, c.electorate AS electorate, c.slug AS slug, c.held_on AS held_on, c.kind AS kind,
+    SELECT c.id AS id, c.election_id AS election_id, c.electorate AS electorate, c.slug AS slug,
+           c.held_on AS held_on, c.kind AS kind,
            c.cause AS cause, c.replaces AS replaces, c.seats AS seats, c.enrolled AS enrolled,
            c.formal AS formal, c.informal AS informal, c.turnout AS turnout, c.quota AS quota,
            c.outcome AS outcome, c.swing AS swing, c.final_count AS final_count, c.source_url AS source_url
     FROM contests c
     JOIN elections e ON e.id = c.election_id
     WHERE e.jurisdiction_id = ?
-      AND e.held_on = (SELECT MAX(held_on) FROM elections WHERE jurisdiction_id = e.jurisdiction_id)
       AND c.slug = ?
     ORDER BY c.held_on DESC"""
 
@@ -79,6 +92,28 @@ let candidatesOf = """
     JOIN contests c ON c.id = k.contest_id
     JOIN elections e ON e.id = c.election_id
     WHERE e.jurisdiction_id = ?
-      AND e.held_on = (SELECT MAX(held_on) FROM elections WHERE jurisdiction_id = e.jurisdiction_id)
       AND c.slug = ?
     ORDER BY k.contest_id, k.sort_order"""
+
+// -- replacing an election (the import) --
+
+/// Everything under one election, children first. Bind each: [election id].
+let clearElection = [
+    "DELETE FROM candidates WHERE contest_id IN (SELECT id FROM contests WHERE election_id = ?)"
+    "DELETE FROM seat_results WHERE election_id = ?"
+    "DELETE FROM contests WHERE election_id = ?"
+    "DELETE FROM party_results WHERE election_id = ?"
+    "DELETE FROM elections WHERE id = ?"
+]
+
+/// A jurisdiction, new or as it now is.
+let putJurisdiction = """
+    INSERT INTO jurisdictions (id, name, level, region, chamber, head_title, sort_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET name = excluded.name, level = excluded.level, region = excluded.region,
+        chamber = excluded.chamber, head_title = excluded.head_title, sort_order = excluded.sort_order"""
+
+/// "INSERT INTO t (a, b) VALUES (?, ?), (?, ?)" for `rows` rows.
+let insertRows (table: string) (columns: string list) (rows: int) =
+    let one = "(" + String.concat ", " (columns |> List.map (fun _ -> "?")) + ")"
+    sprintf "INSERT INTO %s (%s) VALUES %s" table (String.concat ", " columns) (String.concat ", " (List.replicate rows one))

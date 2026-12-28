@@ -14,24 +14,28 @@ open Codecs
 // composes them with Http.sendDecode; an offline outbox persists and replays them through the
 // same decorated transport, and a read cache keys on them, so nothing re-derives a path or body.
 type Requests = {
+    importElection: ImportElection.Request -> Hedge.Http.Request
     getElectorate: string -> Hedge.Http.Request
     getJurisdiction: string -> Hedge.Http.Request
     getIndex: unit -> Hedge.Http.Request
 }
 
 let requests : Requests = {
+    importElection = fun req -> ({ Method = "POST"; Path = "/api/import/election"; Query = []; Headers = []; Body = Some (Encode.importElectionReq req |> Encode.toString 0) }: Hedge.Http.Request)
     getElectorate = fun id -> ({ Method = "GET"; Path = (sprintf "/api/electorate/%s" id); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
     getJurisdiction = fun id -> ({ Method = "GET"; Path = (sprintf "/api/jurisdiction/%s" id); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
     getIndex = fun () -> ({ Method = "GET"; Path = "/api/index"; Query = []; Headers = []; Body = None }: Hedge.Http.Request)
 }
 
 type Client = {
+    importElection: ImportElection.Request -> JS.Promise<Result<ImportElection.Response, Hedge.Http.ApiError>>
     getElectorate: string -> JS.Promise<Result<GetElectorate.Response, Hedge.Http.ApiError>>
     getJurisdiction: string -> JS.Promise<Result<GetJurisdiction.Response, Hedge.Http.ApiError>>
     getIndex: unit -> JS.Promise<Result<GetIndex.Response, Hedge.Http.ApiError>>
 }
 
 let createClient (transport: Hedge.Http.Transport) : Client = {
+    importElection = fun req -> Hedge.Http.sendDecode transport (requests.importElection req) Decode.importElectionResponse
     getElectorate = fun id -> Hedge.Http.sendDecode transport (requests.getElectorate id) Decode.getElectorateResponse
     getJurisdiction = fun id -> Hedge.Http.sendDecode transport (requests.getJurisdiction id) Decode.getJurisdictionResponse
     getIndex = fun () -> Hedge.Http.sendDecode transport (requests.getIndex ()) Decode.getIndexResponse

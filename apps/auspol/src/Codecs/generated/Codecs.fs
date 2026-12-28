@@ -30,14 +30,22 @@ module Encode =
     let inline seatResult (v: SeatResult) = encode v
 
     // -- API view types --
+    let inline putJurisdiction (v: ImportElection.PutJurisdiction) = encode v
+    let inline putElection (v: ImportElection.PutElection) = encode v
+    let inline putParty (v: ImportElection.PutParty) = encode v
+    let inline putCandidate (v: ImportElection.PutCandidate) = encode v
+    let inline putContest (v: ImportElection.PutContest) = encode v
+    let inline putSeat (v: ImportElection.PutSeat) = encode v
     let inline candidateView (v: GetElectorate.Candidate) = encode v
     let inline contestView (v: GetElectorate.Contest) = encode v
     let inline seat (v: GetJurisdiction.Seat) = encode v
     let inline change (v: GetJurisdiction.Change) = encode v
+    let inline electionRef (v: GetJurisdiction.ElectionRef) = encode v
     let inline partyLine (v: GetIndex.PartyLine) = encode v
     let inline entry (v: GetIndex.Entry) = encode v
 
     // -- API request encoders --
+    let inline importElectionReq (v: ImportElection.Request) = encode v
 
     // -- WebSocket event encoders --
 
@@ -52,19 +60,28 @@ module Decode =
     let seatResult : Decoder<SeatResult> = decode<SeatResult>()
 
     // -- API view types --
+    let putJurisdiction : Decoder<ImportElection.PutJurisdiction> = decode<ImportElection.PutJurisdiction>()
+    let putElection : Decoder<ImportElection.PutElection> = decode<ImportElection.PutElection>()
+    let putParty : Decoder<ImportElection.PutParty> = decode<ImportElection.PutParty>()
+    let putCandidate : Decoder<ImportElection.PutCandidate> = decode<ImportElection.PutCandidate>()
+    let putContest : Decoder<ImportElection.PutContest> = decode<ImportElection.PutContest>()
+    let putSeat : Decoder<ImportElection.PutSeat> = decode<ImportElection.PutSeat>()
     let candidateView : Decoder<GetElectorate.Candidate> = decode<GetElectorate.Candidate>()
     let contestView : Decoder<GetElectorate.Contest> = decode<GetElectorate.Contest>()
     let seat : Decoder<GetJurisdiction.Seat> = decode<GetJurisdiction.Seat>()
     let change : Decoder<GetJurisdiction.Change> = decode<GetJurisdiction.Change>()
+    let electionRef : Decoder<GetJurisdiction.ElectionRef> = decode<GetJurisdiction.ElectionRef>()
     let partyLine : Decoder<GetIndex.PartyLine> = decode<GetIndex.PartyLine>()
     let entry : Decoder<GetIndex.Entry> = decode<GetIndex.Entry>()
 
     // -- API response decoders --
+    let importElectionResponse : Decoder<ImportElection.Response> = decode<ImportElection.Response>()
     let getElectorateResponse : Decoder<GetElectorate.Response> = decode<GetElectorate.Response>()
     let getJurisdictionResponse : Decoder<GetJurisdiction.Response> = decode<GetJurisdiction.Response>()
     let getIndexResponse : Decoder<GetIndex.Response> = decode<GetIndex.Response>()
 
     // -- API request decoders --
+    let importElectionReq : Decoder<ImportElection.Request> = decode<ImportElection.Request>()
 
     // -- WebSocket event decoders --
 
@@ -72,3 +89,14 @@ module Validate =
 
     open Hedge.Schema
     open Hedge.Validate
+
+    let importElectionSchema =
+        schema "ImportElection.Request" [
+            fieldWith "Jurisdiction" (FRecord "PutJurisdiction") []
+            fieldWith "Election" (FRecord "PutElection") []
+            fieldWith "Parties" (FList (FRecord "PutParty")) []
+            fieldWith "Contests" (FList (FRecord "PutContest")) []
+            fieldWith "Seats" (FList (FRecord "PutSeat")) []
+        ]
+
+    let inline importElectionReq (r: ImportElection.Request) = validate importElectionSchema r
