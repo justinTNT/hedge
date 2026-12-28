@@ -40,7 +40,8 @@ let private https = Regex(@"^https://[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9]
 
 [<Emit("URL.canParse($0)")>]
 let private urlValid (s: string) : bool = jsNative
-[<Emit("Number.isSafeInteger($0) && $0 >= 0")>]
+// Whole seconds, up to the last one of the year 9999.
+[<Emit("Number.isSafeInteger($0) && $0 >= 0 && $0 <= 253402300799")>]
 let private seconds (s: float) : bool = jsNative
 [<Emit("Number.isFinite($0)")>]
 let private finite (s: float) : bool = jsNative

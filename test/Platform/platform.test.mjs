@@ -69,6 +69,17 @@ test('a clock that is not a finite number lets no token in', async () => {
   }
 });
 
+test('a time after the last second of the year 9999 is refused', async () => {
+  const last = 253402300799;
+  for (const [iat, exp, expected] of [
+    [last - 60, last, 'accepted'], [last - 59, last + 1, 'bad-claims'], [last + 1, last + 61, 'bad-claims'],
+    [Number.MAX_SAFE_INTEGER - 60, Number.MAX_SAFE_INTEGER, 'bad-claims'],
+  ]) {
+    const result = await verifyAt(iat, pro.issue({ iat, exp }), pro.bindings);
+    assert.equal(result.tag === 0 ? 'accepted' : result.fields[0], expected, String(exp));
+  }
+});
+
 const url = 'https://music.invalid/api/test';
 const assertion = token => ({ 'X-SaaSaaS-Assertion': token });
 
