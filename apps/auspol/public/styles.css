@@ -233,6 +233,15 @@ h2 { font-size: 19px; line-height: 1.2; }
 .seat-who span { white-space: nowrap; }
 .seat-margin { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .seat-party { font-size: 13px; }
+/* A row is as wide as the list, which is narrow on a phone and again beside the map: where a
+   name and a margin would not both fit on a line (the name ran into the margin), the margin goes
+   on a line of its own, under who holds the seat, and a long one ("81.9% v Shooters, Fishers
+   and Farmers") may break. The row's own width decides it, not the window's. */
+.seats-list > li { container-type: inline-size; }
+@container (max-width: 540px) {
+  .seat-member { grid-template-columns: auto minmax(0, 1fr); }
+  .seat-margin { grid-column: 2; white-space: normal; }
+}
 
 /* ------------------------------------------------------------
    One electorate
