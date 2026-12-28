@@ -45,6 +45,30 @@ for (const { name, token, verifyAt: now, expect } of cases) {
 }
 
 const pro = signer({ id: 'pro', capabilities: ['catalogue-export'] });
+const verdict = async (now, iss) => {
+  const token = pro.issue({ iss, iat: 1000, exp: 1060 });
+  const result = await verifyAt(now, token, { ...pro.bindings, SAASAAS_ISSUER: iss });
+  return result.tag === 0 ? 'accepted' : result.fields[0];
+};
+
+test('an issuer is printable ASCII, also when the instance was told the same one', async () => {
+  for (const path of ['/\u00e9', '/a\u00e9b', '/\u0001', '/\u007f']) {
+    assert.equal(await verdict(1040, 'https://platform.invalid' + path), 'bad-claims', JSON.stringify(path));
+  }
+  for (const path of ['', '/plain', '/a/!~']) {
+    assert.equal(await verdict(1040, 'https://platform.invalid' + path), 'accepted', path);
+  }
+});
+
+test('a clock that is not a finite number lets no token in', async () => {
+  for (const now of [NaN, Infinity, -Infinity]) {
+    assert.equal(await verdict(now, 'https://platform.invalid'), 'issued-in-the-future', String(now));
+  }
+  for (const [now, expected] of [[969, 'issued-in-the-future'], [970, 'accepted'], [1040, 'accepted'], [1089, 'accepted'], [1090, 'expired']]) {
+    assert.equal(await verdict(now, 'https://platform.invalid'), expected, String(now));
+  }
+});
+
 const url = 'https://music.invalid/api/test';
 const assertion = token => ({ 'X-SaaSaaS-Assertion': token });
 

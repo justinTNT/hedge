@@ -36,12 +36,14 @@ let private decoder =
 let internal slug = Regex(@"^[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 let private token = Regex(@"^[A-Za-z0-9._~-]{1,128}$")
 let private email = Regex(@"^(?=[^@]{1,64}@)[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$")
-let private https = Regex(@"^https://[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*(?::[0-9]{1,5})?(?:[/?#]\S*)?$")
+let private https = Regex(@"^https://[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*(?::[0-9]{1,5})?(?:[/?#][\x21-\x7E]*)?$")
 
 [<Emit("URL.canParse($0)")>]
 let private urlValid (s: string) : bool = jsNative
 [<Emit("Number.isSafeInteger($0) && $0 >= 0")>]
 let private seconds (s: float) : bool = jsNative
+[<Emit("Number.isFinite($0)")>]
+let private finite (s: float) : bool = jsNative
 
 let decodeClaims value =
     match Decode.fromValue "" decoder value with
@@ -112,7 +114,8 @@ let private checkClaims now (env: obj) payload =
     | None -> Error "bad-claims"
     | Some c when c.iss <> env?SAASAAS_ISSUER -> Error "wrong-issuer"
     | Some c when c.aud <> env?SAASAAS_INSTANCE_ID -> Error "wrong-audience"
-    | Some c when c.iat > now + 30. -> Error "issued-in-the-future"
+    // Every comparison with NaN is false, so an unreadable clock is refused by name.
+    | Some c when not (finite now) || c.iat > now + 30. -> Error "issued-in-the-future"
     | Some c when now >= c.exp + 30. -> Error "expired"
     | Some c when c.exp - c.iat > 60. -> Error "lifetime-too-long"
     | Some c -> Ok c
