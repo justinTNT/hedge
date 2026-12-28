@@ -1,17 +1,28 @@
 """The contests: every election held in an electorate. Its general election, and any by-election
-(or, in a multi-member electorate, countback) held there since.
+(or, in a multi-member electorate, countback) held there before the next.
 
-    python3 scripts/contests.py nt             # from the app directory: check data/contests/nt.json
-    python3 scripts/contests.py nt --parties   # and list the party names it uses
+    python3 scripts/contests.py nt             # from the app directory: check every file of data/contests/nt
+    python3 scripts/contests.py nt 2024        # only the 2024 election's
+    python3 scripts/contests.py nt --parties   # and list the party names they use
 
-data/contests/<jurisdiction>.json is
+The general elections themselves are listed in data/elections/<jurisdiction>.json, the latest first:
+the register of them. An entry says when the election was and how many seats it filled, and, where
+someone has entered it, what no count says: who formed government, and under whom.
+
+There is a file for each general election, holding that election in every electorate and the
+by-elections of the parliament it elected. data/contests/<jurisdiction>/<year>.json (the election's
+id in the register, without the jurisdiction) is
 
     { "jurisdiction": "nt",
+      "election": "nt-2024",
       "contests": [
         { "electorate": "Nightcliff",        the electorate, as its boundary layer spells it
           "heldOn": "2024-08-24",
-          "kind": "general",                 "general", "by-election" or "countback"
-          "cause": "",                       why the seat fell vacant; "" for a general election
+          "kind": "general",                 "general", "supplementary" (the general election in an
+                                             electorate where it was put off, a candidate having
+                                             died: held on a later day), "by-election" or "countback"
+          "cause": "",                       why the seat fell vacant; "" for a general election,
+                                             and until someone has entered it
           "replaces": "",                    the member whose seat it filled; "" for a general election
           "seats": 1,                        members this contest elected
           "enrolled": 5915,                  electors on the roll; null where the source gives none
@@ -22,7 +33,9 @@ data/contests/<jurisdiction>.json is
           "swing": "+3.4",                   to the winner in the final count, as published; ""
                                              (see swing_of for what is shown of it)
           "finalCount": "tcp",               what the final figures are: "tcp" (two-candidate-
-                                             preferred), "tpp" (two-party-preferred) or "" (none)
+                                             preferred), "tpp" (two-party-preferred) or "" (none:
+                                             two candidates, or one with more than half the first
+                                             preferences and no further count published)
           "source": "https://...",
           "candidates": [                    every candidate, in the source's order
             { "name": "Kat McNamara", "party": "Greens",        party: as the commission lists the
@@ -32,11 +45,17 @@ data/contests/<jurisdiction>.json is
               "elected": true, "order": null,                    order: when elected, multi-member only
               "finalVotes": 2400, "finalPct": "51.5" } ] } ] }   null and "" outside the final count
 
+A countback recounts the ballot papers that elected the departing member among the candidates who
+stood again: "votes" are each one's share of those papers at the recount's first count, "formal" is
+null, and where the recount went on until two were left they carry "finalVotes" ("tcp").
+
 The checks here are what a results table has to satisfy to be believed: the votes add up to the
 formal vote, the shares to a hundred, one winner per seat, and the winner is who won the final count.
 
-Every figure is the electoral commission's own. "source" is its page for the contest; what was
-read, where that is something else, is:
+Every figure is the electoral commission's own. "source" is its page for the contest. A file is
+written by its commission's loader, scripts/sources/<jurisdiction>.py, whose own docstring says
+what it reads. The files that began this index were read, where that is something other than the
+page, from:
 
     cth  the AEC tally room's downloads for the 2025 election (event 31496) and its division page
          for the Farrer by-election (event 31633), as the Internet Archive kept them: the AEC's
@@ -72,15 +91,57 @@ from collections import Counter
 
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-KINDS = ("general", "by-election", "countback")
+KINDS = ("general", "supplementary", "by-election", "countback")
+
+
+def first(contest):
+    """Whether a contest is the one that first filled its electorate's seats in the parliament:
+    the general election there, or the supplementary election held in its place."""
+    return contest.get("kind") in ("general", "supplementary")
 CONTEST_KEYS = ("electorate", "heldOn", "kind", "cause", "replaces", "seats", "enrolled", "formal", "informal",
                 "turnout", "quota", "outcome", "swing", "finalCount", "source", "candidates")
 CANDIDATE_KEYS = ("name", "party", "votes", "pct", "swing", "elected", "order", "finalVotes", "finalPct")
 
 
-def load(jurisdiction):
-    with open(os.path.join(APP, "data", "contests", jurisdiction + ".json"), encoding="utf-8") as handle:
-        return json.load(handle)["contests"]
+def jurisdictions():
+    """The nine, in the index's order, each with its register of general elections."""
+    with open(os.path.join(APP, "data", "jurisdictions.json"), encoding="utf-8") as handle:
+        found = json.load(handle)
+    for order, jurisdiction in enumerate(found):
+        jurisdiction["order"] = order
+        jurisdiction["elections"] = register(jurisdiction["id"])
+    return found
+
+
+def register(jurisdiction):
+    """A jurisdiction's general elections, the latest first."""
+    with open(os.path.join(APP, "data", "elections", jurisdiction + ".json"), encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def path_of(jurisdiction, election):
+    return os.path.join(APP, "data", "contests", jurisdiction, election.split("-", 1)[1] + ".json")
+
+
+def load(jurisdiction, election):
+    """The contests of one general election's parliament, or None where there is no file for it:
+    an election the register knows of and nobody has loaded yet."""
+    path = path_of(jurisdiction, election)
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    if data.get("jurisdiction") != jurisdiction or data.get("election") != election:
+        raise ValueError("%s says it is %s, %s" % (os.path.relpath(path, APP), data.get("jurisdiction"), data.get("election")))
+    return data["contests"]
+
+
+def layer_names(election):
+    """The electorates of an election's boundary layer, or None where it has no layer."""
+    if not election.get("boundaries"):
+        return None
+    with open(os.path.join(APP, "public", "geo", election["boundaries"] + ".json"), encoding="utf-8") as handle:
+        return set(feature["name"] for feature in json.load(handle)["features"])
 
 
 def number(text):
@@ -99,6 +160,8 @@ def winner_line(contest, candidate):
     """(margin, against): the winner's share of the final count and the party it was won against.
     A contest of two candidates has no separate final count: the first preferences are it."""
     last = finalists(contest)
+    if contest["kind"] == "countback":
+        return "", ""  # a recount among the candidates of one election is not a margin over a party
     if len(last) == 2:
         other = [c for c in last if c is not candidate][0]
         return candidate["finalPct"], other["party"]
@@ -124,7 +187,7 @@ def party_shares(contests):
     """{party: share of the formal vote} at the general election, as a percentage."""
     votes = Counter()
     for contest in contests:
-        if contest["kind"] == "general":
+        if first(contest):
             for candidate in contest["candidates"]:
                 votes[candidate["party"]] += candidate["votes"]
     total = sum(votes.values())
@@ -138,10 +201,10 @@ def succession(contests):
     seat of the member it replaces."""
     seats = {}
     replaced = {}
-    for contest in sorted(contests, key=lambda c: (c["heldOn"], c["kind"] != "general")):
+    for contest in sorted(contests, key=lambda c: (c["heldOn"], not first(c))):
         elected = [c for c in contest["candidates"] if c["elected"]]
         elected.sort(key=lambda c: c["order"] or 0)
-        if contest["kind"] == "general":
+        if first(contest):
             seats[contest["electorate"]] = [(c, contest) for c in elected]
         else:
             sitting = seats.get(contest["electorate"], [])
@@ -178,16 +241,20 @@ def outcomes(contests):
     return result
 
 
-def check(jurisdiction, contests, election, electorates, today=None):
-    """Everything wrong with a jurisdiction's contests, as a list of sentences.
-    `election` is its entry in data/elections.json; `electorates` the names in its boundary layer."""
-    today = today or datetime.date.today().isoformat()
+def check(jurisdiction, contests, election, electorates=None, until=None):
+    """Everything wrong with one parliament's contests, as a list of sentences. `election` is its
+    entry in the register. `electorates` is the names in its boundary layer, where it has
+    one: then there is to be a general-election contest for each of them and for nothing else, each
+    electing the same number. Without a layer the electorates are wherever the general election was
+    held, and it is their number that is checked, where the entry states it. `until` is the day of
+    the next general election, where there has been one: no by-election of this parliament is later."""
+    today = datetime.date.today().isoformat()
     problems = []
-    per_electorate = election["seats"] // max(len(electorates), 1)
+    per_electorate = election["seats"] // max(len(electorates), 1) if electorates is not None else None
     general = Counter()
     sitting = {}
 
-    for contest in sorted(contests, key=lambda c: (c.get("heldOn", ""), c.get("kind") != "general")):
+    for contest in sorted(contests, key=lambda c: (c.get("heldOn", ""), not first(c))):
         missing = [key for key in CONTEST_KEYS if key not in contest]
         if missing:
             problems.append("%s: a contest lacks %s" % (contest.get("electorate", "?"), ", ".join(missing)))
@@ -201,7 +268,7 @@ def check(jurisdiction, contests, election, electorates, today=None):
 
         if contest["kind"] not in KINDS:
             problems.append("%s: kind is not one of %s" % (where, ", ".join(KINDS)))
-        if contest["electorate"] not in electorates:
+        if electorates is not None and contest["electorate"] not in electorates:
             problems.append("%s: not an electorate of %s" % (where, election["boundaries"]))
         if not str(contest["source"]).startswith("http"):
             problems.append("%s: no source" % where)
@@ -250,28 +317,35 @@ def check(jurisdiction, contests, election, electorates, today=None):
                 problems.append("%s: %d candidates in the final count" % (where, len(last)))
             elif contest["kind"] == "countback":
                 pass  # a recount of one member's votes: whoever leads it is elected, there is no final pair
-            elif len(candidates) > 2:
-                problems.append("%s: no final count" % where)
             elif elected and elected[0]["votes"] != max(c["votes"] for c in candidates):
                 problems.append("%s: the candidate elected did not top the poll" % where)
+            elif len(candidates) > 2 and elected and 2 * elected[0]["votes"] <= votes:
+                # More than half the first preferences elects a member outright, and some
+                # commissions then count no further; short of that there has to be a final count.
+                problems.append("%s: no final count, and nobody had more than half the first preferences" % where)
         else:
             if sorted(c["order"] or 0 for c in elected) != list(range(1, len(elected) + 1)):
                 problems.append("%s: the members elected are not ordered 1 to %d" % (where, len(elected)))
-            if contest["kind"] == "general" and not isinstance(contest["quota"], int):
+            if first(contest) and not isinstance(contest["quota"], int):
                 problems.append("%s: no quota" % where)
 
-        if contest["kind"] == "general":
+        if first(contest):
             general[contest["electorate"]] += 1
-            if contest["heldOn"] != election["heldOn"]:
+            if contest["kind"] == "general" and contest["heldOn"] != election["heldOn"]:
                 problems.append("%s: the general election was on %s" % (where, election["heldOn"]))
-            if contest["seats"] != per_electorate:
+            if contest["kind"] == "supplementary" and not (
+                    election["heldOn"] < contest["heldOn"] <= today and (not until or contest["heldOn"] < until)):
+                problems.append("%s: a supplementary election follows its general election (%s)" % (where, election["heldOn"]))
+            if per_electorate is not None and contest["seats"] != per_electorate:
                 problems.append("%s: elects %d, the chamber is %d to an electorate" % (where, contest["seats"], per_electorate))
             sitting[contest["electorate"]] = [c["name"] for c in sorted(elected, key=lambda c: c["order"] or 0)]
         else:
-            if not contest["cause"].strip() or not contest["replaces"].strip():
-                problems.append("%s: needs a cause and the member it replaces" % where)
+            if not contest["replaces"].strip():
+                problems.append("%s: needs the member it replaces" % where)
             if not election["heldOn"] < contest["heldOn"] <= today:
                 problems.append("%s: not between the general election and today" % where)
+            elif until and contest["heldOn"] >= until:
+                problems.append("%s: not before the next general election (%s)" % (where, until))
             if contest["seats"] != 1:
                 problems.append("%s: a %s fills one seat" % (where, contest["kind"]))
             members = sitting.get(contest["electorate"], [])
@@ -280,32 +354,43 @@ def check(jurisdiction, contests, election, electorates, today=None):
             elif elected:
                 members[members.index(contest["replaces"])] = elected[0]["name"]
 
-    for electorate in sorted(electorates):
+    for electorate in sorted(electorates if electorates is not None else general):
         if general[electorate] != 1:
             problems.append("%s: %d general-election contests" % (electorate, general[electorate]))
+    if electorates is None and election.get("electorates") not in (None, len(general)):
+        problems.append("the general election is here for %d electorates; it was held in %d" % (
+            len(general), election["electorates"]))
     return problems
 
 
 def main(arguments):
     jurisdiction = arguments[0]
-    with open(os.path.join(APP, "data", "elections.json"), encoding="utf-8") as handle:
-        election = [j for j in json.load(handle) if j["id"] == jurisdiction][0]["election"]
-    with open(os.path.join(APP, "public", "geo", election["boundaries"] + ".json"), encoding="utf-8") as handle:
-        electorates = set(feature["name"] for feature in json.load(handle)["features"])
-    contests = load(jurisdiction)
-    problems = check(jurisdiction, contests, election, electorates)
-    kinds = Counter(c.get("kind") for c in contests)
-    print("%s: %d contests (%s), %d candidates" % (
-        jurisdiction, len(contests), ", ".join("%d %s" % (n, k) for k, n in sorted(kinds.items())),
-        sum(len(c.get("candidates", [])) for c in contests)))
-    if "--parties" in arguments:
-        parties = Counter(c["party"] for contest in contests for c in contest.get("candidates", []))
-        for party, count in sorted(parties.items(), key=lambda item: (-item[1], item[0])):
-            print("  %5d  %s" % (count, party))
-    for problem in problems:
-        print("  " + problem)
-    print("ok" if not problems else "%d problems" % len(problems))
-    return 1 if problems else 0
+    wanted = [argument for argument in arguments[1:] if not argument.startswith("--")]
+    elections = register(jurisdiction)
+    failed = 0
+    following = None
+    for election in elections:  # the latest first, so the one before it in the list is the next held
+        until, following = following, election["heldOn"]
+        if wanted and election["id"] not in wanted and election["id"].split("-", 1)[1] not in wanted:
+            continue
+        contests = load(jurisdiction, election["id"])
+        if contests is None:
+            print("%s: not loaded" % election["id"])
+            continue
+        problems = check(jurisdiction, contests, election, layer_names(election), until)
+        kinds = Counter(c.get("kind") for c in contests)
+        print("%s: %d contests (%s), %d candidates" % (
+            election["id"], len(contests), ", ".join("%d %s" % (n, k) for k, n in sorted(kinds.items())),
+            sum(len(c.get("candidates", [])) for c in contests)))
+        if "--parties" in arguments:
+            parties = Counter(c["party"] for contest in contests for c in contest.get("candidates", []))
+            for party, count in sorted(parties.items(), key=lambda item: (-item[1], item[0])):
+                print("  %5d  %s" % (count, party))
+        for problem in problems:
+            print("  " + problem)
+        print("  ok" if not problems else "  %d problems" % len(problems))
+        failed += bool(problems)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

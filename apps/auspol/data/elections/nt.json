@@ -1,0 +1,22 @@
+[
+  {
+    "id": "nt-2024",
+    "heldOn": "2024-08-24",
+    "seats": 25,
+    "government": "Country Liberal",
+    "governmentKey": "clp",
+    "status": "majority",
+    "head": "Lia Finocchiaro",
+    "summary": "",
+    "twoPartyPreferred": "",
+    "nextDue": "26 August 2028",
+    "sourceUrl": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2024-territory-election/results",
+    "boundaries": "nt-2024",
+    "parties": [
+      { "party": "Country Liberal", "key": "clp", "seats": 17 },
+      { "party": "Labor", "key": "alp", "seats": 4 },
+      { "party": "Greens", "key": "grn", "seats": 1 },
+      { "party": "Independents", "key": "ind", "seats": 3, "counts": ["Independent"] }
+    ]
+  }
+]

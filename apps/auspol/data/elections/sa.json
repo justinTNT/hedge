@@ -1,0 +1,88 @@
+[
+  {
+    "id": "sa-2026",
+    "heldOn": "2026-03-21",
+    "seats": 47,
+    "government": "Labor",
+    "governmentKey": "alp",
+    "status": "majority",
+    "head": "Peter Malinauskas",
+    "summary": "One Nation won Narungga on a recount.",
+    "twoPartyPreferred": "",
+    "nextDue": "16 March 2030",
+    "sourceUrl": "https://result.ecsa.sa.gov.au/",
+    "boundaries": "sa-2026",
+    "parties": [
+      {
+        "party": "Labor",
+        "key": "alp",
+        "seats": 34
+      },
+      {
+        "party": "Liberal",
+        "key": "lib",
+        "seats": 5
+      },
+      {
+        "party": "One Nation",
+        "key": "onp",
+        "seats": 4
+      },
+      {
+        "party": "Independents",
+        "key": "ind",
+        "seats": 4,
+        "counts": [
+          "Independent"
+        ]
+      },
+      {
+        "party": "Greens",
+        "key": "grn",
+        "seats": 0
+      }
+    ]
+  },
+  {
+    "id": "sa-2022",
+    "heldOn": "2022-03-19",
+    "seats": 47,
+    "electorates": 47,
+    "sourceUrl": "https://www.ecsa.sa.gov.au/elections/past-state-election-results?view=article&id=636:2022-state-election-results-and-statistics-downloads&catid=12:elections"
+  },
+  {
+    "id": "sa-2018",
+    "heldOn": "2018-03-17",
+    "seats": 47,
+    "electorates": 47,
+    "sourceUrl": "https://www.ecsa.sa.gov.au/elections/past-state-election-results?view=article&id=124:2018-state-election-results-breakdown&catid=12:elections"
+  },
+  {
+    "id": "sa-2014",
+    "heldOn": "2014-03-15",
+    "seats": 47,
+    "electorates": 47,
+    "sourceUrl": "https://www.ecsa.sa.gov.au/component/edocman/2014-state-election-statistics/download?Itemid=0"
+  },
+  {
+    "id": "sa-2010",
+    "heldOn": "2010-03-20",
+    "seats": 47,
+    "electorates": 47,
+    "sourceUrl": "https://www.ecsa.sa.gov.au/component/edocman/2010-state-election-statistics/download?Itemid=0"
+  },
+  {
+    "id": "sa-2006",
+    "heldOn": "2006-03-18",
+    "seats": 47,
+    "electorates": 47,
+    "sourceUrl": "https://www.ecsa.sa.gov.au/component/edocman/2006-state-election-statistics/download?Itemid=0"
+  },
+  {
+    "id": "sa-2002",
+    "heldOn": "2002-02-09",
+    "seats": 47,
+    "electorates": 47,
+    "sourceUrl": "https://www.ecsa.sa.gov.au/component/edocman/2002-state-election-statistics/download?Itemid=0"
+  }
+]

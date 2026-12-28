@@ -1,0 +1,58 @@
+[
+  {
+    "id": "vic-2026",
+    "heldOn": "2026-11-28",
+    "seats": 88,
+    "government": "Coalition",
+    "governmentKey": "coa",
+    "status": "majority",
+    "head": "Jess Wilson",
+    "summary": "The Coalition won government from Labor. The outgoing Premier, Ben Carroll, lost his seat of Niddrie.",
+    "twoPartyPreferred": "Coalition 60.95% – Labor 39.05%",
+    "nextDue": "30 November 2030",
+    "sourceUrl": "https://www.vec.vic.gov.au/results/2026-results",
+    "boundaries": "vic-2026",
+    "parties": [
+      { "party": "Coalition", "key": "coa", "seats": 74,
+        "note": "Liberal 63 · Nationals 11", "counts": ["Liberal", "Nationals"] },
+      { "party": "Greens", "key": "grn", "seats": 9 },
+      { "party": "Labor", "key": "alp", "seats": 3 },
+      { "party": "One Nation", "key": "onp", "seats": 2 }
+    ]
+  },
+  {
+    "id": "vic-2022",
+    "heldOn": "2022-11-26",
+    "seats": 88,
+    "electorates": 88,
+    "sourceUrl": "https://www.vec.vic.gov.au/results/state-election-results/2022-state-election-results"
+  },
+  {
+    "id": "vic-2018",
+    "heldOn": "2018-11-24",
+    "seats": 88,
+    "electorates": 88,
+    "sourceUrl": "https://www.vec.vic.gov.au/results/state-election-results/2018-state-election"
+  },
+  {
+    "id": "vic-2014",
+    "heldOn": "2014-11-29",
+    "seats": 88,
+    "electorates": 88,
+    "sourceUrl": "https://www.vec.vic.gov.au/results/state-election-results/2014-state-election"
+  },
+  {
+    "id": "vic-2010",
+    "heldOn": "2010-11-27",
+    "seats": 88,
+    "electorates": 88,
+    "sourceUrl": "https://www.vec.vic.gov.au/results/state-election-results/2010-state-election"
+  },
+  {
+    "id": "vic-2006",
+    "heldOn": "2006-11-25",
+    "seats": 88,
+    "electorates": 88,
+    "sourceUrl": "https://www.vec.vic.gov.au/results/state-election-results/2006-state-election"
+  }
+]

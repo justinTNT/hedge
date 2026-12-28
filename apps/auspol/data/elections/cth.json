@@ -1,0 +1,104 @@
+[
+  {
+    "id": "cth-2025",
+    "heldOn": "2025-05-03",
+    "seats": 150,
+    "government": "Labor",
+    "governmentKey": "alp",
+    "status": "majority",
+    "head": "Anthony Albanese",
+    "summary": "",
+    "twoPartyPreferred": "Labor 55.22% – Coalition 44.78%",
+    "nextDue": "By 2028",
+    "sourceUrl": "https://results.aec.gov.au/31496/Website/HouseDefault-31496.htm",
+    "boundaries": "cth-2025",
+    "parties": [
+      { "party": "Labor", "key": "alp", "seats": 94 },
+      { "party": "Coalition", "key": "coa", "seats": 43,
+        "note": "Liberal 18 · Liberal National 16 · Nationals 9",
+        "counts": ["Liberal", "Liberal National", "Nationals", "Country Liberal"] },
+      { "party": "Greens", "key": "grn", "seats": 1 },
+      { "party": "Katter's Australian Party", "key": "kap", "seats": 1 },
+      { "party": "Centre Alliance", "key": "ca", "seats": 1 },
+      { "party": "Independents", "key": "ind", "seats": 10, "counts": ["Independent"] },
+      { "party": "One Nation", "key": "onp", "seats": 0 }
+    ]
+  },
+  {
+    "id": "cth-2022",
+    "heldOn": "2022-05-21",
+    "seats": 151,
+    "electorates": 151,
+    "sourceUrl": "https://results.aec.gov.au/27966/Website/HouseDefault-27966.htm"
+  },
+  {
+    "id": "cth-2019",
+    "heldOn": "2019-05-18",
+    "seats": 151,
+    "electorates": 151,
+    "sourceUrl": "https://results.aec.gov.au/24310/Website/HouseDefault-24310.htm"
+  },
+  {
+    "id": "cth-2016",
+    "heldOn": "2016-07-02",
+    "seats": 150,
+    "electorates": 150,
+    "sourceUrl": "https://results.aec.gov.au/20499/Website/HouseDefault-20499.htm"
+  },
+  {
+    "id": "cth-2013",
+    "heldOn": "2013-09-07",
+    "seats": 150,
+    "electorates": 150,
+    "sourceUrl": "https://results.aec.gov.au/17496/Website/Default.htm"
+  },
+  {
+    "id": "cth-2010",
+    "heldOn": "2010-08-21",
+    "seats": 150,
+    "electorates": 150,
+    "sourceUrl": "https://results.aec.gov.au/15508/Website/Default.htm"
+  },
+  {
+    "id": "cth-2007",
+    "heldOn": "2007-11-24",
+    "seats": 150,
+    "electorates": 150,
+    "sourceUrl": "https://results.aec.gov.au/13745/Website/Default.htm"
+  },
+  {
+    "id": "cth-2004",
+    "heldOn": "2004-10-09",
+    "seats": 150,
+    "electorates": 150,
+    "sourceUrl": "https://results.aec.gov.au/12246/results/default.htm"
+  },
+  {
+    "id": "cth-2001",
+    "heldOn": "2001-11-10",
+    "seats": 150,
+    "electorates": 150,
+    "sourceUrl": "https://www.aec.gov.au/Elections/federal_elections/2001/index.htm"
+  },
+  {
+    "id": "cth-1998",
+    "heldOn": "1998-10-03",
+    "seats": 148,
+    "electorates": 148,
+    "sourceUrl": "https://www.aec.gov.au/Elections/federal_elections/1998/index.htm"
+  },
+  {
+    "id": "cth-1996",
+    "heldOn": "1996-03-02",
+    "seats": 148,
+    "electorates": 148,
+    "sourceUrl": "https://www.aec.gov.au/Elections/federal_elections/1996/index.htm"
+  },
+  {
+    "id": "cth-1993",
+    "heldOn": "1993-03-13",
+    "seats": 147,
+    "electorates": 147,
+    "sourceUrl": "https://www.aec.gov.au/Elections/federal_elections/Stats_CDRom.htm"
+  }
+]

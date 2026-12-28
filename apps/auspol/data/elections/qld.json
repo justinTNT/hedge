@@ -1,0 +1,73 @@
+[
+  {
+    "id": "qld-2024",
+    "heldOn": "2024-10-26",
+    "seats": 93,
+    "government": "Liberal National",
+    "governmentKey": "lnp",
+    "status": "majority",
+    "head": "David Crisafulli",
+    "summary": "",
+    "twoPartyPreferred": "",
+    "nextDue": "28 October 2028",
+    "sourceUrl": "https://results.elections.qld.gov.au/SGE2024",
+    "boundaries": "qld-2024",
+    "parties": [
+      { "party": "Liberal National", "key": "lnp", "seats": 52 },
+      { "party": "Labor", "key": "alp", "seats": 36 },
+      { "party": "Katter's Australian Party", "key": "kap", "seats": 3 },
+      { "party": "Greens", "key": "grn", "seats": 1 },
+      { "party": "Independents", "key": "ind", "seats": 1, "counts": ["Independent"] },
+      { "party": "One Nation", "key": "onp", "seats": 0 }
+    ]
+  },
+  {
+    "id": "qld-2020",
+    "heldOn": "2020-10-31",
+    "seats": 93,
+    "electorates": 93,
+    "sourceUrl": "https://results.elections.qld.gov.au/state2020"
+  },
+  {
+    "id": "qld-2017",
+    "heldOn": "2017-11-25",
+    "seats": 93,
+    "electorates": 93,
+    "sourceUrl": "https://results.ecq.qld.gov.au/elections/state/State2017/results/summary.html"
+  },
+  {
+    "id": "qld-2015",
+    "heldOn": "2015-01-31",
+    "seats": 89,
+    "electorates": 89,
+    "sourceUrl": "https://results.ecq.qld.gov.au/elections/state/State2015/results/summary.html"
+  },
+  {
+    "id": "qld-2012",
+    "heldOn": "2012-03-24",
+    "seats": 89,
+    "electorates": 89,
+    "sourceUrl": "https://results.ecq.qld.gov.au/elections/state/State2012/results/summary.html"
+  },
+  {
+    "id": "qld-2009",
+    "heldOn": "2009-03-21",
+    "seats": 89,
+    "electorates": 89,
+    "sourceUrl": "https://results.ecq.qld.gov.au/elections/state/state2009/results/summary.html"
+  },
+  {
+    "id": "qld-2006",
+    "heldOn": "2006-09-09",
+    "seats": 89,
+    "electorates": 89,
+    "sourceUrl": "https://results.ecq.qld.gov.au/elections/state/state2006/results/summary.html"
+  },
+  {
+    "id": "qld-2004",
+    "heldOn": "2004-02-07",
+    "seats": 89,
+    "electorates": 89,
+    "sourceUrl": "https://results.ecq.qld.gov.au/elections/state/state2004/results/summary.html"
+  }
+]
