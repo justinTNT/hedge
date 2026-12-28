@@ -1,0 +1,270 @@
+/* The map's own look — owned by the ausmap module, scoped under .ausmap. */
+@import "../../../packages/modules/ausmap/ausmap.css";
+
+/* ------------------------------------------------------------
+   Auspol — the political index. One light theme.
+   ------------------------------------------------------------ */
+
+:root {
+  --ink: #191919;
+  --ink-soft: #666666;
+  --line: rgba(11, 11, 11, 0.12);
+  --surface: #ffffff;
+  --wash: #f4f4f1;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px; line-height: 1.45;
+  color: var(--ink); background: var(--surface);
+}
+a { color: inherit; }
+.app { max-width: 1180px; margin: 0 auto; padding: 0 20px 56px; }
+h1 { font-size: 28px; line-height: 1.15; letter-spacing: -0.01em; }
+h2 { font-size: 19px; line-height: 1.2; }
+.lede { color: var(--ink-soft); margin-top: 4px; max-width: 62ch; }
+.soft { color: var(--ink-soft); }
+.status { color: var(--ink-soft); padding: 24px 0; }
+.credit { color: var(--ink-soft); font-size: 12px; margin-top: 10px; }
+
+/* ------------------------------------------------------------
+   Party colours. Four parties and groupings have a colour; everything else shares the neutral and
+   is told apart by the name beside it (Client/App.fs partyClass decides which key gets which).
+   Checked as a set for colour-blind and normal-vision separation on this surface. Text never
+   wears these: --party-ink is only for a name printed on the fill.
+   ------------------------------------------------------------ */
+.party-alp { --party: #ec4647; --party-ink: #ffffff; }
+.party-coa { --party: #257de0; --party-ink: #ffffff; }
+.party-grn { --party: #008a17; --party-ink: #ffffff; }
+.party-onp { --party: #f2a600; --party-ink: #191919; }
+.party-oth { --party: #8a8a8a; --party-ink: #191919; }
+
+/* On the map: a party class fills its shape and inks the name on it. */
+.ausmap [class*="party-"] { --ausmap-fill: var(--party); --ausmap-label: var(--party-ink); }
+
+.swatch {
+  display: inline-block; flex: none;
+  width: 10px; height: 10px; border-radius: 2px;
+  background: var(--party, #8a8a8a);
+}
+
+.legend {
+  list-style: none;
+  display: flex; flex-wrap: wrap; gap: 6px 18px;
+  margin-top: 12px; font-size: 13px;
+}
+.legend li { display: flex; align-items: center; gap: 6px; }
+
+/* The chamber as a thin bar: a segment to a party, parted by a sliver of the surface. A segment
+   never gets so thin that a one-seat party disappears. */
+.seatbar {
+  display: flex; width: 100%; height: 8px;
+  border-radius: 4px; overflow: hidden;
+}
+.seatbar-part {
+  flex: 1 1 0; min-width: 4px;
+  background: var(--party, #8a8a8a);
+  border-right: 2px solid var(--surface);
+}
+.seatbar-part:last-child { border-right: 0; }
+
+/* ------------------------------------------------------------
+   Header
+   ------------------------------------------------------------ */
+.site-header {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px;
+  padding: 18px 0 14px; margin-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+}
+.site-name { font-weight: 700; font-size: 17px; text-decoration: none; letter-spacing: -0.01em; }
+.site-tag { color: var(--ink-soft); font-size: 14px; }
+
+/* ------------------------------------------------------------
+   The country
+   ------------------------------------------------------------ */
+.home { display: grid; gap: 36px; }
+@media (min-width: 940px) {
+  .home { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+}
+.home-map .ausmap { margin-top: 14px; }
+
+.index { list-style: none; margin-top: 10px; }
+.index-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px;
+  padding: 12px 10px 14px;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+.index-row:hover,
+.index-row.is-pointed { background: var(--wash); }
+.index-row:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.index-name { font-weight: 600; }
+.index-government { justify-self: end; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.index-meta,
+.index-count { color: var(--ink-soft); font-size: 13px; }
+.index-count { justify-self: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.index-row .seatbar { grid-column: 1 / -1; margin-top: 8px; }
+
+/* ------------------------------------------------------------
+   One parliament
+   ------------------------------------------------------------ */
+.back { display: inline-block; margin-bottom: 14px; color: var(--ink-soft); font-size: 14px; text-decoration: none; }
+.back:hover { color: var(--ink); text-decoration: underline; }
+
+.result { display: grid; gap: 28px; margin-top: 24px; }
+@media (min-width: 860px) {
+  .result { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: start; }
+}
+.headline { display: flex; align-items: center; gap: 9px; font-size: 22px; font-weight: 650; line-height: 1.2; }
+.headline .swatch { width: 14px; height: 14px; border-radius: 3px; }
+.headline-sub { margin-top: 4px; font-variant-numeric: tabular-nums; }
+.summary { margin-top: 12px; color: var(--ink-soft); max-width: 56ch; }
+
+.facts { display: grid; gap: 4px; margin-top: 16px; font-size: 14px; }
+.facts div { display: flex; gap: 10px; }
+.facts dt { flex: none; width: 150px; color: var(--ink-soft); }
+
+/* The line a government has to cross sits at half the chamber, named with its number. */
+.chamber { position: relative; padding-top: 24px; margin-bottom: 14px; }
+.chamber .seatbar { height: 12px; border-radius: 6px; }
+.chamber-majority {
+  position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  color: var(--ink-soft); font-size: 12px; white-space: nowrap;
+}
+.chamber::after {
+  content: ""; position: absolute; left: 50%; top: 18px; bottom: -5px;
+  border-left: 1.5px dashed var(--ink-soft);
+}
+
+.parties { width: 100%; border-collapse: collapse; font-size: 14px; }
+.parties th,
+.parties td { padding: 7px 8px; border-top: 1px solid var(--line); text-align: left; font-weight: 400; vertical-align: top; }
+.parties thead th { border-top: 0; color: var(--ink-soft); font-size: 12px; }
+.parties .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.parties .swatch { margin-right: 8px; }
+.parties .note { display: block; padding-left: 18px; font-size: 12px; }
+.parties-note { caption-side: bottom; padding: 8px 8px 0; font-size: 12px; text-align: left; }
+
+/* A small label on a member: how they came by the seat, or that they were elected. */
+.tag {
+  display: inline-block; padding: 0 6px;
+  border: 1px solid var(--line); border-radius: 9px;
+  color: var(--ink-soft); font-size: 11px; line-height: 16px; white-space: nowrap;
+}
+
+/* The seats filled since the general election. */
+.changes { margin-top: 36px; padding-top: 26px; border-top: 1px solid var(--line); }
+.changes-list { list-style: none; margin-top: 12px; border-bottom: 1px solid var(--line); }
+.change {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 16px;
+  padding: 8px; border-top: 1px solid var(--line);
+  font-size: 14px; text-decoration: none;
+}
+@media (min-width: 720px) {
+  .change { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 2.2fr); align-items: baseline; }
+}
+.change:hover { background: var(--wash); }
+.change:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.change-seat { font-weight: 600; }
+.change-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; }
+.change-who .swatch { align-self: center; }
+.change-what { font-size: 13px; }
+
+.electorates { margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--line); }
+.electorates-body { display: grid; gap: 28px; margin-top: 18px; }
+@media (min-width: 940px) {
+  .electorates-body { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+  /* Beside the map the list scrolls in its own box, so the map stays in view while reading it. */
+  .seats-list { max-height: 640px; overflow-y: auto; }
+}
+
+.seatcard { display: flex; flex-direction: column; gap: 3px; }
+.seatcard-member { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.seatcard-margin { font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.seats-filter {
+  width: 100%; min-height: 36px; padding: 0 10px;
+  border: 1px solid rgba(11, 11, 11, 0.25); border-radius: 6px;
+  background: var(--surface); color: var(--ink); font: inherit;
+}
+.seats-filter:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.seats-list { list-style: none; margin-top: 10px; border-bottom: 1px solid var(--line); }
+.seat {
+  display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr); gap: 2px 12px;
+  width: 100%; padding: 7px 8px;
+  border-top: 1px solid var(--line);
+  font-size: 14px; text-decoration: none;
+}
+.seat:hover,
+.seat.is-pointed { background: var(--wash); }
+.seat:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.seat-name { font-weight: 600; }
+/* A member: swatch, who (their party after the name, wrapping under it when short of room), and
+   the margin held to the right on the first line. */
+.seat-member {
+  grid-column: 2; min-width: 0;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 7px; align-items: baseline;
+}
+.seat-member .swatch { align-self: center; }
+/* A name is never broken: short of room, the party drops under it whole. */
+.seat-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; min-width: 0; }
+.seat-who span { white-space: nowrap; }
+.seat-margin { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.seat-party { font-size: 13px; }
+
+/* ------------------------------------------------------------
+   One electorate
+   ------------------------------------------------------------ */
+.sitting { list-style: none; margin-top: 10px; display: grid; gap: 4px; }
+.sitting li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; }
+
+.beside { margin-top: 20px; font-size: 14px; }
+.beside h3 { font-size: 13px; font-weight: 400; color: var(--ink-soft); }
+.beside ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; }
+.beside a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.beside a:hover { text-decoration: underline; }
+
+.contest { margin-top: 40px; padding-top: 26px; border-top: 1px solid var(--line); }
+.contest h3 { margin: 22px 0 6px; font-size: 14px; font-weight: 600; }
+.contest-body { display: grid; gap: 8px 48px; }
+.contest-note { max-width: 62ch; margin-bottom: 8px; font-size: 13px; }
+@media (min-width: 940px) {
+  .contest-body { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); align-items: start; }
+}
+
+/* Everyone who stood. The numbers are the table; the bar beside them is their shape, in the
+   party's colour, and the name it belongs to is on the same row. */
+.cands { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cands th,
+.cands td { padding: 6px 8px; border-top: 1px solid var(--line); text-align: left; font-weight: 400; vertical-align: middle; }
+.cands thead th { border-top: 0; color: var(--ink-soft); font-size: 12px; }
+.cands .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cands .cand .swatch { margin-right: 8px; }
+.cands .cand .tag { margin-left: 8px; }
+.cands .cand.is-member { padding-left: 26px; }
+.cands .party-row th,
+.cands .party-row td { font-weight: 600; background: var(--wash); }
+.cands .party-row td.soft { font-weight: 400; font-size: 12px; }
+.bar-cell { position: relative; width: 28%; min-width: 70px; }
+.bar {
+  display: block; height: 8px; min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--party, #8a8a8a);
+}
+/* The final count is drawn against the whole vote: the half that wins it is marked. */
+.bar-cell.has-half::after {
+  content: ""; position: absolute; left: calc(8px + (100% - 16px) / 2); top: 3px; bottom: 3px;
+  border-left: 1.5px dashed var(--ink-soft);
+}
+@media (max-width: 560px) {
+  .bar-cell { display: none; }
+}
+/* With room for it a name stays on one line: it is the party that wraps. */
+@media (min-width: 720px) {
+  .cands .cand { white-space: nowrap; }
+}
+
+.tallies { display: grid; gap: 4px; margin-top: 22px; font-size: 14px; align-content: start; }
+.tallies div { display: flex; gap: 10px; }
+.tallies dt { flex: none; width: 110px; color: var(--ink-soft); }

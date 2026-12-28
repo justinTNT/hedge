@@ -10,7 +10,7 @@ echo "=== Step 1: Gen stability (every app) ==="
 # hid — the check used to run for microblog only). Every app with a generator is
 # checked, so committed generated code can't silently lag the generator.
 cd "$ROOT"
-for app in microblog articles archive basewatch music calendar flare native-plants; do
+for app in microblog articles archive basewatch music calendar flare native-plants auspol; do
     [ -f "apps/$app/src/Gen/Gen.fsproj" ] || continue
     ( cd "apps/$app" && npm run gen >/dev/null 2>&1 )
     # git diff considers only tracked files, so an app's untracked generated output
@@ -314,6 +314,21 @@ if ! node "$RF_OUT/run.mjs" | grep -q "reorder-fixtures:.*OK"; then
 fi
 rm -rf "$RF_OUT"
 echo "--- CP-A reorder fixtures OK (stale/late completions handled; drafts preserved) ---"
+
+echo ""
+echo "=== Step 1k: ausmap module (projection vs PROJ; compiles in its host) ==="
+# The module's geometry is projected by QGIS, and what a host places on it (markers, quick views)
+# by AusMap.Projection: the fixture holds the two within a metre on points QGIS transformed. The
+# module has no project of its own to build (a client .props and a Models assembly), so its host,
+# auspol, is the compile check for its Geometry/Layer/Map.
+cd "$ROOT"
+dotnet run --project packages/modules/ausmap/test/ProjectionFixture 2>/dev/null | grep -q "^ok:" \
+    || { echo "!!! FAIL: AusMap.Projection disagrees with the PROJ reference points"; exit 1; }
+dotnet build apps/auspol/src/Client/Client.fsproj -v q >/dev/null 2>&1 \
+    || { echo "!!! FAIL: apps/auspol client (the ausmap module's host) did not compile"; exit 1; }
+dotnet build apps/auspol/src/Server/Server.fsproj -v q >/dev/null 2>&1 \
+    || { echo "!!! FAIL: apps/auspol server did not compile"; exit 1; }
+echo "--- ausmap OK (projection within a metre of PROJ; auspol client + server compile) ---"
 
 echo ""
 echo "=== Step 2: Scaffold pipeline ==="
