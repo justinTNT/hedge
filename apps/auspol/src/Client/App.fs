@@ -527,6 +527,7 @@ let private sourceName (url: string) =
     let publisher =
         [ "aec.gov.au", "Australian Electoral Commission"
           "elections.nsw.gov.au", "NSW Electoral Commission"
+          "seo.nsw.gov.au", "NSW State Electoral Office"  // the commission's name before 2006
           "vec.vic.gov.au", "Victorian Electoral Commission"
           "ecq.qld.gov.au", "Electoral Commission of Queensland"
           "elections.qld.gov.au", "Electoral Commission of Queensland"

@@ -4,7 +4,7 @@
     { "electorate": "Albury", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 41571, "formal": 38080, "informal": 583, "turnout": 38663, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_albury_3517.html",
+      "source": "https://web.archive.org/web/20050702121217/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_albury_3517.html",
       "candidates": [
         { "name": "Glachan", "party": "Liberal", "votes": 16374, "pct": "43.00", "swing": "", "elected": true, "order": null, "finalVotes": 17913, "finalPct": "50.98" },
         { "name": "Douglas", "party": "Independent", "votes": 13272, "pct": "34.85", "swing": "", "elected": false, "order": null, "finalVotes": 17226, "finalPct": "49.02" },
@@ -14,7 +14,7 @@
     { "electorate": "Auburn", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45150, "formal": 40690, "informal": 1581, "turnout": 42271, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_auburn_3518.html",
+      "source": "https://web.archive.org/web/20050703063351/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_auburn_3518.html",
       "candidates": [
         { "name": "Yakup", "party": "Unity", "votes": 3021, "pct": "7.42", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Nagle", "party": "Labor", "votes": 24207, "pct": "59.49", "swing": "", "elected": true, "order": null, "finalVotes": 27158, "finalPct": "74.27" },
@@ -28,7 +28,7 @@
     { "electorate": "Ballina", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43298, "formal": 38932, "informal": 805, "turnout": 39737, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_ballina_3519.html",
+      "source": "https://web.archive.org/web/20060601202121/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_ballina_3519.html",
       "candidates": [
         { "name": "Robertson", "party": "Democrats", "votes": 1675, "pct": "4.30", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "MacGregor", "party": "Independent", "votes": 524, "pct": "1.35", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -42,7 +42,7 @@
     { "electorate": "Bankstown", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44744, "formal": 38961, "informal": 1840, "turnout": 40801, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_bankstown_3520.html",
+      "source": "https://web.archive.org/web/20050703233444/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_bankstown_3520.html",
       "candidates": [
         { "name": "Ashe", "party": "One Nation", "votes": 2327, "pct": "5.97", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Barrett", "party": "Liberal", "votes": 5755, "pct": "14.77", "swing": "", "elected": false, "order": null, "finalVotes": 7062, "finalPct": "19.78" },
@@ -57,7 +57,7 @@
     { "electorate": "Barwon", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43149, "formal": 39036, "informal": 669, "turnout": 39705, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_barwon_3428.html",
+      "source": "https://web.archive.org/web/20060601201835/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_barwon_3428.html",
       "candidates": [
         { "name": "Dillon", "party": "Labor", "votes": 9554, "pct": "24.47", "swing": "", "elected": false, "order": null, "finalVotes": 10865, "finalPct": "32.84" },
         { "name": "Cooke", "party": "Citizens Electoral Council", "votes": 415, "pct": "1.06", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -68,7 +68,7 @@
     { "electorate": "Bathurst", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 42729, "formal": 39943, "informal": 799, "turnout": 40742, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_bathurst_3429.html",
+      "source": "https://web.archive.org/web/20050703232843/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_bathurst_3429.html",
       "candidates": [
         { "name": "McGinnes", "party": "Independent", "votes": 2348, "pct": "5.88", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Bray", "party": "Independent", "votes": 348, "pct": "0.87", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -86,7 +86,7 @@
     { "electorate": "Baulkham Hills", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44571, "formal": 41180, "informal": 1016, "turnout": 42196, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_baulkham_hills_3430.html",
+      "source": "https://web.archive.org/web/20050702171639/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_baulkham_hills_3430.html",
       "candidates": [
         { "name": "Ferrara", "party": "Democrats", "votes": 2861, "pct": "6.95", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Merton", "party": "Liberal", "votes": 19737, "pct": "47.93", "swing": "", "elected": true, "order": null, "finalVotes": 21440, "finalPct": "58.14" },
@@ -100,7 +100,7 @@
     { "electorate": "Bega", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43473, "formal": 39916, "informal": 678, "turnout": 40594, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_bega_3431.html",
+      "source": "https://web.archive.org/web/20060429065848/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_bega_3431.html",
       "candidates": [
         { "name": "Smith", "party": "Liberal", "votes": 18253, "pct": "45.73", "swing": "", "elected": true, "order": null, "finalVotes": 20251, "finalPct": "57.15" },
         { "name": "Paris", "party": "Independent", "votes": 685, "pct": "1.72", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -112,7 +112,7 @@
     { "electorate": "Blacktown", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45799, "formal": 41497, "informal": 1497, "turnout": 42994, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_blacktown_3432.html",
+      "source": "https://web.archive.org/web/20050703154406/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_blacktown_3432.html",
       "candidates": [
         { "name": "King", "party": "Democrats", "votes": 3178, "pct": "7.66", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Sherwood", "party": "Australians Against Further Immigration", "votes": 1015, "pct": "2.45", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -124,7 +124,7 @@
     { "electorate": "Bligh", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45282, "formal": 38064, "informal": 883, "turnout": 38947, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_bligh_3433.html",
+      "source": "https://web.archive.org/web/20050704095912/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_bligh_3433.html",
       "candidates": [
         { "name": "Marguin", "party": "Unity", "votes": 621, "pct": "1.63", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Holdaway", "party": "Greens", "votes": 2245, "pct": "5.90", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -139,7 +139,7 @@
     { "electorate": "Blue Mountains", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44625, "formal": 41138, "informal": 702, "turnout": 41840, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_blue_mountains_3434.html",
+      "source": "https://web.archive.org/web/20040822093610/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_blue_mountains_3434.html",
       "candidates": [
         { "name": "Bell", "party": "Earthsave", "votes": 619, "pct": "1.50", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Anderson", "party": "Australians Against Further Immigration", "votes": 378, "pct": "0.92", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -153,7 +153,7 @@
     { "electorate": "Burrinjuck", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 42787, "formal": 39617, "informal": 672, "turnout": 40289, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_burrinjuck_3435.html",
+      "source": "https://web.archive.org/web/20040821022818/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_burrinjuck_3435.html",
       "candidates": [
         { "name": "Tarlinton", "party": "One Nation", "votes": 4523, "pct": "11.42", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Cosgrove", "party": "Citizens Electoral Council", "votes": 157, "pct": "0.40", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -167,7 +167,7 @@
     { "electorate": "Cabramatta", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43295, "formal": 38279, "informal": 1652, "turnout": 39931, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_cabramatta_3436.html",
+      "source": "https://web.archive.org/web/20060601204135/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_cabramatta_3436.html",
       "candidates": [
         { "name": "Cornish", "party": "One Nation", "votes": 1954, "pct": "5.10", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Watson", "party": "Liberal", "votes": 3141, "pct": "8.21", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -183,7 +183,7 @@
     { "electorate": "Camden", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 46153, "formal": 42467, "informal": 1067, "turnout": 43534, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_camden_3437.html",
+      "source": "https://web.archive.org/web/20060601201858/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_camden_3437.html",
       "candidates": [
         { "name": "Kernohan", "party": "Liberal", "votes": 18566, "pct": "43.72", "swing": "", "elected": true, "order": null, "finalVotes": 20006, "finalPct": "53.49" },
         { "name": "Sanchez", "party": "Labor", "votes": 15888, "pct": "37.41", "swing": "", "elected": false, "order": null, "finalVotes": 17393, "finalPct": "46.51" },
@@ -196,7 +196,7 @@
     { "electorate": "Campbelltown", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43012, "formal": 39102, "informal": 1133, "turnout": 40235, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_campbelltown_3438.html",
+      "source": "https://web.archive.org/web/20040822094244/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_campbelltown_3438.html",
       "candidates": [
         { "name": "Singh", "party": "Unity", "votes": 682, "pct": "1.74", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Kearney", "party": "Greens", "votes": 1383, "pct": "3.54", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -211,7 +211,7 @@
     { "electorate": "Campbelltown", "heldOn": "2001-02-03", "kind": "by-election", "cause": "Resignation of Michael Knight", "replaces": "Knight", "seats": 1,
       "enrolled": 42761, "formal": 33221, "informal": 1285, "turnout": 34506, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_campbelltown_3620.html",
+      "source": "https://web.archive.org/web/20060508232442/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_campbelltown_3620.html",
       "candidates": [
         { "name": "Woodger", "party": "Australians Against Further Immigration", "votes": 2775, "pct": "8.35", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Nannelli", "party": "Christian Democrats", "votes": 1292, "pct": "3.89", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -223,7 +223,7 @@
     { "electorate": "Canterbury", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44741, "formal": 39456, "informal": 1783, "turnout": 41239, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_canterbury_3439.html",
+      "source": "https://web.archive.org/web/20040822080717/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_canterbury_3439.html",
       "candidates": [
         { "name": "Moss", "party": "Labor", "votes": 22302, "pct": "56.52", "swing": "", "elected": true, "order": null, "finalVotes": 25871, "finalPct": "75.18" },
         { "name": "Tzavellas", "party": "Independent", "votes": 691, "pct": "1.75", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -240,7 +240,7 @@
     { "electorate": "Cessnock", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43239, "formal": 40240, "informal": 760, "turnout": 41000, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_cessnock_3440.html",
+      "source": "https://web.archive.org/web/20040822093622/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_cessnock_3440.html",
       "candidates": [
         { "name": "Coure", "party": "Liberal", "votes": 6003, "pct": "14.92", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Hickey", "party": "Labor", "votes": 21966, "pct": "54.59", "swing": "", "elected": true, "order": null, "finalVotes": 25813, "finalPct": "72.65" },
@@ -251,7 +251,7 @@
     { "electorate": "Charlestown", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43689, "formal": 40746, "informal": 878, "turnout": 41624, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_charlestown_3441.html",
+      "source": "https://web.archive.org/web/20050703233354/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_charlestown_3441.html",
       "candidates": [
         { "name": "Hunt", "party": "Independent", "votes": 1409, "pct": "3.46", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Face", "party": "Labor", "votes": 22300, "pct": "54.73", "swing": "", "elected": true, "order": null, "finalVotes": 24802, "finalPct": "69.32" },
@@ -263,7 +263,7 @@
     { "electorate": "Clarence", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 42363, "formal": 39402, "informal": 594, "turnout": 39996, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_clarence_3442.html",
+      "source": "https://web.archive.org/web/20050704051813/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_clarence_3442.html",
       "candidates": [
         { "name": "Rooke", "party": "Greens", "votes": 1339, "pct": "3.40", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "York", "party": "Democrats", "votes": 518, "pct": "1.31", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -280,7 +280,7 @@
     { "electorate": "Coffs Harbour", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 42709, "formal": 39142, "informal": 692, "turnout": 39834, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_coffs_harbour_3443.html",
+      "source": "https://web.archive.org/web/20050704030805/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_coffs_harbour_3443.html",
       "candidates": [
         { "name": "Fraser", "party": "National", "votes": 18043, "pct": "46.10", "swing": "", "elected": true, "order": null, "finalVotes": 19749, "finalPct": "58.29" },
         { "name": "Ansted", "party": "Australians Against Further Immigration", "votes": 229, "pct": "0.59", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -295,7 +295,7 @@
     { "electorate": "Coogee", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43492, "formal": 38270, "informal": 761, "turnout": 39031, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_coogee_3444.html",
+      "source": "https://web.archive.org/web/20060601201930/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_coogee_3444.html",
       "candidates": [
         { "name": "Page", "party": "Labor", "votes": 18901, "pct": "49.39", "swing": "", "elected": true, "order": null, "finalVotes": 22338, "finalPct": "62.26" },
         { "name": "Crow", "party": "Democrats", "votes": 2180, "pct": "5.70", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -307,7 +307,7 @@
     { "electorate": "Cronulla", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44412, "formal": 40424, "informal": 892, "turnout": 41316, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_cronulla_3445.html",
+      "source": "https://web.archive.org/web/20040822080541/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_cronulla_3445.html",
       "candidates": [
         { "name": "Poulos", "party": "Independent", "votes": 404, "pct": "1.00", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Manasserian", "party": "One Nation", "votes": 3057, "pct": "7.56", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -321,7 +321,7 @@
     { "electorate": "Davidson", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44616, "formal": 40589, "informal": 837, "turnout": 41426, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_davidson_3446.html",
+      "source": "https://web.archive.org/web/20050702081131/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_davidson_3446.html",
       "candidates": [
         { "name": "Golden", "party": "One Nation", "votes": 1531, "pct": "3.77", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Humpherson", "party": "Liberal", "votes": 23394, "pct": "57.64", "swing": "", "elected": true, "order": null, "finalVotes": 25811, "finalPct": "71.08" },
@@ -335,7 +335,7 @@
     { "electorate": "Drummoyne", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45476, "formal": 41301, "informal": 1325, "turnout": 42626, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_drummoyne_3447.html",
+      "source": "https://web.archive.org/web/20050704215928/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_drummoyne_3447.html",
       "candidates": [
         { "name": "Ferguson", "party": "One Nation", "votes": 1679, "pct": "4.07", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Murray", "party": "Labor", "votes": 19253, "pct": "46.62", "swing": "", "elected": true, "order": null, "finalVotes": 22118, "finalPct": "59.40" },
@@ -349,7 +349,7 @@
     { "electorate": "Dubbo", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 42678, "formal": 39573, "informal": 756, "turnout": 40329, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_dubbo_3448.html",
+      "source": "https://web.archive.org/web/20050908171555/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_dubbo_3448.html",
       "candidates": [
         { "name": "Neville", "party": "One Nation", "votes": 7166, "pct": "18.11", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Phillips", "party": "Greens", "votes": 513, "pct": "1.30", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -362,7 +362,7 @@
     { "electorate": "East Hills", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44795, "formal": 40907, "informal": 1444, "turnout": 42351, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_east_hills_3449.html",
+      "source": "https://web.archive.org/web/20050703004431/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_east_hills_3449.html",
       "candidates": [
         { "name": "Moffat", "party": "Australians Against Further Immigration", "votes": 1369, "pct": "3.35", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Carver", "party": "Independent", "votes": 554, "pct": "1.35", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -377,7 +377,7 @@
     { "electorate": "Epping", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44490, "formal": 40516, "informal": 660, "turnout": 41176, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_epping_3450.html",
+      "source": "https://web.archive.org/web/20060505004619/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_epping_3450.html",
       "candidates": [
         { "name": "Parker", "party": "Greens", "votes": 2319, "pct": "5.72", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Tink", "party": "Liberal", "votes": 17862, "pct": "44.09", "swing": "", "elected": true, "order": null, "finalVotes": 20512, "finalPct": "57.06" },
@@ -391,7 +391,7 @@
     { "electorate": "Fairfield", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43865, "formal": 38890, "informal": 1911, "turnout": 40801, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_fairfield_3451.html",
+      "source": "https://web.archive.org/web/20050703015359/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_fairfield_3451.html",
       "candidates": [
         { "name": "Tripodi", "party": "Labor", "votes": 23362, "pct": "60.07", "swing": "", "elected": true, "order": null, "finalVotes": 25891, "finalPct": "78.33" },
         { "name": "Vinnicombe", "party": "One Nation", "votes": 2929, "pct": "7.53", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -408,7 +408,7 @@
     { "electorate": "Georges River", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45286, "formal": 41476, "informal": 972, "turnout": 42448, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_georges_river_3452.html",
+      "source": "https://web.archive.org/web/20050830223854/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_georges_river_3452.html",
       "candidates": [
         { "name": "McFarlane", "party": "Australians Against Further Immigration", "votes": 850, "pct": "2.05", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Ficarra", "party": "Liberal", "votes": 15285, "pct": "36.85", "swing": "", "elected": false, "order": null, "finalVotes": 16763, "finalPct": "43.74" },
@@ -422,7 +422,7 @@
     { "electorate": "Gosford", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45985, "formal": 41742, "informal": 824, "turnout": 42566, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_gosford_3453.html",
+      "source": "https://web.archive.org/web/20050705070518/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_gosford_3453.html",
       "candidates": [
         { "name": "Cohen", "party": "Labor", "votes": 16720, "pct": "40.06", "swing": "", "elected": false, "order": null, "finalVotes": 18262, "finalPct": "47.75" },
         { "name": "Weckert", "party": "Greens", "votes": 1159, "pct": "2.78", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -437,7 +437,7 @@
     { "electorate": "Granville", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44216, "formal": 39663, "informal": 1489, "turnout": 41152, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/results_granville_3454.html",
+      "source": "https://web.archive.org/web/20060518150635/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/results_granville_3454.html",
       "candidates": [
         { "name": "O'Connor", "party": "One Nation", "votes": 3599, "pct": "9.07", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Wadsworth", "party": "Australians Against Further Immigration", "votes": 724, "pct": "1.83", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -448,7 +448,7 @@
     { "electorate": "Hawkesbury", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44233, "formal": 40507, "informal": 938, "turnout": 41445, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_hawkesbury_3455.html",
+      "source": "https://web.archive.org/web/20060601204313/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_hawkesbury_3455.html",
       "candidates": [
         { "name": "Howden", "party": "Greens", "votes": 2146, "pct": "5.30", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Bruggemann", "party": "Non-Custodial Parents", "votes": 105, "pct": "0.26", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -463,7 +463,7 @@
     { "electorate": "Heathcote", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44122, "formal": 41120, "informal": 784, "turnout": 41904, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_heathcote_3456.html",
+      "source": "https://web.archive.org/web/20040823130724/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_heathcote_3456.html",
       "candidates": [
         { "name": "Lowder", "party": "One Nation", "votes": 3400, "pct": "8.27", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "McLoughlin", "party": "Outdoor Recreation", "votes": 382, "pct": "0.93", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -478,7 +478,7 @@
     { "electorate": "Heffron", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 42157, "formal": 37070, "informal": 1440, "turnout": 38510, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_heffron_3457.html",
+      "source": "https://web.archive.org/web/20040822080607/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_heffron_3457.html",
       "candidates": [
         { "name": "Dobson", "party": "Australians Against Further Immigration", "votes": 952, "pct": "2.57", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Keyte", "party": "Greens", "votes": 1992, "pct": "5.37", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -491,7 +491,7 @@
     { "electorate": "Hornsby", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45519, "formal": 41315, "informal": 982, "turnout": 42297, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_hornsby_3458.html",
+      "source": "https://web.archive.org/web/20050703030415/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_hornsby_3458.html",
       "candidates": [
         { "name": "Jansson", "party": "One Nation", "votes": 1679, "pct": "4.06", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Douglas", "party": "Greens", "votes": 1554, "pct": "3.76", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -507,7 +507,7 @@
     { "electorate": "Hornsby", "heldOn": "2002-02-23", "kind": "by-election", "cause": "Resignation of Stephen O'Doherty", "replaces": "O'Doherty", "seats": 1,
       "enrolled": 46930, "formal": 37831, "informal": 878, "turnout": 38709, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_hornsby_3622.html",
+      "source": "https://web.archive.org/web/20060508232402/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_hornsby_3622.html",
       "candidates": [
         { "name": "Gallagher", "party": "Independent", "votes": 4675, "pct": "12.36", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Hopwood", "party": "Liberal", "votes": 18206, "pct": "48.12", "swing": "", "elected": true, "order": null, "finalVotes": 20096, "finalPct": "60.16" },
@@ -519,7 +519,7 @@
     { "electorate": "Illawarra", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43600, "formal": 40129, "informal": 1160, "turnout": 41289, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_illawarra_3459.html",
+      "source": "https://web.archive.org/web/20040822080457/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_illawarra_3459.html",
       "candidates": [
         { "name": "Hughes", "party": "Christian Democrats", "votes": 2759, "pct": "6.88", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Jordan", "party": "Liberal", "votes": 6492, "pct": "16.18", "swing": "", "elected": false, "order": null, "finalVotes": 8554, "finalPct": "27.24" },
@@ -535,7 +535,7 @@
     { "electorate": "Keira", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43750, "formal": 40281, "informal": 866, "turnout": 41147, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_keira_3460.html",
+      "source": "https://web.archive.org/web/20060601201405/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_keira_3460.html",
       "candidates": [
         { "name": "Curtis", "party": "One Nation", "votes": 2678, "pct": "6.65", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Nederkoorn", "party": "Independent", "votes": 1385, "pct": "3.44", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -549,7 +549,7 @@
     { "electorate": "Kiama", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44281, "formal": 40937, "informal": 1018, "turnout": 41955, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_kiama_3461.html",
+      "source": "https://web.archive.org/web/20060601201429/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_kiama_3461.html",
       "candidates": [
         { "name": "Collier", "party": "Democrats", "votes": 1363, "pct": "3.33", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Brown", "party": "Labor", "votes": 20236, "pct": "49.43", "swing": "", "elected": true, "order": null, "finalVotes": 23048, "finalPct": "67.70" },
@@ -563,7 +563,7 @@
     { "electorate": "Kogarah", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45576, "formal": 40908, "informal": 1308, "turnout": 42216, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_kogarah_3462.html",
+      "source": "https://web.archive.org/web/20050703085425/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_kogarah_3462.html",
       "candidates": [
         { "name": "Chan", "party": "Independent", "votes": 1039, "pct": "2.54", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Witheridge", "party": "Liberal", "votes": 14226, "pct": "34.78", "swing": "", "elected": false, "order": null, "finalVotes": 15784, "finalPct": "42.47" },
@@ -580,7 +580,7 @@
     { "electorate": "Ku-ring-gai", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44417, "formal": 40315, "informal": 710, "turnout": 41025, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_kuringgai_3463.html",
+      "source": "https://web.archive.org/web/20050703233249/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_kuringgai_3463.html",
       "candidates": [
         { "name": "Ayres", "party": "Christian Democrats", "votes": 1698, "pct": "4.21", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "O'Farrell", "party": "Liberal", "votes": 22708, "pct": "56.33", "swing": "", "elected": true, "order": null, "finalVotes": 25298, "finalPct": "70.03" },
@@ -594,7 +594,7 @@
     { "electorate": "Lachlan", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44521, "formal": 41379, "informal": 854, "turnout": 42233, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_lachlan_3464.html",
+      "source": "https://web.archive.org/web/20050703052641/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_lachlan_3464.html",
       "candidates": [
         { "name": "Armstrong", "party": "National", "votes": 22798, "pct": "55.10", "swing": "", "elected": true, "order": null, "finalVotes": 24940, "finalPct": "66.29" },
         { "name": "Reid", "party": "One Nation", "votes": 5383, "pct": "13.01", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -605,7 +605,7 @@
     { "electorate": "Lake Macquarie", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45039, "formal": 41639, "informal": 898, "turnout": 42537, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_lake_macquarie_3465.html",
+      "source": "https://web.archive.org/web/20050704123333/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_lake_macquarie_3465.html",
       "candidates": [
         { "name": "Boulton", "party": "Australians Against Further Immigration", "votes": 912, "pct": "2.19", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Payne", "party": "Liberal", "votes": 9333, "pct": "22.41", "swing": "", "elected": false, "order": null, "finalVotes": 11134, "finalPct": "30.76" },
@@ -617,7 +617,7 @@
     { "electorate": "Lakemba", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43470, "formal": 38688, "informal": 1463, "turnout": 40151, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/results_lakemba_3466.html",
+      "source": "https://web.archive.org/web/20060518150611/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/results_lakemba_3466.html",
       "candidates": [
         { "name": "Moody", "party": "Australians Against Further Immigration", "votes": 1079, "pct": "2.79", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Iemma", "party": "Labor", "votes": 24457, "pct": "63.22", "swing": "", "elected": true, "order": null, "finalVotes": 26536, "finalPct": "74.68" },
@@ -629,7 +629,7 @@
     { "electorate": "Lane Cove", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44607, "formal": 39981, "informal": 958, "turnout": 40939, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/results_lane_cove_3467.html",
+      "source": "https://web.archive.org/web/20060507090020/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/results_lane_cove_3467.html",
       "candidates": [
         { "name": "Harcourt-Norton", "party": "Democrats", "votes": 3665, "pct": "9.17", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Rindermann", "party": "Australians Against Further Immigration", "votes": 357, "pct": "0.89", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -641,7 +641,7 @@
     { "electorate": "Lismore", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 42271, "formal": 38907, "informal": 725, "turnout": 39632, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_lismore_3468.html",
+      "source": "https://web.archive.org/web/20040823130636/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_lismore_3468.html",
       "candidates": [
         { "name": "Dhu", "party": "Christian Democrats", "votes": 1426, "pct": "3.67", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Canales", "party": "Independent", "votes": 311, "pct": "0.80", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -657,7 +657,7 @@
     { "electorate": "Liverpool", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45093, "formal": 39951, "informal": 1682, "turnout": 41633, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_liverpool_3469.html",
+      "source": "https://web.archive.org/web/20050705032558/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_liverpool_3469.html",
       "candidates": [
         { "name": "Barker", "party": "Liberal", "votes": 6773, "pct": "16.95", "swing": "", "elected": false, "order": null, "finalVotes": 7666, "finalPct": "21.40" },
         { "name": "Lynch", "party": "Labor", "votes": 26754, "pct": "66.97", "swing": "", "elected": true, "order": null, "finalVotes": 28153, "finalPct": "78.60" },
@@ -670,7 +670,7 @@
     { "electorate": "Londonderry", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44248, "formal": 39527, "informal": 1494, "turnout": 41021, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_londonderry_3470.html",
+      "source": "https://web.archive.org/web/20051123102451/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_londonderry_3470.html",
       "candidates": [
         { "name": "Anderson", "party": "Labor", "votes": 19369, "pct": "49.00", "swing": "", "elected": true, "order": null, "finalVotes": 21145, "finalPct": "64.90" },
         { "name": "Burke", "party": "One Nation", "votes": 4406, "pct": "11.15", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -685,7 +685,7 @@
     { "electorate": "Macquarie Fields", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45578, "formal": 40741, "informal": 1361, "turnout": 42102, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_macquarie_fields_3471.html",
+      "source": "https://web.archive.org/web/20060601205654/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_macquarie_fields_3471.html",
       "candidates": [
         { "name": "Knowles", "party": "Labor", "votes": 25223, "pct": "61.91", "swing": "", "elected": true, "order": null, "finalVotes": 26705, "finalPct": "73.52" },
         { "name": "Field", "party": "Australians Against Further Immigration", "votes": 1044, "pct": "2.56", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -698,7 +698,7 @@
     { "electorate": "Maitland", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45716, "formal": 43279, "informal": 619, "turnout": 43898, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_maitland_3472.html",
+      "source": "https://web.archive.org/web/20040822075959/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_maitland_3472.html",
       "candidates": [
         { "name": "Lawler", "party": "Citizens Electoral Council", "votes": 359, "pct": "0.83", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Blackmore", "party": "Liberal", "votes": 17729, "pct": "40.96", "swing": "", "elected": false, "order": null, "finalVotes": 19347, "finalPct": "49.04" },
@@ -712,7 +712,7 @@
     { "electorate": "Manly", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44004, "formal": 39806, "informal": 869, "turnout": 40675, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_manly_3473.html",
+      "source": "https://web.archive.org/web/20060601201457/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_manly_3473.html",
       "candidates": [
         { "name": "Stitt", "party": "Outdoor Recreation", "votes": 347, "pct": "0.87", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "de Montfort", "party": "Labor", "votes": 6705, "pct": "16.84", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -727,7 +727,7 @@
     { "electorate": "Maroubra", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44129, "formal": 39446, "informal": 1187, "turnout": 40633, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_maroubra_3474.html",
+      "source": "https://web.archive.org/web/20040822080025/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_maroubra_3474.html",
       "candidates": [
         { "name": "Hassan", "party": "Unity", "votes": 991, "pct": "2.51", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Faulkner", "party": "Liberal", "votes": 9523, "pct": "24.14", "swing": "", "elected": false, "order": null, "finalVotes": 10867, "finalPct": "30.05" },
@@ -740,7 +740,7 @@
     { "electorate": "Marrickville", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45834, "formal": 39632, "informal": 1370, "turnout": 41002, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_marrickville_3475.html",
+      "source": "https://web.archive.org/web/20050703100232/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_marrickville_3475.html",
       "candidates": [
         { "name": "Brown", "party": "One Nation", "votes": 1661, "pct": "4.19", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Kenyon", "party": "Democrats", "votes": 3425, "pct": "8.64", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -756,7 +756,7 @@
     { "electorate": "Menai", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45574, "formal": 41747, "informal": 1242, "turnout": 42989, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/results_menai_3476.html",
+      "source": "https://web.archive.org/web/20060507090012/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/results_menai_3476.html",
       "candidates": [
         { "name": "May", "party": "Independent", "votes": 1235, "pct": "2.96", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Mayne", "party": "Democrats", "votes": 1216, "pct": "2.91", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -769,7 +769,7 @@
     { "electorate": "Miranda", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 42842, "formal": 39629, "informal": 805, "turnout": 40434, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_miranda_3477.html",
+      "source": "https://web.archive.org/web/20040822082015/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_miranda_3477.html",
       "candidates": [
         { "name": "Nettle", "party": "Greens", "votes": 1612, "pct": "4.07", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Collier", "party": "Labor", "votes": 16996, "pct": "42.89", "swing": "", "elected": true, "order": null, "finalVotes": 19002, "finalPct": "52.27" },
@@ -781,7 +781,7 @@
     { "electorate": "Monaro", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 42227, "formal": 38124, "informal": 885, "turnout": 39009, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_monaro_3478.html",
+      "source": "https://web.archive.org/web/20060601202016/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_monaro_3478.html",
       "candidates": [
         { "name": "Webb", "party": "National", "votes": 8477, "pct": "22.24", "swing": "", "elected": true, "order": null, "finalVotes": 15175, "finalPct": "50.21" },
         { "name": "Swift", "party": "One Nation", "votes": 2855, "pct": "7.49", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -795,7 +795,7 @@
     { "electorate": "Mount Druitt", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44532, "formal": 39930, "informal": 1467, "turnout": 41397, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_mount_druitt_3479.html",
+      "source": "https://web.archive.org/web/20050704171145/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_mount_druitt_3479.html",
       "candidates": [
         { "name": "Reddy", "party": "Democrats", "votes": 1517, "pct": "3.80", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Nolan", "party": "Greens", "votes": 1148, "pct": "2.88", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -809,7 +809,7 @@
     { "electorate": "Mulgoa", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44706, "formal": 40303, "informal": 1555, "turnout": 41858, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_mulgoa_3480.html",
+      "source": "https://web.archive.org/web/20060601202026/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_mulgoa_3480.html",
       "candidates": [
         { "name": "Hedges", "party": "R2P", "votes": 450, "pct": "1.12", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Mathews", "party": "Outdoor Recreation", "votes": 403, "pct": "1.00", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -827,7 +827,7 @@
     { "electorate": "Murray-Darling", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 42706, "formal": 37988, "informal": 727, "turnout": 38715, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_murraydarling_3481.html",
+      "source": "https://web.archive.org/web/20040822080737/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_murraydarling_3481.html",
       "candidates": [
         { "name": "Kersten", "party": "National", "votes": 13790, "pct": "36.30", "swing": "", "elected": false, "order": null, "finalVotes": 15002, "finalPct": "45.78" },
         { "name": "Black", "party": "Labor", "votes": 16781, "pct": "44.17", "swing": "", "elected": true, "order": null, "finalVotes": 17765, "finalPct": "54.22" },
@@ -839,7 +839,7 @@
     { "electorate": "Murrumbidgee", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45059, "formal": 40444, "informal": 875, "turnout": 41319, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_murrumbidgee_3482.html",
+      "source": "https://web.archive.org/web/20050704051649/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_murrumbidgee_3482.html",
       "candidates": [
         { "name": "Ramsay", "party": "Democrats", "votes": 1546, "pct": "3.82", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Mulloy", "party": "One Nation", "votes": 3378, "pct": "8.35", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -850,7 +850,7 @@
     { "electorate": "Myall Lakes", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43712, "formal": 40593, "informal": 701, "turnout": 41294, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_myall_lakes_3483.html",
+      "source": "https://web.archive.org/web/20040822080801/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_myall_lakes_3483.html",
       "candidates": [
         { "name": "Tuffy", "party": "Labor", "votes": 11922, "pct": "29.37", "swing": "", "elected": false, "order": null, "finalVotes": 13314, "finalPct": "37.14" },
         { "name": "Turner", "party": "National", "votes": 20841, "pct": "51.34", "swing": "", "elected": true, "order": null, "finalVotes": 22531, "finalPct": "62.86" },
@@ -861,7 +861,7 @@
     { "electorate": "Newcastle", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45039, "formal": 40767, "informal": 1101, "turnout": 41868, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_newcastle_3484.html",
+      "source": "https://web.archive.org/web/20040823130108/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_newcastle_3484.html",
       "candidates": [
         { "name": "McKenzie", "party": "Greens", "votes": 4062, "pct": "9.96", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Gaudry", "party": "Labor", "votes": 21644, "pct": "53.09", "swing": "", "elected": true, "order": null, "finalVotes": 24925, "finalPct": "72.38" },
@@ -877,7 +877,7 @@
     { "electorate": "North Shore", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44665, "formal": 38959, "informal": 686, "turnout": 39645, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_north_shore_3485.html",
+      "source": "https://web.archive.org/web/20050704145336/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_north_shore_3485.html",
       "candidates": [
         { "name": "Skinner", "party": "Liberal", "votes": 20994, "pct": "53.89", "swing": "", "elected": true, "order": null, "finalVotes": 22495, "finalPct": "62.28" },
         { "name": "Padgett", "party": "Democrats", "votes": 3121, "pct": "8.01", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -889,7 +889,7 @@
     { "electorate": "Northern Tablelands", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 42355, "formal": 39249, "informal": 509, "turnout": 39758, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_northern_tablelands_3486.html",
+      "source": "https://web.archive.org/web/20060601205752/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_northern_tablelands_3486.html",
       "candidates": [
         { "name": "Webeck", "party": "One Nation", "votes": 2770, "pct": "7.06", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Chappell", "party": "National", "votes": 13381, "pct": "34.09", "swing": "", "elected": false, "order": null, "finalVotes": 14482, "finalPct": "40.63" },
@@ -902,7 +902,7 @@
     { "electorate": "Orange", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 42982, "formal": 39865, "informal": 824, "turnout": 40689, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_orange_3487.html",
+      "source": "https://web.archive.org/web/20060601202053/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_orange_3487.html",
       "candidates": [
         { "name": "Cox", "party": "Independent", "votes": 1793, "pct": "4.50", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Turner", "party": "National", "votes": 16566, "pct": "41.56", "swing": "", "elected": true, "order": null, "finalVotes": 19041, "finalPct": "56.32" },
@@ -915,7 +915,7 @@
     { "electorate": "Oxley", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 42546, "formal": 39108, "informal": 770, "turnout": 39878, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_oxley_3488.html",
+      "source": "https://web.archive.org/web/20050703210314/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_oxley_3488.html",
       "candidates": [
         { "name": "Williams", "party": "Democrats", "votes": 1089, "pct": "2.78", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Cavanagh", "party": "Greens", "votes": 1495, "pct": "3.82", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -929,7 +929,7 @@
     { "electorate": "Parramatta", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45193, "formal": 40013, "informal": 1094, "turnout": 41107, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_parramatta_3489.html",
+      "source": "https://web.archive.org/web/20060601204340/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_parramatta_3489.html",
       "candidates": [
         { "name": "Copping", "party": "Liberal", "votes": 12023, "pct": "30.05", "swing": "", "elected": false, "order": null, "finalVotes": 12915, "finalPct": "35.49" },
         { "name": "Wright", "party": "Greens", "votes": 1063, "pct": "2.66", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -945,7 +945,7 @@
     { "electorate": "Peats", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44549, "formal": 40943, "informal": 1040, "turnout": 41983, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_peats_3490.html",
+      "source": "https://web.archive.org/web/20050704215946/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_peats_3490.html",
       "candidates": [
         { "name": "Guo", "party": "Unity", "votes": 193, "pct": "0.47", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Andrews", "party": "Labor", "votes": 20451, "pct": "49.95", "swing": "", "elected": true, "order": null, "finalVotes": 22397, "finalPct": "61.34" },
@@ -960,7 +960,7 @@
     { "electorate": "Penrith", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44323, "formal": 40336, "informal": 1243, "turnout": 41579, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_penrith_3491.html",
+      "source": "https://web.archive.org/web/20040822081911/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_penrith_3491.html",
       "candidates": [
         { "name": "Harris-Ball", "party": "Independent", "votes": 309, "pct": "0.77", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Thompson", "party": "Non-Custodial Parents", "votes": 108, "pct": "0.27", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -979,7 +979,7 @@
     { "electorate": "Pittwater", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44626, "formal": 40207, "informal": 897, "turnout": 41104, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_pittwater_3492.html",
+      "source": "https://web.archive.org/web/20050705124649/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_pittwater_3492.html",
       "candidates": [
         { "name": "Boydell", "party": "Labor", "votes": 7938, "pct": "19.74", "swing": "", "elected": false, "order": null, "finalVotes": 10523, "finalPct": "31.20" },
         { "name": "Vlug", "party": "Non-Custodial Parents", "votes": 135, "pct": "0.34", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -994,7 +994,7 @@
     { "electorate": "Port Jackson", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 46377, "formal": 40072, "informal": 1390, "turnout": 41462, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_port_jackson_3493.html",
+      "source": "https://web.archive.org/web/20060601205048/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_port_jackson_3493.html",
       "candidates": [
         { "name": "Nori", "party": "Labor", "votes": 21582, "pct": "53.86", "swing": "", "elected": true, "order": null, "finalVotes": 25904, "finalPct": "75.15" },
         { "name": "Burvill", "party": "LAW", "votes": 81, "pct": "0.20", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1012,7 +1012,7 @@
     { "electorate": "Port Macquarie", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43060, "formal": 40094, "informal": 636, "turnout": 40730, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_port_macquarie_3494.html",
+      "source": "https://web.archive.org/web/20040822080635/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_port_macquarie_3494.html",
       "candidates": [
         { "name": "Dachs", "party": "Australians Against Further Immigration", "votes": 606, "pct": "1.51", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Riordan", "party": "Labor", "votes": 10815, "pct": "26.97", "swing": "", "elected": false, "order": null, "finalVotes": 11990, "finalPct": "33.39" },
@@ -1024,7 +1024,7 @@
     { "electorate": "Port Stephens", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43840, "formal": 40346, "informal": 932, "turnout": 41278, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_port_stephens_3495.html",
+      "source": "https://web.archive.org/web/20040823130019/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_port_stephens_3495.html",
       "candidates": [
         { "name": "Stevenson", "party": "Greens", "votes": 2237, "pct": "5.54", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "King", "party": "Citizens Electoral Council", "votes": 449, "pct": "1.11", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1038,7 +1038,7 @@
     { "electorate": "Riverstone", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 46132, "formal": 42159, "informal": 1216, "turnout": 43375, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_riverstone_3496.html",
+      "source": "https://web.archive.org/web/20060601204404/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_riverstone_3496.html",
       "candidates": [
         { "name": "Hawkins", "party": "Greens", "votes": 1522, "pct": "3.61", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "King", "party": "Australians Against Further Immigration", "votes": 838, "pct": "1.99", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1050,7 +1050,7 @@
     { "electorate": "Rockdale", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44815, "formal": 39832, "informal": 1629, "turnout": 41461, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_rockdale_3497.html",
+      "source": "https://web.archive.org/web/20050702144315/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_rockdale_3497.html",
       "candidates": [
         { "name": "Johnson", "party": "Independent", "votes": 818, "pct": "2.05", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Jones", "party": "Independent", "votes": 651, "pct": "1.63", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1066,7 +1066,7 @@
     { "electorate": "Ryde", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45383, "formal": 41220, "informal": 1151, "turnout": 42371, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_ryde_3498.html",
+      "source": "https://web.archive.org/web/20040822081105/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_ryde_3498.html",
       "candidates": [
         { "name": "Petch", "party": "IP", "votes": 3494, "pct": "8.48", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Mathews", "party": "Outdoor Recreation", "votes": 232, "pct": "0.56", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1083,7 +1083,7 @@
     { "electorate": "Smithfield", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44952, "formal": 40544, "informal": 1483, "turnout": 42027, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_smithfield_3499.html",
+      "source": "https://web.archive.org/web/20050703085121/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_smithfield_3499.html",
       "candidates": [
         { "name": "Robertson", "party": "Liberal", "votes": 8924, "pct": "22.01", "swing": "", "elected": false, "order": null, "finalVotes": 9916, "finalPct": "27.21" },
         { "name": "Vega", "party": "Greens", "votes": 1265, "pct": "3.12", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1096,7 +1096,7 @@
     { "electorate": "South Coast", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44769, "formal": 41185, "informal": 757, "turnout": 41942, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_south_coast_3500.html",
+      "source": "https://web.archive.org/web/20050703195510/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_south_coast_3500.html",
       "candidates": [
         { "name": "Smith", "party": "Labor", "votes": 16543, "pct": "40.17", "swing": "", "elected": true, "order": null, "finalVotes": 18651, "finalPct": "50.51" },
         { "name": "Ellis", "party": "Liberal", "votes": 16425, "pct": "39.88", "swing": "", "elected": false, "order": null, "finalVotes": 18276, "finalPct": "49.49" },
@@ -1108,7 +1108,7 @@
     { "electorate": "Southern Highlands", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43149, "formal": 39693, "informal": 833, "turnout": 40526, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_southern_highlands_3501.html",
+      "source": "https://web.archive.org/web/20060601205727/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_southern_highlands_3501.html",
       "candidates": [
         { "name": "Styles", "party": "Independent", "votes": 983, "pct": "2.48", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Taylor", "party": "Non-Custodial Parents", "votes": 147, "pct": "0.37", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1122,7 +1122,7 @@
     { "electorate": "Strathfield", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 46002, "formal": 41057, "informal": 1277, "turnout": 42334, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_strathfield_3502.html",
+      "source": "https://web.archive.org/web/20040823130119/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_strathfield_3502.html",
       "candidates": [
         { "name": "Angel", "party": "Outdoor Recreation", "votes": 460, "pct": "1.12", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Peterson", "party": "Christian Democrats", "votes": 1117, "pct": "2.72", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1139,7 +1139,7 @@
     { "electorate": "Swansea", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44451, "formal": 41342, "informal": 922, "turnout": 42264, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_swansea_3503.html",
+      "source": "https://web.archive.org/web/20050702182623/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_swansea_3503.html",
       "candidates": [
         { "name": "Gorgievski", "party": "Greens", "votes": 2038, "pct": "4.93", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Wiltshire", "party": "Liberal", "votes": 9712, "pct": "23.49", "swing": "", "elected": false, "order": null, "finalVotes": 11803, "finalPct": "33.43" },
@@ -1151,7 +1151,7 @@
     { "electorate": "Tamworth", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43606, "formal": 40630, "informal": 520, "turnout": 41150, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_tamworth_3504.html",
+      "source": "https://web.archive.org/web/20050702053131/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_tamworth_3504.html",
       "candidates": [
         { "name": "Windsor", "party": "Independent", "votes": 28182, "pct": "69.36", "swing": "", "elected": true, "order": null, "finalVotes": 32288, "finalPct": "85.23" },
         { "name": "Mandel-Hayes", "party": "One Nation", "votes": 2718, "pct": "6.69", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1161,7 +1161,7 @@
     { "electorate": "The Entrance", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44841, "formal": 41277, "informal": 936, "turnout": 42213, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_the_entrance_3505.html",
+      "source": "https://web.archive.org/web/20060601205113/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_the_entrance_3505.html",
       "candidates": [
         { "name": "Cantwell", "party": "One Nation", "votes": 2861, "pct": "6.93", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "McBride", "party": "Labor", "votes": 19526, "pct": "47.30", "swing": "", "elected": true, "order": null, "finalVotes": 21292, "finalPct": "59.71" },
@@ -1176,7 +1176,7 @@
     { "electorate": "The Hills", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 47272, "formal": 42996, "informal": 974, "turnout": 43970, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_the_hills_3506.html",
+      "source": "https://web.archive.org/web/20040823145948/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_the_hills_3506.html",
       "candidates": [
         { "name": "Houssos", "party": "Labor", "votes": 10876, "pct": "25.30", "swing": "", "elected": false, "order": null, "finalVotes": 13300, "finalPct": "35.32" },
         { "name": "Fitzpatrick", "party": "One Nation", "votes": 1606, "pct": "3.74", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1190,7 +1190,7 @@
     { "electorate": "Tweed", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44768, "formal": 40105, "informal": 834, "turnout": 40939, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_tweed_3507.html",
+      "source": "https://web.archive.org/web/20040823144529/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_tweed_3507.html",
       "candidates": [
         { "name": "Penhaligon", "party": "Independent", "votes": 2584, "pct": "6.44", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Henderson", "party": "Democrats", "votes": 945, "pct": "2.36", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1202,7 +1202,7 @@
     { "electorate": "Upper Hunter", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 42206, "formal": 39278, "informal": 756, "turnout": 40034, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_upper_hunter_3508.html",
+      "source": "https://web.archive.org/web/20040823145935/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_upper_hunter_3508.html",
       "candidates": [
         { "name": "Easey", "party": "Citizens Electoral Council", "votes": 670, "pct": "1.71", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Connor", "party": "Labor", "votes": 12450, "pct": "31.70", "swing": "", "elected": false, "order": null, "finalVotes": 13880, "finalPct": "39.51" },
@@ -1214,7 +1214,7 @@
     { "electorate": "Vaucluse", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43642, "formal": 37677, "informal": 860, "turnout": 38537, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_vaucluse_3509.html",
+      "source": "https://web.archive.org/web/20050704030623/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_vaucluse_3509.html",
       "candidates": [
         { "name": "Weiner", "party": "Greens", "votes": 3797, "pct": "10.08", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Patch", "party": "Labor", "votes": 10244, "pct": "27.19", "swing": "", "elected": false, "order": null, "finalVotes": 12903, "finalPct": "37.52" },
@@ -1226,7 +1226,7 @@
     { "electorate": "Wagga Wagga", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43098, "formal": 39557, "informal": 695, "turnout": 40252, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_wagga_wagga_3510.html",
+      "source": "https://web.archive.org/web/20040823150054/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_wagga_wagga_3510.html",
       "candidates": [
         { "name": "Booth", "party": "National", "votes": 9052, "pct": "22.88", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Jerrick", "party": "One Nation", "votes": 3147, "pct": "7.96", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1239,7 +1239,7 @@
     { "electorate": "Wakehurst", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44123, "formal": 39816, "informal": 1219, "turnout": 41035, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_wakehurst_3511.html",
+      "source": "https://web.archive.org/web/20050704015519/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_wakehurst_3511.html",
       "candidates": [
         { "name": "Hampel", "party": "Australians Against Further Immigration", "votes": 1172, "pct": "2.94", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Hatten", "party": "Greens", "votes": 2644, "pct": "6.64", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1251,7 +1251,7 @@
     { "electorate": "Wallsend", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45751, "formal": 42485, "informal": 1061, "turnout": 43546, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_wallsend_3512.html",
+      "source": "https://web.archive.org/web/20040823145800/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_wallsend_3512.html",
       "candidates": [
         { "name": "Murray", "party": "Christian Democrats", "votes": 1752, "pct": "4.12", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Thompson", "party": "One Nation", "votes": 4878, "pct": "11.48", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1263,7 +1263,7 @@
     { "electorate": "Wentworthville", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44675, "formal": 40480, "informal": 1341, "turnout": 41821, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_wentworthville_3513.html",
+      "source": "https://web.archive.org/web/20040823145636/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_wentworthville_3513.html",
       "candidates": [
         { "name": "Allan", "party": "Labor", "votes": 21250, "pct": "52.50", "swing": "", "elected": true, "order": null, "finalVotes": 22631, "finalPct": "65.41" },
         { "name": "Jonsson", "party": "Christian Democrats", "votes": 1819, "pct": "4.49", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1277,7 +1277,7 @@
     { "electorate": "Willoughby", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 44775, "formal": 40036, "informal": 954, "turnout": 40990, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_willoughby_3514.html",
+      "source": "https://web.archive.org/web/20050516234931/http://www.seo.nsw.gov.au:80/electoral_districts_menu/district_index/results_by_district/Results_willoughby_3514.html",
       "candidates": [
         { "name": "Brasch", "party": "Labor", "votes": 11262, "pct": "28.13", "swing": "", "elected": false, "order": null, "finalVotes": 13965, "finalPct": "38.95" },
         { "name": "McGuire", "party": "Democrats", "votes": 3048, "pct": "7.61", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1291,7 +1291,7 @@
     { "electorate": "Wollongong", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 43467, "formal": 39423, "informal": 1368, "turnout": 40791, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_wollongong_3515.html",
+      "source": "https://web.archive.org/web/20050705013526/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_wollongong_3515.html",
       "candidates": [
         { "name": "Yue", "party": "Unity", "votes": 652, "pct": "1.65", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Russell", "party": "Democrats", "votes": 2185, "pct": "5.54", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
@@ -1305,7 +1305,7 @@
     { "electorate": "Wyong", "heldOn": "1999-03-27", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 45414, "formal": 41773, "informal": 1038, "turnout": 42811, "quota": null,
       "outcome": "", "swing": "", "finalCount": "tcp",
-      "source": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_wyong_3516.html",
+      "source": "https://web.archive.org/web/20050704030655/http://seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/Results_wyong_3516.html",
       "candidates": [
         { "name": "Nelson", "party": "Australians Against Further Immigration", "votes": 730, "pct": "1.75", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
         { "name": "Hastie", "party": "Earthsave", "votes": 810, "pct": "1.94", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },

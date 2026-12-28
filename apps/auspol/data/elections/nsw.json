@@ -46,20 +46,20 @@
     "heldOn": "2007-03-24",
     "seats": 93,
     "electorates": 93,
-    "sourceUrl": "http://www.elections.nsw.gov.au/state_government_elections/election_results/legislative_assembly_results/2007_state_election"
+    "sourceUrl": "https://web.archive.org/web/20070830180256/http://www.elections.nsw.gov.au/state_government_elections/election_results/legislative_assembly_results/2007_state_election"
   },
   {
     "id": "nsw-2003",
     "heldOn": "2003-03-22",
     "seats": 93,
     "electorates": 93,
-    "sourceUrl": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/index.html"
+    "sourceUrl": "https://web.archive.org/web/20030501053117/http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/index.html"
   },
   {
     "id": "nsw-1999",
     "heldOn": "1999-03-27",
     "seats": 93,
     "electorates": 93,
-    "sourceUrl": "http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/index.html"
+    "sourceUrl": "https://web.archive.org/web/20030501053117/http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/index.html"
   }
 ]

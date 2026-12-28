@@ -9,8 +9,10 @@ commission shuts its past-results sites over holidays and weekends, and the site
 before are long gone. The Archive's index of a site (web.archive.org/cdx) says which pages it
 holds and when it took each; a page is read from the latest copy that holds a results table (some
 copies are of the commission's "checking your browser" page, or of a count not yet begun).
-"source" stays the commission's address for the page. The Archive refuses connections for a while
-when asked much faster than a page every few seconds, so run one loader at a time.
+"source" stays the commission's address for the page while the commission still has a site at
+it (2011 on); for 2007 and before it is the Archive's copy that was read, the one address a
+reader is sure to find the page at. The Archive refuses connections for a while when asked much
+faster than a page every few seconds, so run one loader at a time.
 
 What each election is read from (a by-election is of the parliament its general election began):
 
@@ -129,6 +131,7 @@ class Archive:
     def __init__(self, raw):
         self.raw = raw
         self.held = {}
+        self.read = {}
         self.seo = None
 
     def captures(self, prefix, only=""):
@@ -155,8 +158,14 @@ class Archive:
             if body is not None and body[:2] == b"\x1f\x8b":  # kept as the commission's server sent it
                 body = gzip.decompress(body)
             if body is not None and good(body):
+                self.read[address] = "https://web.archive.org/web/%s/%s" % (stamp, original.replace(" ", "%20"))
                 return body, self.raw.path(url)
         return None, None
+
+    def shown(self, address):
+        """Where a reader can see the copy that was read of a page (the address itself, of one
+        that was not read here)."""
+        return self.read.get(address, address)
 
     def page(self, captures, address, marks=("<table",)):
         """The latest copy of a page of HTML that holds every one of `marks`."""
@@ -710,6 +719,9 @@ def load(archive, year, notes):
         seo_unlisted(archive, year, until, notes, problems)
     contests += by_elections(archive, election, until, notes, problems)
     common.seat_vacancies(contests, notes)  # why each by-election was held, and whose seat it filled
+    if GENERAL[year][0] in ("2007", "seo"):  # read from a site since replaced: cite the copy
+        for one in contests:
+            one["source"] = archive.shown(one["source"])
     return election, contests, problems
 
 
