@@ -43,6 +43,27 @@ let private entry (parties: obj array) (row: obj) : GetIndex.Entry =
         |> Array.map partyLine
         |> Array.toList }
 
+/// A part of a whole as a percentage to two places: "34.56". "" of nothing.
+let private percent (part: int) (whole: int) : string =
+    if whole > 0 then sprintf "%.2f" (100.0 * float part / float whole) else ""
+
+/// The parties that stood under an election, from Sql.partiesAt's rows: each with its address and
+/// its share of the first preferences cast at the general election.
+let private partyRefs (rows: obj array) : GetJurisdiction.PartyRef list =
+    let cast = rows |> Array.sumBy (fun row -> rowInt row "votes")
+    rows
+    |> Array.map (fun row ->
+        let votes = rowInt row "votes"
+        ({ Party = rowStr row "party"
+           Slug = Models.Address.slug (rowStr row "party")
+           Key = rowStr row "party_key"
+           Candidates = rowInt row "candidates"
+           Contested = rowInt row "contested"
+           Votes = votes
+           VoteShare = percent votes cast
+           Seats = rowInt row "seats" } : GetJurisdiction.PartyRef))
+    |> Array.toList
+
 /// GET /api/index — every jurisdiction with its latest election and the result by party.
 let getIndex (env: Env) : JS.Promise<WorkerResponse> =
     promise {
@@ -71,8 +92,11 @@ let getJurisdiction (id: string) (env: Env) : JS.Promise<WorkerResponse> =
             let! seats = (bind (env.DB.prepare Sql.seatResultsOf) [| box election |]).all()
             let! changes = (bind (env.DB.prepare Sql.changesOf) [| box election |]).all()
             let! held = (bind (env.DB.prepare Sql.electionsOf) [| box (rowStr row "id") |]).all()
+            let! stood = (bind (env.DB.prepare Sql.partiesAt) [| box election |]).all()
             let resp : GetJurisdiction.Response =
                 { Entry = entry parties.results row
+                  // A party that stood only at a by-election since is not one of the election's.
+                  Parties = partyRefs stood.results |> List.filter (fun party -> party.Candidates > 0)
                   Seats =
                     seats.results
                     |> Array.map (fun seat ->
@@ -174,6 +198,171 @@ let getElectorate (id: string) (env: Env) : JS.Promise<WorkerResponse> =
                                LicenceUrl = rowStr row "licence_url"
                                Publisher = rowStr row "publisher"
                                SourceUrl = rowStr row "source_url" } : GetElectorate.Photograph))
+                        |> Array.toList }
+                return okJson (encode resp |> Encode.toString 0)
+    }
+
+/// GET /api/election/:id/party?party=labor — one party at one general election: every contest
+/// under that election it stood in, with its candidates and who else decided each; what it won
+/// there at the election before; and the party at every other general election the index holds
+/// for the jurisdiction. The party is asked for by its address, the slug of the name its
+/// candidates stood under.
+let getParty (id: string) (query: GetParty.Query) (env: Env) : JS.Promise<WorkerResponse> =
+    promise {
+        let id = JS.decodeURIComponent id
+        let db = env.DB
+        let! found = (bind (db.prepare Sql.electionById) [| box id |]).all()
+        if found.results.Length = 0 then
+            return notFound ()
+        else
+            let row = found.results.[0]
+            let jurisdiction = rowStr row "id"
+            let! stood = (bind (db.prepare Sql.partiesAt) [| box id |]).all()
+            let everyone = partyRefs stood.results
+            match everyone |> List.tryFind (fun party -> party.Slug = query.Party) with
+            | None -> return notFound ()
+            | Some party ->
+                // From one election to the next a party with a key of its own is that key, whatever
+                // its candidates stood as ("National", then "Nationals"); one that shares "oth" or
+                // "ind" with others is its name.
+                let own = party.Key <> "oth" && party.Key <> "ind"
+                let same (other: obj) =
+                    if own then rowStr other "party_key" = party.Key else rowStr other "party" = party.Party
+                let! read =
+                    db.batch [|
+                        bind (db.prepare Sql.partyResultsOf) [| box id |]
+                        bind (db.prepare Sql.runnersOf) [| box id; box party.Party |]
+                        bind (db.prepare Sql.decidersOf) [| box id |]
+                        (if own then bind (db.prepare Sql.showingsByKey) [| box jurisdiction; box party.Key |]
+                         else bind (db.prepare Sql.showingsByName) [| box jurisdiction; box party.Party |])
+                        bind (db.prepare Sql.turnoutsOf) [| box jurisdiction |]
+                        bind (db.prepare Sql.electionsOf) [| box jurisdiction |]
+                        bind (db.prepare Sql.seatsNowOf) [| box id; box party.Party |] |]
+                let lines = read.[0].results
+                let runners = read.[1].results
+                let deciders = read.[2].results
+                let shown = read.[3].results
+                let turnouts = read.[4].results
+                let held = read.[5].results
+                let now = read.[6].results
+                // The general election before this one, where the index holds it, and who it elected.
+                let before =
+                    held
+                    |> Array.map (fun other -> rowStr other "id")
+                    |> Array.skipWhile (fun other -> other <> id)
+                    |> Array.tryItem 1
+                let! elected =
+                    match before with
+                    | Some earlier ->
+                        promise {
+                            let! won = (bind (db.prepare Sql.electedAt) [| box earlier |]).all()
+                            return won.results
+                        }
+                    | None -> promise { return [||] }
+                let general (kind: string) = kind = "general" || kind = "supplementary"
+                let decidedBy = deciders |> Array.groupBy (fun decider -> rowStr decider "contest_id") |> Map.ofArray
+                let wonBefore =
+                    elected |> Array.filter same |> Array.countBy (fun member' -> rowStr member' "slug") |> Map.ofArray
+                let heldBefore = elected |> Array.map (fun member' -> rowStr member' "slug") |> Set.ofArray
+                let standing (rows: obj list) : GetParty.Standing =
+                    let head = List.head rows
+                    let slug = rowStr head "slug"
+                    let own = rows |> List.map (fun runner -> rowStr runner "name") |> Set.ofList
+                    { Electorate = rowStr head "electorate"
+                      Slug = slug
+                      HeldOn = rowInt head "held_on"
+                      Kind = rowStr head "kind"
+                      Seats = rowInt head "seats"
+                      Field = rowInt head "field"
+                      Formal = rowIntOpt head "formal"
+                      Quota = rowIntOpt head "quota"
+                      FinalCount = rowStr head "final_count"
+                      Runners =
+                        rows
+                        |> List.map (fun runner ->
+                            ({ Name = rowStr runner "name"
+                               Votes = rowInt runner "votes"
+                               Share = rowStr runner "share"
+                               Swing = rowStr runner "swing"
+                               Elected = rowInt runner "elected"
+                               FinalVotes = rowIntOpt runner "final_votes"
+                               FinalShare = rowStr runner "final_share"
+                               Place = rowInt runner "place" } : GetParty.Runner))
+                      Rivals =
+                        decidedBy.TryFind (rowStr head "contest_id")
+                        |> Option.defaultValue [||]
+                        |> Array.filter (fun decider -> not (own.Contains (rowStr decider "name")))
+                        |> Array.map (fun decider ->
+                            ({ Name = rowStr decider "name"
+                               Party = rowStr decider "party"
+                               Key = rowStr decider "party_key"
+                               Elected = rowInt decider "elected"
+                               FinalShare = rowStr decider "final_share" } : GetParty.Rival))
+                        |> Array.toList
+                      Before =
+                        if general (rowStr head "kind") && heldBefore.Contains slug then
+                            Some (wonBefore.TryFind slug |> Option.defaultValue 0)
+                        else
+                            None }
+                // List.groupBy keeps the order of first appearance: the electorates, alphabetically.
+                let standings, since =
+                    runners
+                    |> Array.toList
+                    |> List.groupBy (fun runner -> rowStr runner "contest_id")
+                    |> List.map (snd >> standing)
+                    |> List.partition (fun contest -> general contest.Kind)
+                let stoodIn = standings |> List.map (fun contest -> contest.Slug) |> Set.ofList
+                let contested =
+                    deciders
+                    |> Array.filter (fun decider -> general (rowStr decider "kind"))
+                    |> Array.map (fun decider -> rowStr decider "slug")
+                    |> Set.ofArray
+                let turnout = turnouts |> Array.map (fun election -> rowStr election "election_id", election) |> Map.ofArray
+                let resp : GetParty.Response =
+                    { Entry = entry lines row
+                      Party = party.Party
+                      Slug = party.Slug
+                      Key = party.Key
+                      SeatsNow = if now.Length > 0 then rowInt now.[0] "seats" else 0
+                      Standings = standings
+                      Since = since |> List.sortByDescending (fun contest -> contest.HeldOn)
+                      Formers =
+                        elected
+                        |> Array.filter (fun member' -> same member' && not (stoodIn.Contains (rowStr member' "slug")))
+                        |> Array.map (fun member' ->
+                            ({ Electorate = rowStr member' "electorate"
+                               Slug = rowStr member' "slug"
+                               Member = rowStr member' "name"
+                               Contested = contested.Contains (rowStr member' "slug") } : GetParty.Former))
+                        |> Array.toList
+                      History =
+                        shown
+                        |> Array.toList
+                        // Two names under one key at one election: the one more voted for.
+                        |> List.distinctBy (fun showing -> rowStr showing "election_id")
+                        |> List.map (fun showing ->
+                            let election = rowStr showing "election_id"
+                            let votes = rowInt showing "votes"
+                            let cast, electorates =
+                                match turnout.TryFind election with
+                                | Some whole -> rowInt whole "votes", rowInt whole "electorates"
+                                | None -> 0, 0
+                            ({ Election = election
+                               HeldOn = rowInt showing "held_on"
+                               Party = rowStr showing "party"
+                               Slug = Models.Address.slug (rowStr showing "party")
+                               Chamber = rowInt showing "chamber"
+                               Electorates = electorates
+                               Candidates = rowInt showing "candidates"
+                               Contested = rowInt showing "contested"
+                               Votes = votes
+                               VoteShare = percent votes cast
+                               Seats = rowInt showing "seats" } : GetParty.Showing))
+                      Parties = everyone |> List.filter (fun other -> other.Candidates > 0)
+                      Elections =
+                        held
+                        |> Array.map (fun other ->
+                            ({ Id = rowStr other "id"; HeldOn = rowInt other "held_on" } : GetJurisdiction.ElectionRef))
                         |> Array.toList }
                 return okJson (encode resp |> Encode.toString 0)
     }

@@ -120,6 +120,95 @@ let portraitsOf = """
       AND c.slug = ?
     ORDER BY s.sort_order"""
 
+// -- a party at an election --
+
+/// A contest of the general election itself, not one of the parliament that followed it.
+let private first = "c.kind IN ('general', 'supplementary')"
+
+/// Every party that stood in a contest under one general election, by the name its candidates
+/// stood under, with what it took at the general election itself (nothing, for a party that stood
+/// only at a by-election since): by seats, then by votes. Bind: [election id].
+let partiesAt = """
+    SELECT k.party AS party, k.party_key AS party_key,
+           SUM(CASE WHEN """ + first + """ THEN 1 ELSE 0 END) AS candidates,
+           COUNT(DISTINCT CASE WHEN """ + first + """ THEN c.id END) AS contested,
+           SUM(CASE WHEN """ + first + """ THEN k.votes ELSE 0 END) AS votes,
+           SUM(CASE WHEN """ + first + """ AND k.elected > 0 THEN 1 ELSE 0 END) AS seats
+    FROM candidates k
+    JOIN contests c ON c.id = k.contest_id
+    WHERE c.election_id = ?
+    GROUP BY k.party, k.party_key
+    ORDER BY seats DESC, votes DESC, k.party"""
+
+/// A party's candidates in every contest under one general election, each with its contest, how
+/// many stood there and where the candidate came among them on first preferences.
+/// Bind: [election id; party].
+let runnersOf = """
+    SELECT c.id AS contest_id, c.electorate AS electorate, c.slug AS slug, c.held_on AS held_on,
+           c.kind AS kind, c.seats AS seats, c.formal AS formal, c.quota AS quota,
+           c.final_count AS final_count,
+           k.name AS name, k.votes AS votes, k.share AS share, k.swing AS swing, k.elected AS elected,
+           k.final_votes AS final_votes, k.final_share AS final_share,
+           (SELECT COUNT(*) FROM candidates o WHERE o.contest_id = c.id) AS field,
+           (SELECT COUNT(*) FROM candidates o WHERE o.contest_id = c.id AND o.votes > k.votes) + 1 AS place
+    FROM candidates k
+    JOIN contests c ON c.id = k.contest_id
+    WHERE c.election_id = ? AND k.party = ?
+    ORDER BY c.electorate, c.held_on, k.votes DESC"""
+
+/// Who decided each contest under one general election: the candidates elected, and those in a
+/// final count. Bind: [election id].
+let decidersOf = """
+    SELECT c.id AS contest_id, c.slug AS slug, c.kind AS kind,
+           k.name AS name, k.party AS party, k.party_key AS party_key,
+           k.elected AS elected, k.final_share AS final_share
+    FROM candidates k
+    JOIN contests c ON c.id = k.contest_id
+    WHERE c.election_id = ? AND (k.elected > 0 OR k.final_votes IS NOT NULL)
+    ORDER BY c.id, k.elected = 0, k.elected, k.final_votes DESC"""
+
+/// A party at each general election held for a jurisdiction, the latest first.
+let private showings (which: string) = """
+    SELECT e.id AS election_id, e.held_on AS held_on, e.seats AS chamber, k.party AS party,
+           COUNT(*) AS candidates, COUNT(DISTINCT c.id) AS contested, SUM(k.votes) AS votes,
+           SUM(CASE WHEN k.elected > 0 THEN 1 ELSE 0 END) AS seats
+    FROM candidates k
+    JOIN contests c ON c.id = k.contest_id
+    JOIN elections e ON e.id = c.election_id
+    WHERE e.jurisdiction_id = ? AND """ + first + " AND " + which + """
+    GROUP BY e.id, k.party
+    ORDER BY e.held_on DESC, votes DESC"""
+
+/// The party known by its key: one that has a key of its own keeps it when its name changes.
+/// Bind: [jurisdiction id; party key].
+let showingsByKey = showings "k.party_key = ?"
+
+/// The party known by its name: one that shares a key with others. Bind: [jurisdiction id; party].
+let showingsByName = showings "k.party = ?"
+
+/// Each general election held for a jurisdiction: the electorates it was held in and the first
+/// preferences cast. Bind: [jurisdiction id].
+let turnoutsOf = """
+    SELECT c.election_id AS election_id, COUNT(DISTINCT c.id) AS electorates, SUM(k.votes) AS votes
+    FROM candidates k
+    JOIN contests c ON c.id = k.contest_id
+    JOIN elections e ON e.id = c.election_id
+    WHERE e.jurisdiction_id = ? AND """ + first + """
+    GROUP BY c.election_id"""
+
+/// Everyone elected at a general election itself, by electorate. Bind: [election id].
+let electedAt = """
+    SELECT c.electorate AS electorate, c.slug AS slug, k.name AS name, k.party AS party,
+           k.party_key AS party_key
+    FROM candidates k
+    JOIN contests c ON c.id = k.contest_id
+    WHERE c.election_id = ? AND """ + first + """ AND k.elected > 0
+    ORDER BY c.electorate, k.elected"""
+
+/// The seats a party held once the last election of a parliament had been held in each.
+/// Bind: [election id; party].
+let seatsNowOf = "SELECT COUNT(*) AS seats FROM seat_results WHERE election_id = ? AND party = ?"
+
 // -- replacing an election (the import) --
 
 /// Everything under one election, children first. Bind each: [election id].

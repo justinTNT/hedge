@@ -16,6 +16,11 @@ let dispatch (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)
         Some (Server.Handlers.getIndex env)
 
     | GET path ->
+        match matchPath "/api/election/:id/party" path with
+        | Some (WithParam (_, id)) ->
+            let query = ({ Party = (let v = (getQueryParam request.url "party") in if isNull v then "" else v) } : Models.Api.GetParty.Query)
+            Some (Server.Handlers.getParty id query env)
+        | _ ->
         match matchPath "/api/electorate/:id" path with
         | Some (WithParam (_, id)) -> Some (Server.Handlers.getElectorate id env)
         | _ ->

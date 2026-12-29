@@ -364,3 +364,93 @@ h2 { font-size: 19px; line-height: 1.2; }
 .tallies { display: grid; gap: 4px; margin-top: 22px; font-size: 14px; align-content: start; }
 .tallies div { display: flex; gap: 10px; }
 .tallies dt { flex: none; width: 110px; color: var(--ink-soft); }
+
+/* ------------------------------------------------------------
+   One party at one election
+   ------------------------------------------------------------ */
+
+/* A party's name is a way in to its page wherever it stands in a table: underlined when pointed
+   at, like the rows that are links whole. */
+.parties a,
+.cands a,
+.everyone a,
+.formers a { text-decoration: none; }
+.parties a:hover,
+.cands a:hover,
+.everyone a:hover,
+.formers a:hover { text-decoration: underline; }
+.parties a:focus-visible,
+.cands a:focus-visible,
+.everyone a:focus-visible,
+.formers a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Every party that stood: a run of names, each with its share of the vote. */
+.everyone-title { margin-top: 22px; font-size: 13px; font-weight: 400; color: var(--ink-soft); }
+.everyone { margin-top: 6px; font-size: 13px; }
+.everyone ul { list-style: none; display: flex; flex-wrap: wrap; gap: 3px 16px; }
+.everyone li > * { display: inline-flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.everyone .swatch { align-self: center; }
+.everyone .is-current { font-weight: 600; }
+.changes > .everyone { margin-top: 14px; }
+
+/* A party's share of the vote in an electorate: five steps of its own colour from light to dark,
+   the middle one the colour itself. An electorate it did not stand in is the wash. Worked out for
+   each of the five colours (in OKLab, as color-mix does it): every step is told from the next,
+   and the first from the wash, by at least 7.7 for One Nation's yellow and 10 for the rest. A
+   name printed on a step is in ink on the light ones and in white on the dark. */
+.tint-1 { --shade: color-mix(in oklab, var(--party, #8a8a8a) 38%, #ffffff); }
+.tint-2 { --shade: color-mix(in oklab, var(--party, #8a8a8a) 70%, #ffffff); }
+.tint-3 { --shade: var(--party, #8a8a8a); }
+.tint-4 { --shade: color-mix(in oklab, var(--party, #8a8a8a) 76%, #000000); }
+.tint-5 { --shade: color-mix(in oklab, var(--party, #8a8a8a) 52%, #000000); }
+.tint-none { --shade: var(--wash); }
+.ausmap [class*="tint-"] { --ausmap-fill: var(--shade); --ausmap-label: var(--ink); }
+.ausmap .tint-3 { --ausmap-label: var(--party-ink, var(--ink)); }
+.ausmap .tint-4,
+.ausmap .tint-5 { --ausmap-label: #ffffff; }
+.swatch[class*="tint-"] { background: var(--shade); }
+.swatch.tint-none { box-shadow: inset 0 0 0 1px var(--line); }
+/* A seat won, where an electorate returns several: a dot in ink, over whatever the shade. */
+.ausmap .won { --ausmap-fill: var(--ink); }
+.legend-dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+
+/* The party at each election: the numbers, and beside each the shape of it. */
+.showings-title { font-size: 13px; font-weight: 400; color: var(--ink-soft); margin-bottom: 4px; }
+.showings .bar-cell { width: 19%; min-width: 48px; }
+.showings .is-current th,
+.showings .is-current td { font-weight: 600; }
+.showings .note { margin-left: 8px; font-size: 12px; font-weight: 400; }
+
+/* The contests a party stood in: the electorate and its share there, then each candidate and how
+   the contest ended for them. */
+.standings-group { padding: 16px 8px 5px; color: var(--ink-soft); font-size: 12px; break-after: avoid; }
+.standings-group:first-child { padding-top: 4px; }
+.standing {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 14px;
+  width: 100%; padding: 7px 8px;
+  border-top: 1px solid var(--line);
+  font-size: 14px; text-decoration: none;
+}
+.standing:hover,
+.standing.is-pointed { background: var(--wash); }
+.standing:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.standing-seat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-weight: 600; }
+.standing-seat .soft,
+.standing-seat .tag { font-weight: 400; }
+.standing-seat .soft { font-size: 13px; }
+.standing-share,
+.standing-end { text-align: right; font-variant-numeric: tabular-nums; }
+.standing-share { white-space: nowrap; }
+.standing-runner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; font-size: 13px; }
+.standing-end { font-size: 13px; }
+.changes > .standings { margin-top: 12px; }
+@media (min-width: 940px) {
+  /* The by-elections are a short list: it is not boxed to the height of a map. */
+  .changes > .standings { max-height: none; overflow: visible; max-width: 620px; }
+}
+
+.formers { margin-top: 22px; font-size: 14px; }
+.formers h3 { font-size: 13px; font-weight: 400; color: var(--ink-soft); }
+.formers ul { list-style: none; display: grid; gap: 2px; margin-top: 4px; }
+.formers li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.formers a { font-weight: 600; }

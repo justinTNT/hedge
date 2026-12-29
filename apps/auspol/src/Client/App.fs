@@ -2,8 +2,10 @@ module Client.App
 
 // The political index: one page for the country (who governs each parliament), one for each
 // parliament (its last election by party, and who sits for every seat on a map of its electorates;
-// and the same for each earlier election the index holds, at /<parliament>/<year>), and one for
-// each electorate (every election held in an electorate of that name, with everyone who stood).
+// and the same for each earlier election the index holds, at /<parliament>/<year>), one for each
+// electorate (every election held in an electorate of that name, with everyone who stood), and
+// one for each party at each election (/<parliament>/<year>/<party>: where it stood, how each of
+// its candidates did, and the elections either side).
 
 open Feliz
 open Feliz.Router
@@ -33,6 +35,9 @@ type Model =
       /// The electorate in view: its address (the parliament's id and its own slug, joined) and
       /// the elections held in it.
       Electorate: (string * Remote<GetElectorate.Response>) option
+      /// The party in view: its address (its election's id and its own, "nsw-2023/labor") and
+      /// how it did at that election.
+      Party: (string * Remote<GetParty.Response>) option
       /// The index entry under the pointer, on the map or in the list.
       Pointed: string option
       /// The electorate under the pointer, on the map or in the list.
@@ -46,6 +51,7 @@ type Msg =
     | GotDetail of string * Result<GetJurisdiction.Response, string>
     | GotLayer of string * Result<Layer.Layer, string>
     | GotElectorate of string * Result<GetElectorate.Response, string>
+    | GotParty of string * Result<GetParty.Response, string>
     | Point of string option
     | PointSeat of string option
     | SetFilter of string
@@ -69,6 +75,12 @@ let private getJurisdiction (id: string) =
 let private getElectorate (address: string) =
     promise { let! r = api.getElectorate address in return Result.mapError Hedge.Http.renderError r }
 
+let private getParty (election: string, party: string) =
+    promise {
+        let! r = api.getParty election ({ Party = party } : GetParty.Query)
+        return Result.mapError Hedge.Http.renderError r
+    }
+
 /// A boundary layer is a static file of this site's, read with the map module's decoder.
 let private getLayer (id: string) =
     Client.Api.fetchJson ("/public/geo/" + id + ".json") (Layer.decoder Geometry.frame)
@@ -88,6 +100,11 @@ let private yearPart (election: string) = election.Substring (election.IndexOf '
 let private titleOf (model: Model) : string =
     match model.Route, model.Detail, model.Electorate with
     | [], _, _ -> ""
+    | _ :: year :: _ :: _, _, _ when isElection year ->
+        match model.Party with
+        | Some (_, Loaded party) -> sprintf "%s, %s %s" party.Party party.Entry.Name (yearPart party.Entry.Election)
+        | Some (_, Failed _) -> "Not found"
+        | _ -> ""
     | _, Some (_, Failed _), _ -> "Not found"
     | [ _ ], Some (_, Loaded detail), _ -> detail.Entry.Name
     | [ _; second ], Some (_, Loaded detail), _ when isElection second ->
@@ -102,13 +119,38 @@ let private withDetail (id: string) (model: Model) : Model * Cmd<Msg> =
     match model.Detail with
     | Some (current, (Loaded _ | Loading)) when current = id -> model, Cmd.none
     | _ ->
-        { model with Detail = Some (id, Loading); Layer = None; Filter = "" },
+        { model with Detail = Some (id, Loading); Filter = "" },
         Cmd.OfPromise.either getJurisdiction id
             (fun r -> GotDetail (id, r))
             (fun ex -> GotDetail (id, Error ex.Message))
 
+/// The boundaries the page in view is drawn on, once its results are here to say which: a
+/// party's page is drawn on its election's, every other on its parliament's.
+let private boundariesOf (model: Model) : string option =
+    match model.Route, model.Detail, model.Party with
+    | _ :: year :: _ :: _, _, Some (_, Loaded party) when isElection year -> Some party.Entry.Boundaries
+    | _ :: year :: _ :: _, _, _ when isElection year -> None
+    | _ :: _, Some (_, Loaded detail), _ -> Some detail.Entry.Boundaries
+    | _ -> None
+
+/// Start loading the map the page in view needs, unless it is here already or on its way. Every
+/// change of page and every arrival of results goes through this, so the layer the model holds is
+/// the page's own: an election nobody has drawn the boundaries of has none.
+let private withLayer (model: Model, cmd: Cmd<Msg>) : Model * Cmd<Msg> =
+    match boundariesOf model, model.Layer with
+    | None, _ -> model, cmd
+    | Some "", _ -> { model with Layer = None }, cmd
+    | Some id, Some (current, (Loaded _ | Loading)) when current = id -> model, cmd
+    | Some id, _ ->
+        { model with Layer = Some (id, Loading) },
+        Cmd.batch [
+            cmd
+            Cmd.OfPromise.either getLayer id
+                (fun r -> GotLayer (id, r))
+                (fun ex -> GotLayer (id, Error ex.Message)) ]
+
 /// What a route needs loaded, and the model that is waiting for it.
-let private enter (route: string list) (model: Model) : Model * Cmd<Msg> =
+let private enterRoute (route: string list) (model: Model) : Model * Cmd<Msg> =
     let model = { model with Route = route; Pointed = None; PointedSeat = None }
     match route with
     | [] ->
@@ -118,6 +160,15 @@ let private enter (route: string list) (model: Model) : Model * Cmd<Msg> =
             { model with Index = Loading; Electorate = None },
             Cmd.OfPromise.either getIndex () GotIndex (fun ex -> GotIndex (Error ex.Message))
     | [ id ] -> withDetail id { model with Electorate = None }
+    | id :: year :: party :: _ when isElection year ->
+        let address = sprintf "%s-%s/%s" id year party
+        match model.Party with
+        | Some (current, (Loaded _ | Loading)) when current = address -> { model with Electorate = None }, Cmd.none
+        | _ ->
+            { model with Party = Some (address, Loading); Electorate = None },
+            Cmd.OfPromise.either getParty (id + "-" + year, party)
+                (fun r -> GotParty (address, r))
+                (fun ex -> GotParty (address, Error ex.Message))
     | id :: year :: _ when isElection year -> withDetail (id + "-" + year) { model with Electorate = None }
     | id :: slug :: _ ->
         let address = id + "-" + slug
@@ -131,6 +182,9 @@ let private enter (route: string list) (model: Model) : Model * Cmd<Msg> =
                 Cmd.OfPromise.either getElectorate address
                     (fun r -> GotElectorate (address, r))
                     (fun ex -> GotElectorate (address, Error ex.Message)) ]
+
+let private enter (route: string list) (model: Model) : Model * Cmd<Msg> =
+    enterRoute route model |> withLayer
 
 // Where each page was scrolled to when it was left. Going back to a page returns to where it was
 // being read (the seat list, say, after a look at one electorate); following a link starts the new
@@ -148,7 +202,7 @@ let init () =
     ownScrolling ()
     let model, cmd =
         enter (routeOf (Router.currentUrl ()))
-            { Route = []; Index = Loading; Detail = None; Layer = None; Electorate = None
+            { Route = []; Index = Loading; Detail = None; Layer = None; Electorate = None; Party = None
               Pointed = None; PointedSeat = None; Filter = "" }
     model, Cmd.batch [ cmd; setTitle (titleOf model) ]
 
@@ -170,15 +224,7 @@ let private step msg model =
         match model.Detail, result with
         // A reply for a page since left is ignored.
         | Some (current, _), _ when current <> id -> model, Cmd.none
-        // An election nobody has drawn the boundaries of has no map to load.
-        | _, Ok response when response.Entry.Boundaries = "" ->
-            { model with Detail = Some (id, Loaded response); Layer = None }, Cmd.none
-        | _, Ok response ->
-            let layer = response.Entry.Boundaries
-            { model with Detail = Some (id, Loaded response); Layer = Some (layer, Loading) },
-            Cmd.OfPromise.either getLayer layer
-                (fun r -> GotLayer (layer, r))
-                (fun ex -> GotLayer (layer, Error ex.Message))
+        | _, Ok response -> withLayer ({ model with Detail = Some (id, Loaded response) }, Cmd.none)
         | _, Error message -> { model with Detail = Some (id, Failed message) }, Cmd.none
     | GotLayer (id, result) ->
         match model.Layer with
@@ -197,6 +243,13 @@ let private step msg model =
                 | Ok response -> Loaded response
                 | Error message -> Failed message
             { model with Electorate = Some (address, electorate) }, Cmd.none
+        | _ -> model, Cmd.none
+    | GotParty (address, result) ->
+        match model.Party, result with
+        | Some (current, _), Ok response when current = address ->
+            withLayer ({ model with Party = Some (address, Loaded response) }, Cmd.none)
+        | Some (current, _), Error message when current = address ->
+            { model with Party = Some (address, Failed message) }, Cmd.none
         | _ -> model, Cmd.none
     | Point id -> { model with Pointed = id }, Cmd.none
     | PointSeat name -> { model with PointedSeat = name }, Cmd.none
@@ -219,6 +272,12 @@ let private internalLink (href: string) (segments: string list) : IReactProperty
           if e.button = 0.0 && not e.ctrlKey && not e.metaKey && not e.shiftKey && not e.altKey then
               e.preventDefault ()
               navigate segments) ]
+
+/// A party's page at an election: "/nsw/2023/labor". No jurisdiction's id has a hyphen in it.
+let private partyLink (election: string) (slug: string) : IReactProperty list =
+    let id = election.Substring (0, election.IndexOf '-')
+    let year = yearPart election
+    internalLink (sprintf "/%s/%s/%s" id year slug) [ id; year; slug ]
 
 // -- what the data means --
 
@@ -577,7 +636,48 @@ let private seatCard (members: Map<string, GetJurisdiction.Seat list>) (name: st
             | _ -> Html.none
         ] ]
 
-let private partyTable (past: bool) (entry: GetIndex.Entry) =
+/// The party a line of the result is, where it is one: the party of its name, or the only party
+/// with its key ("Independents" is the candidates who stood as "Independent").
+let private pageOf (parties: GetJurisdiction.PartyRef list) (line: GetIndex.PartyLine) =
+    match parties |> List.tryFind (fun party -> party.Party = line.Party) with
+    | Some party -> Some party
+    | None when line.Key <> "oth" ->
+        match parties |> List.filter (fun party -> party.Key = line.Key) with
+        | [ only ] -> Some only
+        | _ -> None
+    | None -> None
+
+/// The parties a line counts together, where it is not one party itself: those that share its
+/// colour and won a seat (the Coalition's). None for the line of everyone else.
+let private countedBy (parties: GetJurisdiction.PartyRef list) (line: GetIndex.PartyLine) =
+    if line.Key = "oth" || (pageOf parties line).IsSome then []
+    else parties |> List.filter (fun party -> partyClass party.Key = partyClass line.Key && party.Seats > 0)
+
+/// Every party that stood at an election, each a way in to its page. `current` is the party the
+/// page is about, if it is about one.
+let private partyList (election: string) (current: string) (parties: GetJurisdiction.PartyRef list) =
+    Html.nav [
+        prop.className "everyone"
+        prop.ariaLabel "Every party that stood"
+        prop.children [
+            Html.ul [
+                for party in parties do
+                    let name =
+                        [ swatch party.Key
+                          Html.span [ prop.text party.Party ]
+                          Html.span [ prop.className "soft"; prop.text (party.VoteShare + "%") ] ]
+                    Html.li [
+                        prop.key party.Slug
+                        prop.children [
+                            if party.Slug = current then
+                                Html.span [ prop.className "is-current"; prop.custom ("aria-current", "page"); prop.children name ]
+                            else
+                                Html.a [ yield! partyLink election party.Slug; prop.children name ]
+                        ] ]
+            ]
+        ] ]
+
+let private partyTable (past: bool) (entry: GetIndex.Entry) (parties: GetJurisdiction.PartyRef list) =
     // The by-elections since get a column only where they have moved a seat.
     let moved = entry.Parties |> List.exists (fun line -> line.SeatsNow <> line.Seats)
     Html.table [
@@ -600,8 +700,22 @@ let private partyTable (past: bool) (entry: GetIndex.Entry) =
                                 prop.scope "row"
                                 prop.children [
                                     swatch line.Key
-                                    Html.span [ prop.text line.Party ]
-                                    if line.Note <> "" then Html.span [ prop.className "note soft"; prop.text line.Note ] ] ]
+                                    match pageOf parties line with
+                                    | Some party -> Html.a [ yield! partyLink entry.Election party.Slug; prop.text line.Party ]
+                                    | None -> Html.span [ prop.text line.Party ]
+                                    // What a line counts together: each party a way in to its own page.
+                                    match countedBy parties line with
+                                    | [] -> if line.Note <> "" then Html.span [ prop.className "note soft"; prop.text line.Note ]
+                                    | counted ->
+                                        Html.span [
+                                            prop.className "note soft"
+                                            prop.children [
+                                                for index, party in List.indexed counted do
+                                                    if index > 0 then Html.text " \u00b7 "
+                                                    Html.a [
+                                                        prop.key party.Slug
+                                                        yield! partyLink entry.Election party.Slug
+                                                        prop.text (sprintf "%s %d" party.Party party.Seats) ] ] ] ] ]
                             Html.td [ prop.className "num"; prop.text line.Seats ]
                             if moved then Html.td [ prop.className "num"; prop.text line.SeatsNow ]
                             Html.td [ prop.className "num"; prop.text line.VoteShare ] ] ]
@@ -885,7 +999,11 @@ let private detailView (model: Model) (dispatch: Msg -> unit) (response: GetJuri
                         ] ]
                     Html.div [
                         prop.className "result-numbers"
-                        prop.children [ chamber entry; partyTable past entry ] ]
+                        prop.children [
+                            chamber entry
+                            partyTable past entry response.Parties
+                            Html.h3 [ prop.className "everyone-title"; prop.text "Party by party" ]
+                            partyList entry.Election "" response.Parties ] ]
                 ] ]
             if not response.Changes.IsEmpty then changesView entry.Id past response.Changes
             Html.section [
@@ -957,7 +1075,13 @@ let private firstPreferences (contest: GetElectorate.Contest) =
                         swatch candidate.Key
                         Html.span [ prop.className "cand-name"; prop.text candidate.Name ]
                         electedTag multiMember candidate ] ]
-                if not multiMember then Html.td [ prop.className "soft"; prop.text candidate.Party ]
+                if not multiMember then
+                    Html.td [
+                        prop.className "soft"
+                        prop.children [
+                            Html.a [
+                                yield! partyLink contest.Election (Models.Address.slug candidate.Party)
+                                prop.text candidate.Party ] ] ]
                 Html.td [ prop.className "num"; prop.text (thousands candidate.Votes) ]
                 Html.td [ prop.className "num"; prop.text (fixedTo (numberOf candidate.Share) 1) ]
                 Html.td [ prop.className "bar-cell"; prop.children [ bar candidate.Key (numberOf candidate.Share / scale) ] ]
@@ -989,7 +1113,12 @@ let private firstPreferences (contest: GetElectorate.Contest) =
                     prop.key ("party " + party)
                     prop.className "party-row"
                     prop.children [
-                        Html.th [ prop.scope "row"; prop.className "cand"; prop.children [ swatch key; Html.span [ prop.text party ] ] ]
+                        Html.th [
+                            prop.scope "row"
+                            prop.className "cand"
+                            prop.children [
+                                swatch key
+                                Html.a [ yield! partyLink contest.Election (Models.Address.slug party); prop.text party ] ] ]
                         Html.td [ prop.className "num"; prop.text (thousands votes) ]
                         Html.td [ prop.className "num"; prop.text (fixedTo (float votes / float total * 100.0) 1) ]
                         Html.td [
@@ -1033,7 +1162,12 @@ let private finalCount (contest: GetElectorate.Contest) =
                                                 swatch candidate.Key
                                                 Html.span [ prop.className "cand-name"; prop.text candidate.Name ]
                                                 electedTag false candidate ] ]
-                                        Html.td [ prop.className "soft"; prop.text candidate.Party ]
+                                        Html.td [
+                                            prop.className "soft"
+                                            prop.children [
+                                                Html.a [
+                                                    yield! partyLink contest.Election (Models.Address.slug candidate.Party)
+                                                    prop.text candidate.Party ] ] ]
                                         Html.td [ prop.className "num"; prop.text (candidate.FinalVotes |> Option.map thousands |> Option.defaultValue "") ]
                                         Html.td [ prop.className "num"; prop.text (share candidate.FinalShare) ]
                                         // Against the whole count, with the half that wins it marked.
@@ -1319,6 +1453,505 @@ let private electorateView
                     ] ]
         ] ]
 
+// -- one party at one election --
+
+/// Whether a contest elects one member: the party's candidate wins it or does not.
+let private oneMember (contest: GetParty.Standing) = contest.Seats = 1 && contest.Quota.IsNone
+
+/// The seats the party won in a contest.
+let private wonIn (contest: GetParty.Standing) =
+    contest.Runners |> List.filter (fun runner -> runner.Elected > 0) |> List.length
+
+/// The party's first preferences in a contest, as a percentage of the formal vote there.
+let private shareIn (contest: GetParty.Standing) : float =
+    match contest.Formal with
+    | Some formal when formal > 0 ->
+        float (contest.Runners |> List.sumBy (fun runner -> runner.Votes)) / float formal * 100.0
+    | _ -> contest.Runners |> List.sumBy (fun runner -> numberOf runner.Share)
+
+/// The candidate a contest is told by: the one elected, or else the one who got furthest.
+let private lead (contest: GetParty.Standing) : GetParty.Runner option =
+    contest.Runners
+    |> List.sortByDescending (fun runner -> (if runner.Elected > 0 then 1 else 0), numberOf runner.FinalShare, runner.Votes)
+    |> List.tryHead
+
+/// How a contest ended for a candidate, in a phrase: their share of the final count and against
+/// whom, where they were in it; otherwise where they came, and who won.
+let private ending (party: string) (contest: GetParty.Standing) (runner: GetParty.Runner) : string =
+    if runner.FinalShare <> "" then
+        match contest.Rivals |> List.tryFind (fun rival -> rival.FinalShare <> "") with
+        | Some rival -> sprintf "%s%% v %s" (share runner.FinalShare) rival.Party
+        // The other candidate in the count stood under the same name: two independents.
+        | None when contest.Runners |> List.exists (fun other -> other.Name <> runner.Name && other.FinalShare <> "") ->
+            sprintf "%s%% v %s" (share runner.FinalShare) party
+        | None -> sprintf "%s%% after preferences" (share runner.FinalShare)
+    else
+        let place = sprintf "%s of %d" (ordinal runner.Place) contest.Field
+        match contest.Rivals |> List.tryFind (fun rival -> rival.Elected > 0) with
+        | Some winner when runner.Elected = 0 -> sprintf "%s \u00b7 %s won" place winner.Party
+        | _ -> place
+
+let private electorates (n: int) = if n = 1 then "1 electorate" else sprintf "%d electorates" n
+
+let private seatsOf (n: int) = if n = 1 then "1 seat" else sprintf "%d seats" n
+
+/// A party as a page calls it: the candidates who stood as "Independent" are the independents.
+let private partyName (party: string) = if party = "Independent" then "Independents" else party
+
+/// A contest the party stood in, as a row: the electorate and the party's share of first
+/// preferences there, then each of its candidates and how the contest ended for them. A way in to
+/// the electorate's page.
+let private standingRow (model: Model) (dispatch: Msg -> unit) (response: GetParty.Response) (contest: GetParty.Standing) =
+    let id = response.Entry.Id
+    // Two countbacks can fall on one day in one electorate, among the same candidates: what tells
+    // them apart is who each elected.
+    let elected =
+        (contest.Rivals |> List.filter (fun rival -> rival.Elected > 0) |> List.map (fun rival -> rival.Name))
+        @ (contest.Runners |> List.filter (fun runner -> runner.Elected > 0) |> List.map (fun runner -> runner.Name))
+    let won = wonIn contest
+    let single = oneMember contest
+    // Against the general election before, in an electorate of the same name.
+    let change =
+        match contest.Before with
+        | Some before when single && won > 0 && before = 0 -> "Gained"
+        | Some before when single && won = 0 && before > 0 -> "Lost"
+        | Some before when not single && won > before -> sprintf "%d more" (won - before)
+        | Some before when not single && won < before -> sprintf "%d fewer" (before - won)
+        | _ -> ""
+    let votes = contest.Runners |> List.sumBy (fun runner -> runner.Votes)
+    Html.li [
+        prop.key (String.concat " " (contest.Slug :: string contest.HeldOn :: contest.Kind :: elected))
+        prop.children [
+            Html.a [
+                prop.className (classes [ "standing"; (if model.PointedSeat = Some contest.Electorate then "is-pointed" else "") ])
+                yield! internalLink (sprintf "/%s/%s" id contest.Slug) [ id; contest.Slug ]
+                prop.onMouseEnter (fun _ -> dispatch (PointSeat (Some contest.Electorate)))
+                prop.children [
+                    Html.span [
+                        prop.className "standing-seat"
+                        prop.children [
+                            Html.span [ prop.text contest.Electorate ]
+                            if contest.Kind <> "general" then
+                                Html.span [
+                                    prop.className "soft"
+                                    prop.text (sprintf "%s, %s" (kindName contest.Kind) (longDate contest.HeldOn)) ]
+                            if change <> "" then Html.span [ prop.className "tag"; prop.text change ] ] ]
+                    Html.span [
+                        prop.className "standing-share"
+                        prop.text (
+                            if single then fixedTo (shareIn contest) 1 + "%"
+                            else
+                                [ sprintf "%d of %d seats" won contest.Seats
+                                  fixedTo (shareIn contest) 1 + "%"
+                                  (match contest.Quota with
+                                   | Some quota when quota > 0 -> fixedTo (float votes / float quota) 2 + " quotas"
+                                   | _ -> "") ]
+                                |> List.filter (fun part -> part <> "")
+                                |> String.concat " \u00b7 ") ]
+                    for runner in contest.Runners do
+                        Html.span [
+                            prop.key runner.Name
+                            prop.className "standing-runner"
+                            prop.children [
+                                Html.span [ prop.text runner.Name ]
+                                if runner.Elected > 0 then
+                                    Html.span [
+                                        prop.className "tag"
+                                        prop.text (if single then "Elected" else "Elected " + ordinal runner.Elected) ] ] ]
+                        Html.span [
+                            prop.key (runner.Name + " ended")
+                            prop.className "standing-end soft"
+                            prop.text (
+                                // One candidate's share is the party's, on the line above.
+                                let own = fixedTo (numberOf runner.Share) 1 + "%"
+                                if not single then own
+                                elif contest.Runners.Length > 1 then own + " \u00b7 " + ending response.Party contest runner
+                                else ending response.Party contest runner) ]
+                ] ]
+        ] ]
+
+/// The general election's contests in the order the page lists them, under what each group is
+/// called. Where an electorate returns one member: the seats won (the safest first), the final
+/// counts lost (the closest first), then the rest by their share. Where it returns several: one
+/// group, by seats won and then by share.
+let private finishes (standings: GetParty.Standing list) : (string * GetParty.Standing list) list =
+    if standings |> List.exists (oneMember >> not) then
+        [ "", standings |> List.sortByDescending (fun contest -> wonIn contest, shareIn contest) ]
+    else
+        let final (contest: GetParty.Standing) =
+            lead contest |> Option.map (fun runner -> numberOf runner.FinalShare) |> Option.defaultValue 0.0
+        let won, lost = standings |> List.partition (fun contest -> wonIn contest > 0)
+        let counted, rest = lost |> List.partition (fun contest -> final contest > 0.0)
+        [ "Won", won |> List.sortByDescending (fun contest -> final contest, shareIn contest)
+          "Lost after preferences", counted |> List.sortByDescending final
+          (if counted.IsEmpty then "Not elected" else "Not in the final count"), rest |> List.sortByDescending shareIn ]
+        |> List.filter (fun (_, contests) -> not contests.IsEmpty)
+
+let private standingsList (model: Model) (dispatch: Msg -> unit) (response: GetParty.Response) (groups: (string * GetParty.Standing list) list) =
+    Html.ul [
+        prop.className "seats-list standings"
+        prop.onMouseLeave (fun _ -> dispatch (PointSeat None))
+        prop.children [
+            for name, contests in groups do
+                if name <> "" then
+                    Html.li [
+                        prop.key ("group " + name)
+                        prop.className "standings-group"
+                        prop.text (sprintf "%s \u00b7 %d" name contests.Length) ]
+                yield! contests |> List.map (standingRow model dispatch response)
+        ] ]
+
+/// How wide a step of the map's shading is, in points of the vote, for a party whose best
+/// electorate gave it `most`: the narrowest of these that reaches that in five steps.
+let private stepFor (most: float) : int =
+    [ 1; 2; 4; 5; 10; 15 ] |> List.tryFind (fun width -> float (width * 5) >= most) |> Option.defaultValue 20
+
+/// The step a share falls on: 1 (the least) to 5.
+let private stepOf (width: int) (percent: float) = min 5 (int (percent / float width) + 1)
+
+/// What the map's shading means: the five steps of the party's colour, and what is not shaded.
+let private shadeLegend (key: string) (width: int) (everywhere: bool) (dots: bool) =
+    Html.ul [
+        prop.className "legend"
+        prop.children [
+            Html.li [ prop.key "what"; prop.className "soft"; prop.text "First preferences" ]
+            for step in 1 .. 5 do
+                Html.li [
+                    prop.key step
+                    prop.children [
+                        Html.span [ prop.className (sprintf "swatch %s tint-%d" (partyClass key) step); prop.ariaHidden true ]
+                        Html.text (
+                            if step = 1 then sprintf "under %d%%" width
+                            elif step = 5 then sprintf "%d%% and over" (4 * width)
+                            else sprintf "%d\u2013%d%%" ((step - 1) * width) (step * width)) ] ]
+            if not everywhere then
+                Html.li [
+                    prop.key "none"
+                    prop.children [ Html.span [ prop.className "swatch tint-none"; prop.ariaHidden true ]; Html.text "did not stand" ] ]
+            if dots then
+                Html.li [
+                    prop.key "won"
+                    prop.children [ Html.span [ prop.className "legend-dot"; prop.ariaHidden true ]; Html.text "a seat won" ] ]
+        ] ]
+
+/// What the party did in an electorate, for the card beside the pointer.
+let private standingCard (response: GetParty.Response) (byName: Map<string, GetParty.Standing>) (name: string) : ReactElement =
+    Html.div [
+        prop.className "seatcard"
+        prop.children [
+            Html.strong [ prop.className "seatcard-name"; prop.text name ]
+            match byName.TryFind name with
+            | None -> Html.span [ prop.className "soft"; prop.text (partyName response.Party + " did not stand") ]
+            | Some contest ->
+                let single = oneMember contest
+                for runner in contest.Runners do
+                    Html.span [
+                        prop.key runner.Name
+                        prop.className "seatcard-member"
+                        prop.children [
+                            Html.span [ prop.text runner.Name ]
+                            if runner.Elected > 0 then
+                                Html.span [
+                                    prop.className "tag"
+                                    prop.text (if single then "Elected" else "Elected " + ordinal runner.Elected) ] ] ]
+                Html.span [
+                    prop.className "seatcard-margin soft"
+                    prop.text (sprintf "%s%% of first preferences" (fixedTo (shareIn contest) 1)) ]
+                match contest.Runners with
+                | [ runner ] when single ->
+                    Html.span [ prop.className "seatcard-margin soft"; prop.text (ending response.Party contest runner) ]
+                | _ -> Html.none
+        ] ]
+
+/// An election's electorates shaded by the party's share of first preferences in each: the more,
+/// the darker. Where an electorate returns several members, a dot for each seat the party won.
+let private partyMap
+    (model: Model)
+    (dispatch: Msg -> unit)
+    (response: GetParty.Response)
+    (layer: Layer.Layer)
+    (width: int)
+    (multi: bool) =
+    let entry = response.Entry
+    let byName = response.Standings |> List.map (fun contest -> contest.Electorate, contest) |> Map.ofList
+    let features =
+        { Map.features layer with
+            Class = fun name ->
+                match byName.TryFind name with
+                | Some contest -> sprintf "%s tint-%d" (partyClass response.Key) (stepOf width (shareIn contest))
+                | None -> "tint-none"
+            Dots = fun name ->
+                match byName.TryFind name with
+                | Some contest when multi -> List.replicate (wonIn contest) "won"
+                | _ -> []
+            Tip = Some (standingCard response byName)
+            OnSelect = Some (fun name ->
+                match byName.TryFind name with
+                | Some contest -> navigate [ entry.Id; contest.Slug ]
+                | None -> ())
+            OnHover = Some (PointSeat >> dispatch)
+            Selected = None
+            Highlighted = model.PointedSeat }
+    Map.view
+        { Map.props (sprintf "%s: the share of first preferences for %s in each electorate" entry.Name (partyName response.Party)) with
+            Features = Some features
+            Home = Some layer.Bounds
+            HomeLabel = "Whole map"
+            Places = places entry
+            Zoomable = true }
+
+/// The party at every general election the index holds for the parliament: the seats it won of
+/// the chamber, with the half that is a majority marked, and its share of the vote. Each is a way
+/// to the party's page at that election.
+let private showings (response: GetParty.Response) =
+    let most = response.History |> List.map (fun showing -> numberOf showing.VoteShare) |> List.fold max 1.0
+    Html.table [
+        prop.className "cands showings"
+        prop.children [
+            Html.thead [
+                Html.tr [
+                    Html.th [ prop.scope "col"; prop.text "Election" ]
+                    Html.th [ prop.scope "col"; prop.className "num"; prop.text "Seats" ]
+                    Html.th [ prop.scope "col"; prop.className "bar-cell"; prop.ariaHidden true ]
+                    Html.th [ prop.scope "col"; prop.className "num"; prop.text "Vote %" ]
+                    Html.th [ prop.scope "col"; prop.className "bar-cell"; prop.ariaHidden true ]
+                    Html.th [ prop.scope "col"; prop.className "num"; prop.text "Candidates" ] ] ]
+            Html.tbody [
+                for showing in response.History do
+                    let current = showing.Election = response.Entry.Election
+                    Html.tr [
+                        prop.key showing.Election
+                        prop.className (if current then "is-current" else "")
+                        prop.children [
+                            Html.th [
+                                prop.scope "row"
+                                prop.children [
+                                    if current then
+                                        Html.span [ prop.custom ("aria-current", "page"); prop.text (yearPart showing.Election) ]
+                                    else
+                                        Html.a [
+                                            yield! partyLink showing.Election showing.Slug
+                                            prop.title (longDate showing.HeldOn)
+                                            prop.text (yearPart showing.Election) ]
+                                    // The same party under the name it stood as then.
+                                    if showing.Party <> response.Party then
+                                        Html.span [ prop.className "note soft"; prop.text ("as " + showing.Party) ] ] ]
+                            Html.td [ prop.className "num"; prop.text (sprintf "%d of %d" showing.Seats showing.Chamber) ]
+                            Html.td [
+                                prop.className "bar-cell has-half"
+                                prop.children [ bar response.Key (float showing.Seats / float (max 1 showing.Chamber)) ] ]
+                            Html.td [ prop.className "num"; prop.text showing.VoteShare ]
+                            Html.td [ prop.className "bar-cell"; prop.children [ bar response.Key (numberOf showing.VoteShare / most) ] ]
+                            Html.td [ prop.className "num"; prop.text showing.Candidates ]
+                        ] ]
+            ]
+        ] ]
+
+let private partyView (model: Model) (dispatch: Msg -> unit) (response: GetParty.Response) =
+    let entry = response.Entry
+    let year = yearPart entry.Election
+    // An election that is not the latest: its parliament has been dissolved since.
+    let past = response.Elections |> List.tryHead |> Option.exists (fun latest -> latest.Id <> entry.Election)
+    let showing = response.History |> List.tryFind (fun showing -> showing.Election = entry.Election)
+    // The general election before this one, where the index holds it, and the party at it.
+    let previous = response.Elections |> List.skipWhile (fun election -> election.Id <> entry.Election) |> List.tryItem 1
+    let before =
+        previous |> Option.bind (fun election -> response.History |> List.tryFind (fun showing -> showing.Election = election.Id))
+    let multi = response.Standings |> List.exists (oneMember >> not)
+    let mapped = entry.Boundaries <> ""
+    let width = stepFor (response.Standings |> List.map shareIn |> List.fold max 0.0)
+    let name = partyName response.Party
+    let governs =
+        entry.Government <> ""
+        && (entry.GovernmentKey = response.Key || (entry.GovernmentKey = "coa" && partyClass response.Key = "party-coa"))
+    Html.div [
+        prop.className "detail"
+        prop.children [
+            Html.a [
+                prop.className "back"
+                if past then yield! internalLink (sprintf "/%s/%s" entry.Id year) [ entry.Id; year ]
+                else yield! internalLink ("/" + entry.Id) [ entry.Id ]
+                prop.text (sprintf "\u2190 %s, %s" entry.Name year) ]
+            Html.h1 name
+            Html.p [
+                prop.className "lede"
+                prop.text (sprintf "%s \u00b7 %s \u00b7 election of %s" entry.Name entry.Chamber (longDate entry.HeldOn)) ]
+            Html.section [
+                prop.className "result"
+                prop.children [
+                    Html.div [
+                        prop.className "result-headline"
+                        prop.children [
+                            match showing with
+                            | Some now ->
+                                Html.p [
+                                    prop.className "headline"
+                                    prop.children [
+                                        swatch response.Key
+                                        Html.text (if now.Seats > 0 then sprintf "%d of %d seats" now.Seats now.Chamber else "No seats") ] ]
+                                Html.p [
+                                    prop.className "headline-sub"
+                                    prop.text (sprintf "%s%% of first preferences \u00b7 %s votes" now.VoteShare (thousands now.Votes)) ]
+                            | None ->
+                                Html.p [
+                                    prop.className "headline"
+                                    prop.children [ swatch response.Key; Html.text "Not at the general election" ] ]
+                                Html.p [ prop.className "headline-sub"; prop.text "It stood only at a by-election of that parliament." ]
+                            Html.dl [
+                                prop.className "facts"
+                                prop.children [
+                                    match previous, before, showing with
+                                    | Some election, Some earlier, Some now ->
+                                        let seats = now.Seats - earlier.Seats
+                                        let points = numberOf now.VoteShare - numberOf earlier.VoteShare
+                                        Html.div [
+                                            Html.dt (sprintf "Against %s" (yearPart election.Id))
+                                            Html.dd (
+                                                sprintf "%s \u00b7 %s%s points of the vote"
+                                                    (if seats = 0 then "the same seats"
+                                                     elif seats > 0 then sprintf "%s more" (seatsOf seats)
+                                                     else sprintf "%s fewer" (seatsOf -seats))
+                                                    (if points < 0.0 then "\u2212" else "+")
+                                                    (fixedTo (abs points) 2)) ]
+                                    | Some election, None, Some _ ->
+                                        Html.div [ Html.dt (sprintf "In %s" (yearPart election.Id)); Html.dd "Did not stand" ]
+                                    | _ -> Html.none
+                                    match showing with
+                                    | Some now ->
+                                        Html.div [
+                                            Html.dt "Candidates"
+                                            Html.dd (sprintf "%d, in %d of %s" now.Candidates now.Contested (electorates now.Electorates)) ]
+                                        // A party that stood in some electorates: its share where it did.
+                                        let formal = response.Standings |> List.choose (fun contest -> contest.Formal)
+                                        if now.Contested < now.Electorates && formal.Length = response.Standings.Length && List.sum formal > 0 then
+                                            Html.div [
+                                                Html.dt "Where it stood"
+                                                Html.dd (sprintf "%s%% of first preferences" (fixedTo (float now.Votes / float (List.sum formal) * 100.0) 1)) ]
+                                        if not multi then
+                                            let led =
+                                                response.Standings
+                                                |> List.filter (fun contest -> contest.Runners |> List.exists (fun runner -> runner.Place = 1))
+                                            let counted =
+                                                response.Standings
+                                                |> List.filter (fun contest -> contest.Runners |> List.exists (fun runner -> runner.FinalShare <> ""))
+                                            if not led.IsEmpty then
+                                                Html.div [ Html.dt "Led the first count"; Html.dd ("in " + electorates led.Length) ]
+                                            if not counted.IsEmpty then
+                                                Html.div [ Html.dt "In the final count"; Html.dd ("in " + electorates counted.Length) ]
+                                    | None -> Html.none
+                                    if response.SeatsNow <> (showing |> Option.map (fun now -> now.Seats) |> Option.defaultValue 0) then
+                                        Html.div [
+                                            Html.dt (if past then "At the end" else "Now")
+                                            Html.dd (
+                                                sprintf "%s, after the by-elections %s" (seatsOf response.SeatsNow)
+                                                    (if past then "of that parliament" else "since")) ]
+                                    if governs then
+                                        Html.div [
+                                            Html.dt "Government"
+                                            Html.dd (
+                                                [ governmentLabel entry
+                                                  (if entry.Head <> "" then entry.HeadTitle + " " + entry.Head else "") ]
+                                                |> List.filter (fun part -> part <> "")
+                                                |> String.concat " \u00b7 ") ]
+                                    if entry.SourceUrl <> "" then
+                                        Html.div [ Html.dt "Source"; Html.dd [ sourceLink entry.SourceUrl ] ]
+                                ] ]
+                        ] ]
+                    if response.History.Length > 1 then
+                        Html.div [
+                            prop.className "result-numbers"
+                            prop.children [
+                                Html.h2 [ prop.className "showings-title"; prop.text "Election by election" ]
+                                showings response ] ]
+                ] ]
+            if not response.Standings.IsEmpty then
+                Html.section [
+                    prop.className "electorates"
+                    prop.children [
+                        Html.h2 "Electorate by electorate"
+                        Html.p [
+                            prop.className "lede"
+                            prop.text (
+                                [ (if not mapped then ""
+                                   elif multi then "Each electorate is shaded by the party\u2019s share of first preferences there, with a dot for each seat it won."
+                                   else "Each electorate is shaded by the party\u2019s share of first preferences there.")
+                                  (if multi then "The list is by seats won, then by that share."
+                                   else "The list is by how each contest ended: beside the electorate, the share of first preferences; under it, the share after preferences and against whom.")
+                                  (match previous with
+                                   | Some election when multi ->
+                                       sprintf "More and fewer are against %s, in an electorate of the same name." (yearPart election.Id)
+                                   | Some election ->
+                                       sprintf "Gained and lost are against %s, in an electorate of the same name." (yearPart election.Id)
+                                   | None -> "")
+                                  "Pick an electorate for everyone who stood."
+                                  (if mapped then "" else "The boundaries this election was fought on have not been drawn here, so there is no map.") ]
+                                |> List.filter (fun part -> part <> "")
+                                |> String.concat " ") ]
+                        Html.div [
+                            prop.className (if mapped then "electorates-body" else "electorates-body is-unmapped")
+                            prop.children [
+                                if mapped then
+                                    Html.div [
+                                        prop.className "electorates-map"
+                                        prop.children [
+                                            match model.Layer with
+                                            | Some (_, Loaded layer) ->
+                                                partyMap model dispatch response layer width multi
+                                                shadeLegend response.Key width
+                                                    (response.Standings.Length >= layer.Features.Length)
+                                                    (multi && response.Standings |> List.exists (fun contest -> wonIn contest > 0))
+                                                Html.p [ prop.className "credit"; prop.text layer.Attribution ]
+                                            | Some (_, Failed _) -> status "The map of these electorates could not be loaded. The results are in the list."
+                                            | _ -> status "Loading the map\u2026"
+                                        ] ]
+                                standingsList model dispatch response (finishes response.Standings)
+                            ] ]
+                        match previous with
+                        | Some election when not response.Formers.IsEmpty ->
+                            Html.div [
+                                prop.className "formers"
+                                prop.children [
+                                    Html.h3 (sprintf "Won in %s, with no candidate in %s" (yearPart election.Id) year)
+                                    Html.ul [
+                                        for former in response.Formers do
+                                            Html.li [
+                                                prop.key (former.Slug + former.Member)
+                                                prop.children [
+                                                    Html.a [
+                                                        yield! internalLink (sprintf "/%s/%s" entry.Id former.Slug) [ entry.Id; former.Slug ]
+                                                        prop.text former.Electorate ]
+                                                    Html.span [
+                                                        prop.className "soft"
+                                                        prop.text (
+                                                            if former.Contested then former.Member
+                                                            else sprintf "%s \u00b7 no electorate of this name in %s" former.Member year) ] ] ]
+                                    ]
+                                ] ]
+                        | _ -> Html.none
+                    ] ]
+            if not response.Since.IsEmpty then
+                Html.section [
+                    prop.className "changes"
+                    prop.children [
+                        Html.h2 (if past then "During the parliament" else "Since the election")
+                        Html.p [
+                            prop.className "lede"
+                            prop.text (
+                                if past then "The by-elections and countbacks it stood in before the next general election."
+                                else "The by-elections and countbacks it has stood in since.") ]
+                        standingsList model dispatch response [ "", response.Since ]
+                    ] ]
+            Html.section [
+                prop.className "changes"
+                prop.children [
+                    Html.h2 "Party by party"
+                    Html.p [
+                        prop.className "lede"
+                        prop.text (sprintf "Every party that stood at the election of %s, with its share of first preferences." (longDate entry.HeldOn)) ]
+                    partyList entry.Election response.Slug response.Parties
+                ] ]
+        ] ]
+
 let private notFound (text: string) (href: string) (segments: string list) (label: string) =
     Html.div [
         prop.className "detail"
@@ -1329,6 +1962,12 @@ let private notFound (text: string) (href: string) (segments: string list) (labe
 let private mainView (model: Model) (dispatch: Msg -> unit) =
     match model.Route, model.Detail, model.Electorate with
     | [], _, _ -> homeView model dispatch
+    | id :: year :: _ :: _, _, _ when isElection year ->
+        match model.Party with
+        | Some (_, Loaded response) -> partyView model dispatch response
+        | Some (_, Failed _) ->
+            notFound "No party of that name stood at an election of that year for this parliament." ("/" + id) [ id ] "\u2190 Its latest election"
+        | _ -> status "Loading\u2026"
     | id :: year :: _, Some (_, Failed _), _ when isElection year ->
         notFound "The index does not hold an election of that year for this parliament." ("/" + id) [ id ] "\u2190 Its latest election"
     | _, Some (_, Failed _), _ ->

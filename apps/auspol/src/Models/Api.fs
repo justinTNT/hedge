@@ -84,8 +84,28 @@ module GetJurisdiction =
         HeldOn: int
     }
 
+    /// A party that stood at a general election, by the name its candidates stood under. A line
+    /// of the result may count several of them together (the Coalition's parties); each has a
+    /// page of its own.
+    type PartyRef = {
+        Party: string
+        /// Its address under the election: "labor" in "/nsw/2023/labor".
+        Slug: string
+        Key: string
+        Candidates: int
+        /// Electorates it stood in.
+        Contested: int
+        Votes: int
+        /// Its share of every first preference cast, in per cent, to two places.
+        VoteShare: string
+        /// Seats won at the general election.
+        Seats: int
+    }
+
     type Response = {
         Entry: GetIndex.Entry
+        /// Every party that stood at the general election: by seats won, then by votes.
+        Parties: PartyRef list
         /// Who sat for each seat once the last election of that parliament had been held in it.
         Seats: Seat list
         /// By-elections and countbacks of that parliament, the latest first.
@@ -160,6 +180,113 @@ module GetElectorate =
 
     // Path param is the jurisdiction's id and the electorate's slug, joined: "nsw-port-macquarie".
     let endpoint : GetBy<Response> = GetBy (sprintf "/api/electorate/%s")
+
+module GetParty =
+    // One party at one general election: where it stood, how each of its candidates did, and how
+    // that compares with the elections either side. A party is the name its candidates stood
+    // under; the page is worked out from their results, so there is one for every party at every
+    // election the index holds.
+
+    /// Which party: its address, "labor".
+    type Query = { Party: string }
+
+    /// One of the party's candidates in a contest.
+    type Runner = {
+        Name: string
+        Votes: int
+        Share: string
+        Swing: string
+        /// 0 if not elected; otherwise the order of election.
+        Elected: int
+        FinalVotes: int option
+        FinalShare: string
+        /// Where the candidate came on first preferences among everyone who stood: 1 had the most.
+        Place: int
+    }
+
+    /// Someone else who decided a contest: a candidate elected, or one in its final count.
+    type Rival = {
+        Name: string
+        Party: string
+        Key: string
+        Elected: int
+        FinalShare: string
+    }
+
+    /// One contest the party stood in.
+    type Standing = {
+        Electorate: string
+        Slug: string
+        HeldOn: int
+        Kind: string
+        /// Members the contest elected, and how many candidates stood for them.
+        Seats: int
+        Field: int
+        Formal: int option
+        Quota: int option
+        FinalCount: string
+        /// The party's candidates there, by first preferences.
+        Runners: Runner list
+        Rivals: Rival list
+        /// Seats the party won in an electorate of this name at the general election before.
+        /// None where there was no electorate of this name then, or the index holds no election
+        /// before, and for a by-election.
+        Before: int option
+    }
+
+    /// A seat the party won at the general election before, in an electorate it did not stand in
+    /// at this one.
+    type Former = {
+        Electorate: string
+        Slug: string
+        Member: string
+        /// Whether an electorate of that name was contested at this election at all.
+        Contested: bool
+    }
+
+    /// The party at one general election of the jurisdiction.
+    type Showing = {
+        Election: string
+        HeldOn: int
+        /// What its candidates stood as then, and its address under that election.
+        Party: string
+        Slug: string
+        /// Seats in the chamber, and the electorates they were elected from.
+        Chamber: int
+        Electorates: int
+        Candidates: int
+        /// Electorates it stood in.
+        Contested: int
+        Votes: int
+        /// Its share of every first preference cast, in per cent, to two places.
+        VoteShare: string
+        Seats: int
+    }
+
+    type Response = {
+        Entry: GetIndex.Entry
+        Party: string
+        Slug: string
+        Key: string
+        /// Seats it held once the last election of that parliament had been held in each.
+        SeatsNow: int
+        /// The general election, electorate by electorate, in the electorates' order.
+        Standings: Standing list
+        /// The by-elections and countbacks of that parliament it stood in, the latest first.
+        Since: Standing list
+        Formers: Former list
+        /// Every general election the index holds for the jurisdiction at which the party stood,
+        /// the latest first. A party is followed from one election to the next by its key where
+        /// it has one of its own, and by its name where it shares "oth" or "ind".
+        History: Showing list
+        /// Every party that stood at this general election: by seats won, then by votes.
+        Parties: GetJurisdiction.PartyRef list
+        /// Every general election the index holds for the jurisdiction, the latest first.
+        Elections: GetJurisdiction.ElectionRef list
+    }
+
+    // Path param is the election's id ("nsw-2023"); the party is the query.
+    let endpoint : GetByQuery<Query, Response> = GetByQuery (sprintf "/api/election/%s/party")
 
 module ImportElection =
     // One general election and everything under it, as the rows the database keeps: what
