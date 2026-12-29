@@ -84,7 +84,8 @@ let getJurisdiction (id: string) (env: Env) : JS.Promise<WorkerResponse> =
                            Margin = rowStr seat "margin"
                            Against = rowStr seat "against"
                            ElectedOn = rowInt seat "elected_on"
-                           Kind = rowStr seat "kind" } : GetJurisdiction.Seat))
+                           Kind = rowStr seat "kind"
+                           Photo = rowStr seat "photo" } : GetJurisdiction.Seat))
                     |> Array.toList
                   Changes =
                     changes.results
@@ -124,6 +125,7 @@ let getElectorate (id: string) (env: Env) : JS.Promise<WorkerResponse> =
                 return notFound ()
             else
                 let! candidates = (bind (env.DB.prepare Sql.candidatesOf) [| box jurisdiction; box slug |]).all()
+                let! portraits = (bind (env.DB.prepare Sql.portraitsOf) [| box jurisdiction; box slug |]).all()
                 let standing (contest: string) : GetElectorate.Candidate list =
                     candidates.results
                     |> Array.filter (fun row -> rowStr row "contest_id" = contest)
@@ -161,6 +163,17 @@ let getElectorate (id: string) (env: Env) : JS.Promise<WorkerResponse> =
                                FinalCount = rowStr row "final_count"
                                SourceUrl = rowStr row "source_url"
                                Candidates = standing (rowStr row "id") } : GetElectorate.Contest))
+                        |> Array.toList
+                      Photographs =
+                        portraits.results
+                        |> Array.map (fun row ->
+                            ({ Member = rowStr row "member"
+                               Image = rowStr row "image"
+                               Credit = rowStr row "credit"
+                               Licence = rowStr row "licence"
+                               LicenceUrl = rowStr row "licence_url"
+                               Publisher = rowStr row "publisher"
+                               SourceUrl = rowStr row "source_url" } : GetElectorate.Photograph))
                         |> Array.toList }
                 return okJson (encode resp |> Encode.toString 0)
     }
@@ -170,6 +183,12 @@ let private inserts (db: D1Database) (table: string) (columns: string list) (row
     rows
     |> List.chunkBySize (max 1 (100 / columns.Length))
     |> List.map (fun chunk -> bind (db.prepare (Sql.insertRows table columns chunk.Length)) (Array.concat chunk))
+
+/// The same, passing over a row the table already holds (by its key, or by a unique index).
+let private insertsUnlessHeld (db: D1Database) (table: string) (columns: string list) (rows: obj array list) : D1PreparedStatement list =
+    rows
+    |> List.chunkBySize (max 1 (100 / columns.Length))
+    |> List.map (fun chunk -> bind (db.prepare (Sql.insertRowsUnlessHeld table columns chunk.Length)) (Array.concat chunk))
 
 let private orNull (value: int option) : obj =
     match value with
@@ -233,5 +252,34 @@ let importElection (body: ImportElection.Request) (request: WorkerRequest) (env:
                   Contests = body.Contests.Length
                   Candidates = candidates.Length
                   Seats = body.Seats.Length }
+            return okJson (encode resp |> Encode.toString 0)
+    }
+
+/// POST /api/import/portraits — replace the portraits an earlier import wrote for one jurisdiction
+/// with those given. One the admin made or changed stays, and none is brought for its member. For
+/// whoever holds the admin key; one batch, as an election's import is.
+let importPortraits (body: ImportPortraits.Request) (request: WorkerRequest) (env: Env) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
+    promise {
+        let key = getHeader request "X-Admin-Key"
+        if key = "" || key <> env.ADMIN_KEY then
+            return unauthorized ()
+        else
+            let db = env.DB
+            let statements =
+                [ yield bind (db.prepare Sql.clearPortraits) [| box body.Jurisdiction |]
+                  // created_at 0: not the admin's. A member who has one of the admin's is passed over.
+                  yield! insertsUnlessHeld db "portraits"
+                            [ "id"; "jurisdiction_id"; "electorate"; "member"; "thumb"; "image"; "credit"; "licence"
+                              "licence_url"; "publisher"; "source_url"; "created_at" ]
+                            (body.Portraits |> List.map (fun p ->
+                                [| box p.Id; box body.Jurisdiction; box p.Electorate; box p.Member; box p.Thumb
+                                   box p.Image; box p.Credit; box p.Licence; box p.LicenceUrl; box p.Publisher
+                                   box p.SourceUrl; box 0 |])) ]
+            let! _ = db.batch (List.toArray statements)
+            let! kept = (bind (db.prepare Sql.keptPortraits) [| box body.Jurisdiction |]).all()
+            let resp : ImportPortraits.Response =
+                { Jurisdiction = body.Jurisdiction
+                  Portraits = body.Portraits.Length
+                  Kept = if kept.results.Length > 0 then rowInt kept.results.[0] "kept" else 0 }
             return okJson (encode resp |> Encode.toString 0)
     }

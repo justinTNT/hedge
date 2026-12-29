@@ -172,6 +172,35 @@ let seatResult : AdminTable =
       SupportedOps = [ OpList; OpRead; OpCreate; OpUpdate; OpDelete ]
       MutableFields = ["ElectionId"; "ContestId"; "Electorate"; "Member"; "Party"; "PartyKey"; "Margin"; "Against"; "SortOrder"] }
 
+let portrait : AdminTable =
+    { Name = "Portrait"
+      Table = "portraits"
+      Schema =
+        schema "Portrait" [
+            fieldWith "Id" FString [PrimaryKey]
+            fieldWith "JurisdictionId" FString [ForeignKey "Jurisdiction"]
+            fieldWith "Electorate" FString []
+            fieldWith "Member" FString []
+            fieldWith "Thumb" FString [Image]
+            fieldWith "Image" FString [Image]
+            fieldWith "Credit" FString []
+            fieldWith "Licence" FString []
+            fieldWith "LicenceUrl" FString []
+            fieldWith "Publisher" FString []
+            fieldWith "SourceUrl" FString []
+            fieldWith "CreatedAt" FInt [CreateTimestamp]
+            fieldWith "UpdatedAt" (FOption FInt) [UpdateTimestamp]
+        ]
+      SelectAll = "SELECT id, jurisdiction_id, electorate, member, thumb, image, credit, licence, licence_url, publisher, source_url, created_at, updated_at FROM portraits ORDER BY (created_at > 0 OR updated_at IS NOT NULL) DESC, jurisdiction_id, electorate, member LIMIT 2000"
+      SelectOne = "SELECT id, jurisdiction_id, electorate, member, thumb, image, credit, licence, licence_url, publisher, source_url, created_at, updated_at FROM portraits WHERE id = ?"
+      Insert = "INSERT INTO portraits (id, jurisdiction_id, electorate, member, thumb, image, credit, licence, licence_url, publisher, source_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      HasCreateTs = true
+      HasUpdateTs = true
+      Update = "UPDATE portraits SET jurisdiction_id = ?, electorate = ?, member = ?, thumb = ?, image = ?, credit = ?, licence = ?, licence_url = ?, publisher = ?, source_url = ?, updated_at = ? WHERE id = ?"
+      Delete = "DELETE FROM portraits WHERE id = ?"
+      SupportedOps = [ OpList; OpRead; OpCreate; OpUpdate; OpDelete ]
+      MutableFields = ["JurisdictionId"; "Electorate"; "Member"; "Thumb"; "Image"; "Credit"; "Licence"; "LicenceUrl"; "Publisher"; "SourceUrl"] }
+
 let tables : AdminTable list = [
     jurisdiction
     election
@@ -179,4 +208,5 @@ let tables : AdminTable list = [
     contest
     candidate
     seatResult
+    portrait
 ]

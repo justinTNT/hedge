@@ -247,6 +247,41 @@ h2 { font-size: 19px; line-height: 1.2; }
    One electorate
    ------------------------------------------------------------ */
 .sitting { list-style: none; margin-top: 10px; display: grid; gap: 4px; }
+
+/* -- photographs -- */
+
+/* A member in a list: a disc with their initials, and over them their picture where there is
+   one, cut from about the top of it, where a face is. */
+.avatar {
+  position: relative; flex: none; overflow: hidden;
+  display: inline-grid; place-items: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--wash);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink-soft);
+}
+.avatar img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 22%;
+}
+/* A list with photographs: every part of a row sits on the photograph's middle. */
+.has-photos .seat { align-items: center; }
+.has-photos .seat-member { grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; }
+@container (max-width: 540px) {
+  .has-photos .seat-member { grid-template-columns: auto auto minmax(0, 1fr); }
+  .has-photos .seat-member .avatar { grid-row: span 2; }
+  .has-photos .seat-margin { grid-column: 3; }
+}
+.seatcard-member .avatar { width: 26px; height: 26px; }
+
+/* The member on their electorate's page: the picture, and beside it who they are. */
+.member { display: flex; align-items: center; gap: 16px; }
+.portrait {
+  flex: none; width: 104px; height: 130px; border-radius: 8px;
+  object-fit: cover; object-position: 50% 22%;
+  background: var(--wash);
+}
+.photo-credits span { display: block; }
+.photo-credits a { color: inherit; }
 .sitting li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; }
 
 .beside { margin-top: 20px; font-size: 14px; }

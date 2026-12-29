@@ -164,3 +164,42 @@ type SeatResult = {
     Against: string
     SortOrder: int
 }
+
+/// A sitting member's photograph, with what its licence asks to be said beside it. The index
+/// knows a member only as a name in an electorate, so that is what a portrait is kept under: it is
+/// shown for the member of that name sitting for that electorate after the jurisdiction's latest
+/// election, and for no one else. A seat that changes hands shows no portrait until its new
+/// member has one. (scripts/portraits.py finds them; data/portraits/<jurisdiction>.json holds
+/// them, each from whoever publishes it under terms that let it be shown here.)
+///
+/// A portrait is also the admin's to put right or to add: a member has one portrait, and one made
+/// or changed in the admin is stamped by it (CreatedAt, UpdatedAt). The import stamps nothing; it
+/// replaces only what it wrote and nobody has touched since, and brings no portrait for a member
+/// who has one of the admin's. Deleting that one gives the member back to the import. The admin
+/// lists its own first.
+[<Table "portraits">]
+[<UniqueTogether("JurisdictionId", "Electorate", "Member")>]
+[<AdminList "ORDER BY (created_at > 0 OR updated_at IS NOT NULL) DESC, jurisdiction_id, electorate, member LIMIT 2000">]
+type Portrait = {
+    Id: PrimaryKey<string>
+    JurisdictionId: ForeignKey<Jurisdiction>
+    /// The electorate's name and the member's, as the member's SeatResult has them.
+    Electorate: string
+    Member: string
+    /// The picture at the size a list shows it, and at the size a page does: an address, or a
+    /// picture uploaded in the admin. Either may be left empty, and the other then serves for both.
+    Thumb: Image
+    Image: Image
+    /// Who made it, as its publisher credits them; "" where no one is named.
+    Credit: string
+    /// The licence it is published under, by its short name ("CC BY-SA 4.0", "Public domain"),
+    /// and where that licence's terms are ("" where it has none to link to).
+    Licence: string
+    LicenceUrl: string
+    /// Who publishes it ("Wikimedia Commons"), and its page there.
+    Publisher: string
+    SourceUrl: string
+    /// When the admin made it, and when it last changed it: 0 and nothing for one the import wrote.
+    CreatedAt: CreateTimestamp
+    UpdatedAt: UpdateTimestamp option
+}

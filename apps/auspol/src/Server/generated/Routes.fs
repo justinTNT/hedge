@@ -24,6 +24,15 @@ let dispatch (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)
         | _ ->
         None
 
+    | POST path when matchPath "/api/import/portraits" path = Some (Exact "/api/import/portraits") ->
+        Some (promise {
+            let! bodyText = request.text()
+            match Decode.fromString Decode.importPortraitsReq bodyText with
+            | Error err -> return badRequest err
+            | Ok req ->
+                return! Server.Handlers.importPortraits req request env ctx
+        })
+
     | POST path when matchPath "/api/import/election" path = Some (Exact "/api/import/election") ->
         Some (promise {
             let! bodyText = request.text()

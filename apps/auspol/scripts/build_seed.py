@@ -1,6 +1,7 @@
 """Write the seed migration from the data files, after checking they agree with each other.
 
     python3 scripts/build_seed.py            # from the app directory; writes migrations/0002_seed.sql
+                                             # and migrations/0004_portraits.sql
     python3 scripts/build_seed.py --check wa # writes nothing: checks one jurisdiction, and prints each
                                              # election's party lines to hold against the published result
 
@@ -27,6 +28,11 @@ Who sits for a seat is the winner of the last election held in it, so a by-elect
 seat's row, and a party line's "seats now" with it; its seats at the general election stay as they
 were. A party line's share of the vote is not stated anywhere: it is the first preferences of the
 candidates it counts, over the formal vote.
+
+The members' photographs (data/portraits/<jurisdiction>.json, which scripts/portraits.py writes) go
+in a migration of their own, since their table came after the seed. Each has to say where it is
+from and under what licence, and only one of a member now sitting is written: a portrait kept
+under a name that no longer sits for its electorate is left out, and counted.
 
 The seed is for an empty database. Once the site is live its data is edited in the admin, and this
 script is how a new deployment starts, not how an old one is updated.
@@ -123,15 +129,70 @@ def insert(table, columns, values):
 
 class Seed(list):
     """The seed's lines, and beside them the rows they insert, for whoever wants the rows
-    themselves (scripts/push.py)."""
+    themselves (scripts/push.py). The portraits' lines are kept apart: they are a later
+    migration's."""
 
     def __init__(self, lines=()):
         super().__init__(lines)
         self.rows = []
+        self.portraits = []
 
     def row(self, table, columns, values):
         self.rows.append((table, dict(zip(columns, values))))
-        self.append(insert(table, columns, values))
+        (self.portraits if table == "portraits" else self).append(insert(table, columns, values))
+
+
+PORTRAIT_KEYS = ("electorate", "member", "thumb", "image", "credit", "licence", "licenceUrl", "publisher", "source")
+
+
+def portraits_of(jurisdiction):
+    """The portraits kept for a jurisdiction (see scripts/portraits.py); none if it has no file."""
+    path = os.path.join(APP, "data", "portraits", jurisdiction + ".json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def build_portraits(jurisdiction, sql, problems, totals):
+    """Add the portraits of a jurisdiction's sitting members to the seed, once its latest
+    election's rows are in it."""
+    identifier = jurisdiction["id"]
+    latest = jurisdiction["elections"][0]["id"]
+    sitting = {(row["electorate"], row["member"]) for table, row in sql.rows
+               if table == "seat_results" and row["election_id"] == latest}
+    seen = set()
+    for number, portrait in enumerate(portraits_of(identifier), 1):
+        where = "%s portrait %d (%s)" % (identifier, number, portrait.get("member", "?"))
+        if set(portrait) != set(PORTRAIT_KEYS):
+            problems.append("%s: has %s, not %s" % (where, ", ".join(sorted(portrait)), ", ".join(PORTRAIT_KEYS)))
+            continue
+        for key in ("thumb", "image", "source"):
+            if not portrait[key].startswith("https://"):
+                problems.append("%s: its %s is not an https address" % (where, key))
+        if portrait["licenceUrl"] and not portrait["licenceUrl"].startswith("https://"):
+            problems.append("%s: its licenceUrl is not an https address" % where)
+        if not portrait["publisher"]:
+            problems.append("%s: does not say its publisher" % where)
+        if portrait["publisher"] == "Wikimedia Commons" and not portrait["licence"]:
+            problems.append("%s: a Commons picture that does not say its licence" % where)
+        key = (portrait["electorate"], portrait["member"])
+        if key in seen:
+            problems.append("%s: a second portrait of the same member" % where)
+        seen.add(key)
+        if key not in sitting:
+            totals["portraits of no one sitting"] += 1
+            continue
+        sql.row(
+            "portraits",
+            # created_at 0: found by a script, not made in the admin (which stamps its own)
+            ["id", "jurisdiction_id", "electorate", "member", "thumb", "image", "credit", "licence",
+             "licence_url", "publisher", "source_url", "created_at"],
+            ["%s-%s-%s" % (identifier, slug(portrait["electorate"]), slug(portrait["member"])), identifier,
+             portrait["electorate"], portrait["member"], portrait["thumb"], portrait["image"], portrait["credit"],
+             portrait["licence"], portrait["licenceUrl"], portrait["publisher"], portrait["source"], 0],
+        )
+        totals["portraits"] += 1
 
 
 def epoch(day):
@@ -319,7 +380,7 @@ def build_election(jurisdiction, election, contests, until, sql, problems, total
     return index
 
 
-def build(jurisdictions):
+def build(jurisdictions, portraits=True):
     """(the seed's lines, what is wrong with the data, counts of what was written) for these
     jurisdictions, each with its register."""
     problems = []
@@ -359,6 +420,8 @@ def build(jurisdictions):
             members = build_election(jurisdiction, election, contests, until, sql, problems, totals, next_loaded)
             if position == 0:
                 totals["members"] += members or 0
+        if portraits:
+            build_portraits(jurisdiction, sql, problems, totals)
 
     # A row's id is its primary key: the database would refuse the second of two the same.
     for (table, key), count in sorted(Counter((table, row["id"]) for table, row in sql.rows).items()):
@@ -409,6 +472,18 @@ def main():
     print("%s: %d jurisdictions, %d of their %d general elections, %d members sitting, %d contests (%d of them by-elections and countbacks), %d candidates; every check passed" % (
         os.path.relpath(out, APP), len(jurisdictions), totals["elections"], totals["registered"], totals["members"],
         totals["contests"], totals["by-elections"], totals["candidates"]))
+
+    out = os.path.join(APP, "migrations", "0004_portraits.sql")
+    with open(out, "w", encoding="utf-8") as handle:
+        handle.write("\n".join([
+            "-- AUTO-GENERATED by scripts/build_seed.py from data/portraits/ -- do not edit by hand.",
+            "-- The photographs of the members sitting, each with its credit, licence and publisher.",
+            "",
+        ] + sql.portraits) + "\n")
+    print("%s: portraits of %d of the %d members sitting%s" % (
+        os.path.relpath(out, APP), totals["portraits"], totals["members"],
+        "; %d left out, of no member now sitting" % totals["portraits of no one sitting"]
+        if totals["portraits of no one sitting"] else ""))
     return 0
 
 

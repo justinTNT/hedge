@@ -28,8 +28,10 @@ module Encode =
     let inline contest (v: Contest) = encode v
     let inline candidate (v: Candidate) = encode v
     let inline seatResult (v: SeatResult) = encode v
+    let inline portrait (v: Portrait) = encode v
 
     // -- API view types --
+    let inline putPortrait (v: ImportPortraits.PutPortrait) = encode v
     let inline putJurisdiction (v: ImportElection.PutJurisdiction) = encode v
     let inline putElection (v: ImportElection.PutElection) = encode v
     let inline putParty (v: ImportElection.PutParty) = encode v
@@ -38,6 +40,7 @@ module Encode =
     let inline putSeat (v: ImportElection.PutSeat) = encode v
     let inline candidateView (v: GetElectorate.Candidate) = encode v
     let inline contestView (v: GetElectorate.Contest) = encode v
+    let inline photograph (v: GetElectorate.Photograph) = encode v
     let inline seat (v: GetJurisdiction.Seat) = encode v
     let inline change (v: GetJurisdiction.Change) = encode v
     let inline electionRef (v: GetJurisdiction.ElectionRef) = encode v
@@ -45,6 +48,7 @@ module Encode =
     let inline entry (v: GetIndex.Entry) = encode v
 
     // -- API request encoders --
+    let inline importPortraitsReq (v: ImportPortraits.Request) = encode v
     let inline importElectionReq (v: ImportElection.Request) = encode v
 
     // -- WebSocket event encoders --
@@ -58,8 +62,10 @@ module Decode =
     let contest : Decoder<Contest> = decode<Contest>()
     let candidate : Decoder<Candidate> = decode<Candidate>()
     let seatResult : Decoder<SeatResult> = decode<SeatResult>()
+    let portrait : Decoder<Portrait> = decode<Portrait>()
 
     // -- API view types --
+    let putPortrait : Decoder<ImportPortraits.PutPortrait> = decode<ImportPortraits.PutPortrait>()
     let putJurisdiction : Decoder<ImportElection.PutJurisdiction> = decode<ImportElection.PutJurisdiction>()
     let putElection : Decoder<ImportElection.PutElection> = decode<ImportElection.PutElection>()
     let putParty : Decoder<ImportElection.PutParty> = decode<ImportElection.PutParty>()
@@ -68,6 +74,7 @@ module Decode =
     let putSeat : Decoder<ImportElection.PutSeat> = decode<ImportElection.PutSeat>()
     let candidateView : Decoder<GetElectorate.Candidate> = decode<GetElectorate.Candidate>()
     let contestView : Decoder<GetElectorate.Contest> = decode<GetElectorate.Contest>()
+    let photograph : Decoder<GetElectorate.Photograph> = decode<GetElectorate.Photograph>()
     let seat : Decoder<GetJurisdiction.Seat> = decode<GetJurisdiction.Seat>()
     let change : Decoder<GetJurisdiction.Change> = decode<GetJurisdiction.Change>()
     let electionRef : Decoder<GetJurisdiction.ElectionRef> = decode<GetJurisdiction.ElectionRef>()
@@ -75,12 +82,14 @@ module Decode =
     let entry : Decoder<GetIndex.Entry> = decode<GetIndex.Entry>()
 
     // -- API response decoders --
+    let importPortraitsResponse : Decoder<ImportPortraits.Response> = decode<ImportPortraits.Response>()
     let importElectionResponse : Decoder<ImportElection.Response> = decode<ImportElection.Response>()
     let getElectorateResponse : Decoder<GetElectorate.Response> = decode<GetElectorate.Response>()
     let getJurisdictionResponse : Decoder<GetJurisdiction.Response> = decode<GetJurisdiction.Response>()
     let getIndexResponse : Decoder<GetIndex.Response> = decode<GetIndex.Response>()
 
     // -- API request decoders --
+    let importPortraitsReq : Decoder<ImportPortraits.Request> = decode<ImportPortraits.Request>()
     let importElectionReq : Decoder<ImportElection.Request> = decode<ImportElection.Request>()
 
     // -- WebSocket event decoders --
@@ -89,6 +98,14 @@ module Validate =
 
     open Hedge.Schema
     open Hedge.Validate
+
+    let importPortraitsSchema =
+        schema "ImportPortraits.Request" [
+            fieldWith "Jurisdiction" FString [Required; Trim]
+            fieldWith "Portraits" (FList (FRecord "PutPortrait")) []
+        ]
+
+    let inline importPortraitsReq (r: ImportPortraits.Request) = validate importPortraitsSchema r
 
     let importElectionSchema =
         schema "ImportElection.Request" [

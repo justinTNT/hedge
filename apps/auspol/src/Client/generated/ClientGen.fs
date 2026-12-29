@@ -14,6 +14,7 @@ open Codecs
 // composes them with Http.sendDecode; an offline outbox persists and replays them through the
 // same decorated transport, and a read cache keys on them, so nothing re-derives a path or body.
 type Requests = {
+    importPortraits: ImportPortraits.Request -> Hedge.Http.Request
     importElection: ImportElection.Request -> Hedge.Http.Request
     getElectorate: string -> Hedge.Http.Request
     getJurisdiction: string -> Hedge.Http.Request
@@ -21,6 +22,7 @@ type Requests = {
 }
 
 let requests : Requests = {
+    importPortraits = fun req -> ({ Method = "POST"; Path = "/api/import/portraits"; Query = []; Headers = []; Body = Some (Encode.importPortraitsReq req |> Encode.toString 0) }: Hedge.Http.Request)
     importElection = fun req -> ({ Method = "POST"; Path = "/api/import/election"; Query = []; Headers = []; Body = Some (Encode.importElectionReq req |> Encode.toString 0) }: Hedge.Http.Request)
     getElectorate = fun id -> ({ Method = "GET"; Path = (sprintf "/api/electorate/%s" id); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
     getJurisdiction = fun id -> ({ Method = "GET"; Path = (sprintf "/api/jurisdiction/%s" id); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
@@ -28,6 +30,7 @@ let requests : Requests = {
 }
 
 type Client = {
+    importPortraits: ImportPortraits.Request -> JS.Promise<Result<ImportPortraits.Response, Hedge.Http.ApiError>>
     importElection: ImportElection.Request -> JS.Promise<Result<ImportElection.Response, Hedge.Http.ApiError>>
     getElectorate: string -> JS.Promise<Result<GetElectorate.Response, Hedge.Http.ApiError>>
     getJurisdiction: string -> JS.Promise<Result<GetJurisdiction.Response, Hedge.Http.ApiError>>
@@ -35,6 +38,7 @@ type Client = {
 }
 
 let createClient (transport: Hedge.Http.Transport) : Client = {
+    importPortraits = fun req -> Hedge.Http.sendDecode transport (requests.importPortraits req) Decode.importPortraitsResponse
     importElection = fun req -> Hedge.Http.sendDecode transport (requests.importElection req) Decode.importElectionResponse
     getElectorate = fun id -> Hedge.Http.sendDecode transport (requests.getElectorate id) Decode.getElectorateResponse
     getJurisdiction = fun id -> Hedge.Http.sendDecode transport (requests.getJurisdiction id) Decode.getJurisdictionResponse

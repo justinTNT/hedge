@@ -408,6 +408,77 @@ let selectSeatResultsByElectionId (electionId: string) (db: D1Database) : D1Prep
 let selectSeatResultsByContestId (contestId: string) (db: D1Database) : D1PreparedStatement =
     bind (db.prepare("SELECT id, election_id, contest_id, electorate, member, party, party_key, margin, against, sort_order FROM seat_results WHERE contest_id = ? LIMIT 100")) [| box contestId |]
 
+// ============================================================
+// Portrait (portraits)
+// ============================================================
+
+type PortraitRow = {
+    Id: string
+    JurisdictionId: string
+    Electorate: string
+    Member: string
+    Thumb: string
+    Image: string
+    Credit: string
+    Licence: string
+    LicenceUrl: string
+    Publisher: string
+    SourceUrl: string
+    CreatedAt: int
+    UpdatedAt: int option
+}
+
+type PortraitCreate = {
+    JurisdictionId: string
+    Electorate: string
+    Member: string
+    Thumb: string
+    Image: string
+    Credit: string
+    Licence: string
+    LicenceUrl: string
+    Publisher: string
+    SourceUrl: string
+}
+
+let parsePortraitRow (row: obj) : PortraitRow =
+    { Id = rowStr row "id"
+      JurisdictionId = rowStr row "jurisdiction_id"
+      Electorate = rowStr row "electorate"
+      Member = rowStr row "member"
+      Thumb = rowStr row "thumb"
+      Image = rowStr row "image"
+      Credit = rowStr row "credit"
+      Licence = rowStr row "licence"
+      LicenceUrl = rowStr row "licence_url"
+      Publisher = rowStr row "publisher"
+      SourceUrl = rowStr row "source_url"
+      CreatedAt = rowInt row "created_at"
+      UpdatedAt = rowIntOpt row "updated_at" }
+
+let selectPortraits (db: D1Database) : D1PreparedStatement =
+    db.prepare("SELECT id, jurisdiction_id, electorate, member, thumb, image, credit, licence, licence_url, publisher, source_url, created_at, updated_at FROM portraits ORDER BY (created_at > 0 OR updated_at IS NOT NULL) DESC, jurisdiction_id, electorate, member LIMIT 2000")
+
+let selectPortrait (id: string) (db: D1Database) : D1PreparedStatement =
+    bind (db.prepare("SELECT id, jurisdiction_id, electorate, member, thumb, image, credit, licence, licence_url, publisher, source_url, created_at, updated_at FROM portraits WHERE id = ?")) [| box id |]
+
+let insertPortrait (db: D1Database) (id: string) (now: int) (create: PortraitCreate) =
+    let stmt =
+        bind (db.prepare("INSERT INTO portraits (id, jurisdiction_id, electorate, member, thumb, image, credit, licence, licence_url, publisher, source_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"))
+             [| box id; box create.JurisdictionId; box create.Electorate; box create.Member; box create.Thumb; box create.Image; box create.Credit; box create.Licence; box create.LicenceUrl; box create.Publisher; box create.SourceUrl; box now |]
+    {| Stmt = stmt; Id = id; CreatedAt = now |}
+
+let updatePortrait (id: string) (create: PortraitCreate) (db: D1Database) : D1PreparedStatement =
+    let now = epochNow()
+    bind (db.prepare("UPDATE portraits SET jurisdiction_id = ?, electorate = ?, member = ?, thumb = ?, image = ?, credit = ?, licence = ?, licence_url = ?, publisher = ?, source_url = ?, updated_at = ? WHERE id = ?"))
+         [| box create.JurisdictionId; box create.Electorate; box create.Member; box create.Thumb; box create.Image; box create.Credit; box create.Licence; box create.LicenceUrl; box create.Publisher; box create.SourceUrl; box now; box id |]
+
+let deletePortrait (id: string) (db: D1Database) : D1PreparedStatement =
+    bind (db.prepare("DELETE FROM portraits WHERE id = ?")) [| box id |]
+
+let selectPortraitsByJurisdictionId (jurisdictionId: string) (db: D1Database) : D1PreparedStatement =
+    bind (db.prepare("SELECT id, jurisdiction_id, electorate, member, thumb, image, credit, licence, licence_url, publisher, source_url, created_at, updated_at FROM portraits WHERE jurisdiction_id = ? ORDER BY created_at DESC LIMIT 100")) [| box jurisdictionId |]
+
 module Tables =
     let jurisdiction = "jurisdictions"
     let election = "elections"
@@ -415,3 +486,4 @@ module Tables =
     let contest = "contests"
     let candidate = "candidates"
     let seatResult = "seat_results"
+    let portrait = "portraits"

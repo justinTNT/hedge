@@ -94,6 +94,23 @@ CREATE TABLE seat_results (
     FOREIGN KEY (contest_id) REFERENCES contests(id)
 );
 
+CREATE TABLE portraits (
+    id TEXT PRIMARY KEY,
+    jurisdiction_id TEXT NOT NULL,
+    electorate TEXT NOT NULL,
+    member TEXT NOT NULL,
+    thumb TEXT NOT NULL,
+    image TEXT NOT NULL,
+    credit TEXT NOT NULL,
+    licence TEXT NOT NULL,
+    licence_url TEXT NOT NULL,
+    publisher TEXT NOT NULL,
+    source_url TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER,
+    FOREIGN KEY (jurisdiction_id) REFERENCES jurisdictions(id)
+);
+
 -- Indexes
 CREATE INDEX idx_elections_jurisdiction_id ON elections(jurisdiction_id);
 CREATE INDEX idx_elections_jurisdiction_id_held_on ON elections(jurisdiction_id, held_on);
@@ -106,3 +123,6 @@ CREATE INDEX idx_candidates_contest_id_sort_order ON candidates(contest_id, sort
 CREATE INDEX idx_seat_results_election_id ON seat_results(election_id);
 CREATE INDEX idx_seat_results_contest_id ON seat_results(contest_id);
 CREATE INDEX idx_seat_results_election_id_sort_order ON seat_results(election_id, sort_order);
+CREATE INDEX idx_portraits_jurisdiction_id ON portraits(jurisdiction_id);
+CREATE UNIQUE INDEX idx_portraits_jurisdiction_id_electorate_member ON portraits(jurisdiction_id, electorate, member);
+CREATE INDEX idx_portraits_created_at ON portraits(created_at DESC);

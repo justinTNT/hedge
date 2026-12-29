@@ -1,13 +1,17 @@
 """Send elections to a running site: what the seed would hold for them, through the site's import.
 
     python3 scripts/push.py http://localhost:8787 wa-2021        # from the app directory: one election
-    python3 scripts/push.py http://localhost:8787 wa             # every election of one jurisdiction
+    python3 scripts/push.py http://localhost:8787 wa             # every election of one jurisdiction,
+                                                                 # and its members' portraits
+    python3 scripts/push.py http://localhost:8787 wa-portraits   # its portraits alone
     python3 scripts/push.py http://localhost:8787                # everything
 
 The seed (scripts/build_seed.py) is how an empty database starts. This is how one that is already
 running is brought up to the data files: an election loaded since, a correction, a count that has
 moved on. Each election is checked exactly as the seed checks it and sent whole; the site replaces
-what it held for that election in one step, so a reader never sees half of one.
+what it held for that election in one step, so a reader never sees half of one. A jurisdiction's
+portraits (data/portraits/, see scripts/portraits.py) are sent the same way, all of them at once;
+the site keeps any portrait made or changed in its admin, and takes none for that member.
 
 The admin key is read from the environment (AUSPOL_ADMIN_KEY) or, for a local site, from .dev.vars.
 It is never printed.
@@ -80,22 +84,32 @@ def requests_of(rows):
     return found
 
 
-def send(site, key, request):
+def portraits_of(rows, jurisdiction):
+    """The portraits import's request for a jurisdiction, from the rows a seed inserts."""
+    return {"jurisdiction": jurisdiction,
+            "portraits": [fields(row, drop=("jurisdiction_id", "created_at")) for table, row in rows
+                          if table == "portraits" and row["jurisdiction_id"] == jurisdiction]}
+
+
+def send(site, key, request, what="election"):
     body = json.dumps(request).encode("utf-8")
     call = urllib.request.Request(
-        site.rstrip("/") + "/api/import/election", data=body, method="POST",
+        site.rstrip("/") + "/api/import/" + what, data=body, method="POST",
         headers={"Content-Type": "application/json", "X-Admin-Key": key, "User-Agent": "auspol-push"})
     try:
         with urllib.request.urlopen(call, timeout=120) as response:
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
-        sys.exit("%s refused %s: %d %s" % (site, request["election"]["id"], error.code, error.read().decode("utf-8", "replace")[:300]))
+        name = request["election"]["id"] if what == "election" else "%s's portraits" % request["jurisdiction"]
+        sys.exit("%s refused %s: %d %s" % (site, name, error.code, error.read().decode("utf-8", "replace")[:300]))
 
 
 def main(arguments):
     if not arguments:
         sys.exit(__doc__)
     site, wanted = arguments[0], arguments[1:]
+    # "wa-portraits" asks for a jurisdiction's portraits and none of its elections.
+    pictured = [w[:-len("-portraits")] for w in wanted if w.endswith("-portraits")]
     jurisdictions = [j for j in contest_data.jurisdictions()
                      if not wanted or j["id"] in wanted or any(w.startswith(j["id"] + "-") for w in wanted)]
     sql, problems, _ = build_seed.build(jurisdictions)
@@ -107,13 +121,19 @@ def main(arguments):
     requests = requests_of(sql.rows)
     chosen = [identifier for identifier in requests
               if not wanted or identifier in wanted or identifier.split("-", 1)[0] in wanted]
-    missing = [w for w in wanted if "-" in w and w not in requests]
+    missing = [w for w in wanted if "-" in w and w not in requests and not w.endswith("-portraits")]
     if missing:
         sys.exit("not loaded: %s" % ", ".join(missing))
     key = admin_key(site)
     for identifier in chosen:
         done = send(site, key, requests[identifier])
         print("%s: %d contests, %d candidates, %d seats" % (done["election"], done["contests"], done["candidates"], done["seats"]))
+    # Portraits go after the elections: one is of a member, and the site has to hold the member.
+    for jurisdiction in jurisdictions:
+        if not wanted or jurisdiction["id"] in wanted or jurisdiction["id"] in pictured:
+            done = send(site, key, portraits_of(sql.rows, jurisdiction["id"]), "portraits")
+            kept = done.get("kept", 0)
+            print("%s: %d portraits%s" % (done["jurisdiction"], done["portraits"], "; %d of the admin's own left as they are" % kept if kept else ""))
     return 0
 
 

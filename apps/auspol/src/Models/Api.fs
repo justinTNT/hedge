@@ -59,6 +59,9 @@ module GetJurisdiction =
         /// midnight) and its kind, "general", "by-election" or "countback".
         ElectedOn: int
         Kind: string
+        /// The address of a small photograph of the member; "" where the index has none, and for
+        /// every member of a parliament before the present one.
+        Photo: string
     }
 
     /// A seat filled since the general election.
@@ -130,6 +133,20 @@ module GetElectorate =
         Candidates: Candidate list
     }
 
+    /// A sitting member's photograph, and the credit its licence asks for.
+    type Photograph = {
+        Member: string
+        Image: string
+        /// Who made it; "" where no one is named.
+        Credit: string
+        /// The licence's short name, and where its terms are ("" where there is nothing to link to).
+        Licence: string
+        LicenceUrl: string
+        /// Who publishes it, and its page there.
+        Publisher: string
+        SourceUrl: string
+    }
+
     type Response = {
         /// The jurisdiction's id.
         Jurisdiction: string
@@ -137,6 +154,8 @@ module GetElectorate =
         Slug: string
         /// Every election held in an electorate of this name that the index has, the latest first.
         Contests: Contest list
+        /// The photographs the index has of the members sitting for it now.
+        Photographs: Photograph list
     }
 
     // Path param is the jurisdiction's id and the electorate's slug, joined: "nsw-port-macquarie".
@@ -250,3 +269,39 @@ module ImportElection =
     // The handler needs the request for its admin key.
     let requestContext = true
     let endpoint : Post<Request, Response> = Post "/api/import/election"
+
+module ImportPortraits =
+    // One jurisdiction's portraits, as data/portraits/<jurisdiction>.json has them. What an earlier
+    // import wrote for that jurisdiction is replaced, all of it or none. A portrait made or changed
+    // in the admin is not: it stays, and nothing is brought for its member. An election's import
+    // leaves portraits alone: they are found on their own, and matched to a member when read.
+
+    type PutPortrait = {
+        Id: string
+        Electorate: string
+        Member: string
+        Thumb: string
+        Image: string
+        Credit: string
+        Licence: string
+        LicenceUrl: string
+        Publisher: string
+        SourceUrl: string
+    }
+
+    type Request = {
+        /// The jurisdiction's id.
+        Jurisdiction: string
+        Portraits: PutPortrait list
+    }
+
+    type Response = {
+        Jurisdiction: string
+        /// How many were sent, and how many of the jurisdiction's portraits are the admin's own.
+        Portraits: int
+        Kept: int
+    }
+
+    // The handler needs the request for its admin key.
+    let requestContext = true
+    let endpoint : Post<Request, Response> = Post "/api/import/portraits"

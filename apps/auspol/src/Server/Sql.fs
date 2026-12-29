@@ -46,14 +46,26 @@ let partyResultsOf = """
     WHERE election_id = ?
     ORDER BY sort_order"""
 
-/// The members sitting for one election's parliament, each with the contest that put them there.
-/// Bind: [election id].
+/// A portrait is of the member of its name sitting for its electorate after its jurisdiction's
+/// latest election: joined to seat_results `s` and its election `e`, it matches no one else.
+let private portraitOfSitting = """
+    p.jurisdiction_id = e.jurisdiction_id AND p.electorate = s.electorate AND p.member = s.member
+    AND e.held_on = (SELECT MAX(held_on) FROM elections WHERE jurisdiction_id = e.jurisdiction_id)"""
+
+/// A portrait's picture for a list, and for a page: each stands in for the other if it is empty.
+let private listPhoto = "COALESCE(NULLIF(p.thumb, ''), p.image, '')"
+let private pagePhoto = "COALESCE(NULLIF(p.image, ''), p.thumb, '')"
+
+/// The members sitting for one election's parliament, each with the contest that put them there
+/// and, in the present parliament, their photograph where there is one. Bind: [election id].
 let seatResultsOf = """
     SELECT s.electorate AS electorate, c.slug AS slug, s.member AS member, s.party AS party,
            s.party_key AS party_key, s.margin AS margin, s.against AS against,
-           c.held_on AS elected_on, c.kind AS kind
+           c.held_on AS elected_on, c.kind AS kind, """ + listPhoto + """ AS photo
     FROM seat_results s
     JOIN contests c ON c.id = s.contest_id
+    JOIN elections e ON e.id = s.election_id
+    LEFT JOIN portraits p ON""" + portraitOfSitting + """
     WHERE s.election_id = ?
     ORDER BY s.sort_order"""
 
@@ -95,6 +107,19 @@ let candidatesOf = """
       AND c.slug = ?
     ORDER BY k.contest_id, k.sort_order"""
 
+/// The photographs of the members now sitting for an electorate, in the order they were elected.
+/// Bind: [jurisdiction id; electorate slug].
+let portraitsOf = """
+    SELECT p.member AS member, """ + pagePhoto + """ AS image, p.credit AS credit, p.licence AS licence,
+           p.licence_url AS licence_url, p.publisher AS publisher, p.source_url AS source_url
+    FROM seat_results s
+    JOIN contests c ON c.id = s.contest_id
+    JOIN elections e ON e.id = s.election_id
+    JOIN portraits p ON""" + portraitOfSitting + """
+    WHERE e.jurisdiction_id = ?
+      AND c.slug = ?
+    ORDER BY s.sort_order"""
+
 // -- replacing an election (the import) --
 
 /// Everything under one election, children first. Bind each: [election id].
@@ -117,3 +142,18 @@ let putJurisdiction = """
 let insertRows (table: string) (columns: string list) (rows: int) =
     let one = "(" + String.concat ", " (columns |> List.map (fun _ -> "?")) + ")"
     sprintf "INSERT INTO %s (%s) VALUES %s" table (String.concat ", " columns) (String.concat ", " (List.replicate rows one))
+
+// -- replacing a jurisdiction's portraits (their import) --
+
+/// "INSERT OR IGNORE …": a row whose key, or whose member, the table already has is passed over.
+let insertRowsUnlessHeld (table: string) (columns: string list) (rows: int) =
+    (insertRows table columns rows).Replace ("INSERT INTO", "INSERT OR IGNORE INTO")
+
+/// The portraits that are the admin's: it stamps the ones it makes and the ones it changes.
+let private adminsOwn = "(created_at > 0 OR updated_at IS NOT NULL)"
+
+/// What an import wrote and nobody has changed since. Bind: [jurisdiction id].
+let clearPortraits = "DELETE FROM portraits WHERE jurisdiction_id = ? AND NOT " + adminsOwn
+
+/// How many of a jurisdiction's portraits are the admin's. Bind: [jurisdiction id].
+let keptPortraits = "SELECT COUNT(*) AS kept FROM portraits WHERE jurisdiction_id = ? AND " + adminsOwn

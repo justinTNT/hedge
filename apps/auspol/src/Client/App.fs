@@ -302,6 +302,90 @@ let private swingText (published: string) = published.Replace ("-", "\u2212")
 let private swatch (key: string) =
     Html.span [ prop.className ("swatch " + partyClass key); prop.ariaHidden true ]
 
+/// The first letters of a member's first and last names.
+let private initials (name: string) =
+    match name.Split ([| ' ' |], System.StringSplitOptions.RemoveEmptyEntries) |> Array.toList with
+    | [] -> ""
+    | [ only ] -> only.Substring (0, 1)
+    | first :: rest -> first.Substring (0, 1) + (List.last rest).Substring (0, 1)
+
+/// A picture that does not arrive (its publisher is down, or is asked for too many at once) takes
+/// itself out of the page, leaving what is under it.
+let private withdraw (ev: Event) =
+    (ev.target :?> Element).setAttribute ("hidden", "")
+
+/// A member's photograph at a list's size, over their initials: the initials are what shows for a
+/// member the index has no picture of, and until a picture arrives, so that the names beside them
+/// keep their line. The name is always beside it, so it says nothing to a screen reader. The
+/// picture is asked for without saying which page wants it.
+let private avatar (seat: GetJurisdiction.Seat) =
+    Html.span [
+        prop.className "avatar"
+        prop.ariaHidden true
+        prop.children [
+            Html.text (initials seat.Member)
+            if seat.Photo <> "" then
+                Html.img [
+                    prop.src seat.Photo
+                    prop.alt ""
+                    prop.custom ("loading", "lazy")
+                    prop.custom ("referrerPolicy", "no-referrer")
+                    prop.onError (fun (ev: Event) -> withdraw ev) ] ] ]
+
+/// Whether any of these members has a photograph: a list of members who have none (an earlier
+/// parliament's, or a chamber no one has photographed) is shown without the column.
+let private pictured (seats: GetJurisdiction.Seat list) =
+    seats |> List.exists (fun seat -> seat.Photo <> "")
+
+/// A member's photograph at a page's size. Here it is the picture of the member, not an ornament
+/// beside a name, so it says whose it is.
+let private portrait (photo: GetElectorate.Photograph) =
+    Html.img [
+        prop.className "portrait"
+        prop.src photo.Image
+        prop.alt photo.Member
+        prop.custom ("referrerPolicy", "no-referrer")
+        prop.onError (fun (ev: Event) -> withdraw ev) ]
+
+/// What is said with each photograph: who made it, under which licence, and where it is
+/// published. A licensed one's licence asks for all three. A party's own picture of its member is
+/// the party's: its name, linked to its page, and then what its site says may be done with its
+/// pictures, where it says anything. One put in by hand says as much of this as was given for it.
+let private photoCredits (photos: GetElectorate.Photograph list) =
+    let credited =
+        photos |> List.filter (fun photo -> photo.Credit <> "" || photo.Licence <> "" || photo.Publisher <> "")
+    if credited.IsEmpty then Html.none
+    else
+        Html.p [
+            prop.className "credit photo-credits"
+            prop.children [
+                for photo in credited do
+                    let maker = if photo.Credit <> photo.Publisher then photo.Credit else ""
+                    let publisher =
+                        if photo.SourceUrl <> "" then
+                            Html.a [ prop.href photo.SourceUrl; prop.rel "noopener"; prop.text photo.Publisher ]
+                        else
+                            Html.text photo.Publisher
+                    let licence =
+                        if photo.LicenceUrl <> "" then
+                            Html.a [ prop.href photo.LicenceUrl; prop.rel "noopener license"; prop.text photo.Licence ]
+                        else
+                            Html.text photo.Licence
+                    // its maker, the licence, then where it is published; a publisher's own, the publisher first
+                    let parts =
+                        [ if maker <> "" then Html.text maker
+                          if maker = "" && photo.Publisher <> "" then publisher
+                          if photo.Licence <> "" then licence
+                          if maker <> "" && photo.Publisher <> "" then publisher ]
+                    Html.span [
+                        prop.key photo.Member
+                        prop.children [
+                            Html.text (if photos.Length > 1 then sprintf "Photograph of %s: " photo.Member else "Photograph: ")
+                            for index, part in List.indexed parts do
+                                if index > 0 then Html.text ", "
+                                part ] ]
+            ] ]
+
 /// The chamber as it sits now, as a thin bar: a segment to a party in the result's own order. Its
 /// numbers are in the text and the table beside it; this is the shape of them.
 let private seatBar (entry: GetIndex.Entry) =
@@ -476,6 +560,7 @@ let private seatCard (members: Map<string, GetJurisdiction.Seat list>) (name: st
                     prop.key seat.Member
                     prop.className "seatcard-member"
                     prop.children [
+                        if seat.Photo <> "" then avatar seat
                         swatch seat.Key
                         Html.span [ prop.text seat.Member ]
                         Html.span [ prop.className "soft"; prop.text seat.Party ] ] ]
@@ -621,6 +706,7 @@ let private seatList (model: Model) (dispatch: Msg -> unit) (id: string) (electo
         electorates
         |> List.filter (fun (name, sitting) ->
             needle = "" || has name || sitting |> List.exists (fun seat -> has seat.Member || has seat.Party))
+    let photos = electorates |> List.exists (fun (_, sitting) -> pictured sitting)
     Html.div [
         prop.className "seats"
         prop.children [
@@ -633,7 +719,7 @@ let private seatList (model: Model) (dispatch: Msg -> unit) (id: string) (electo
                 prop.onChange (fun (text: string) -> dispatch (SetFilter text)) ]
             if shown.IsEmpty then status "Nothing matches."
             Html.ul [
-                prop.className "seats-list"
+                prop.className (classes [ "seats-list"; (if photos then "has-photos" else "") ])
                 prop.onMouseLeave (fun _ -> dispatch (PointSeat None))
                 prop.children [
                     for name, sitting in shown do
@@ -652,6 +738,7 @@ let private seatList (model: Model) (dispatch: Msg -> unit) (id: string) (electo
                                                 prop.key seat.Member
                                                 prop.className "seat-member"
                                                 prop.children [
+                                                    if photos then avatar seat
                                                     swatch seat.Key
                                                     Html.span [
                                                         prop.className "seat-who"
@@ -664,6 +751,10 @@ let private seatList (model: Model) (dispatch: Msg -> unit) (id: string) (electo
                                     ] ]
                             ] ]
                 ] ]
+            if photos then
+                Html.p [
+                    prop.className "credit"
+                    prop.text "Each photograph is credited on its member\u2019s page." ]
         ] ]
 
 /// A parliament's electorates on the map: who sits for each, and each a way in to its own page.
@@ -1096,6 +1187,10 @@ let private electorateView
     let entry = detail.Entry
     let members = detail.Seats |> List.groupBy (fun seat -> seat.Electorate) |> Map.ofList
     let sitting = detail.Seats |> List.filter (fun seat -> seat.Slug = response.Slug)
+    // Only of the members this page shows sitting: `detail` may be an earlier parliament's.
+    let photographs =
+        response.Photographs
+        |> List.filter (fun photo -> sitting |> List.exists (fun seat -> seat.Member = photo.Member && seat.Photo <> ""))
     // The elections of the latest parliament it was contested in are shown whole; the rest fold.
     let current, earlier =
         match response.Contests with
@@ -1134,14 +1229,21 @@ let private electorateView
                         prop.children [
                             match sitting with
                             | [ seat ] ->
-                                Html.p [ prop.className "headline"; prop.children [ swatch seat.Key; Html.text seat.Member ] ]
-                                Html.p [
-                                    prop.className "headline-sub"
-                                    prop.text (
-                                        if seat.Kind = "general" then
-                                            sprintf "%s \u00b7 elected at the general election of %s" seat.Party (longDate seat.ElectedOn)
-                                        else
-                                            sprintf "%s \u00b7 elected at the %s of %s" seat.Party (kindName(seat.Kind).ToLowerInvariant ()) (longDate seat.ElectedOn)) ]
+                                Html.div [
+                                    prop.className "member"
+                                    prop.children [
+                                        match photographs with
+                                        | photo :: _ -> portrait photo
+                                        | [] -> Html.none
+                                        Html.div [
+                                            Html.p [ prop.className "headline"; prop.children [ swatch seat.Key; Html.text seat.Member ] ]
+                                            Html.p [
+                                                prop.className "headline-sub"
+                                                prop.text (
+                                                    if seat.Kind = "general" then
+                                                        sprintf "%s \u00b7 elected at the general election of %s" seat.Party (longDate seat.ElectedOn)
+                                                    else
+                                                        sprintf "%s \u00b7 elected at the %s of %s" seat.Party (kindName(seat.Kind).ToLowerInvariant ()) (longDate seat.ElectedOn)) ] ] ] ]
                                 Html.dl [
                                     prop.className "facts"
                                     prop.children [
@@ -1160,6 +1262,7 @@ let private electorateView
                                                     |> List.map (fun contest -> sprintf "%s %d" (kindName(contest.Kind).ToLowerInvariant ()) (yearOf contest.HeldOn))
                                                     |> String.concat ", ") ]
                                     ] ]
+                                if not photographs.IsEmpty then photoCredits photographs
                             | [] ->
                                 // An electorate of an earlier parliament that the latest election was not held in.
                                 Html.p [ prop.className "headline"; prop.text "Not an electorate now" ]
@@ -1178,11 +1281,13 @@ let private electorateView
                                             Html.li [
                                                 prop.key seat.Member
                                                 prop.children [
+                                                    if pictured sitting then avatar seat
                                                     swatch seat.Key
                                                     Html.span [ prop.text seat.Member ]
                                                     Html.span [ prop.className "soft"; prop.text seat.Party ]
                                                     if seat.Kind <> "general" then Html.span [ prop.className "tag"; prop.text (sinceTag seat) ] ] ]
                                     ] ]
+                                if not photographs.IsEmpty then photoCredits photographs
                             match layer with
                             | Some layer -> neighboursView entry members layer response.Electorate
                             | None -> Html.none
