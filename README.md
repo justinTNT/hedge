@@ -19,7 +19,7 @@ packages/
 │   │                 #   Schema, Validate, Codec, Router, Workers, OAuth,
 │   │                 #   Admin (schema-driven CRUD), EventHub/Events (WS)
 │   ├── src/Admin/    # Generic admin client + admin.css baseline
-│   ├── src/Gen/      # The code generator (Program.fs) + Scaffold.fs
+│   ├── src/Gen/      # The code generator (its files listed in Gen.props) + Scaffold.fs
 │   ├── src/Client/   # Shared client helpers: Api.fs (HTTP), GuestSession.fs
 │   └── tools/        # check_sql.py (SQL-vs-schema drift checker)
 ├── modules/          # Composable content modules (shared across apps)
@@ -72,6 +72,18 @@ npm run deploy               # build + wrangler deploy (per-env: deploy:<env>)
 
 Remote D1 migrations are never applied automatically — `migrate` writes the
 migration for review; you apply it deliberately.
+
+A migration discards nothing it was not asked to. A field renamed in the model looks,
+from the database, exactly like one field deleted and another added, so `migrate`
+writes nothing until it is told which:
+
+```bash
+npm run migrate -- --rename blog_items.owner_note=owner_comment   # the values stay, under the new name
+npm run migrate -- --drop blog_items.legacy                       # the values go
+```
+
+It names the column and prints the options when it stops. (A renamed *type* is not
+covered: the new table is created empty and the old one is left alone, untouched.)
 
 ## Modules & composition
 

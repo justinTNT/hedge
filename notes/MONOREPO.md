@@ -16,7 +16,7 @@ packages/hedge/
   src/Hedge/     Interface, Schema, SchemaCodec, Validate, Codec, Workers, OAuth,
                  Router, Admin (dispatcher + CRUD + AdminTable), EventHub, Events
   src/Admin/     Generic admin client (App.fs, RichText.fs) + admin.css baseline
-  src/Gen/       Code generator (Program.fs) + Scaffold.fs (new-app template)
+  src/Gen/       Code generator (its files listed in Gen.props) + Scaffold.fs (new-app template)
 
 apps/<app>/
   src/Models/    Domain.fs, Api.fs, Ws.fs, Config.fs        ← authored

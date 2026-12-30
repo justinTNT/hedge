@@ -407,9 +407,7 @@ let genFsproj = """<Project Sdk="Microsoft.NET.Sdk">
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../../../../packages/hedge/src/Gen/Program.fs" />
-  </ItemGroup>
+  <Import Project="../../../../packages/hedge/src/Gen/Gen.props" />
   <ItemGroup>
     <ProjectReference Include="../Models/Models.fsproj" />
   </ItemGroup>
