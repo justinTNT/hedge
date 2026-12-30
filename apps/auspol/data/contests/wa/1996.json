@@ -1,0 +1,578 @@
+{ "jurisdiction": "wa",
+  "election": "wa-1996",
+  "contests": [
+    { "electorate": "Albany", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 13027, "formal": 11474, "informal": 550, "turnout": 12024, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/ALB/results",
+      "candidates": [
+        { "name": "Bob Moir", "party": "CALM Resistance Movement", "votes": 952, "pct": "8.30", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Kevin Prince", "party": "Liberal", "votes": 6649, "pct": "57.95", "swing": "", "elected": true, "order": null, "finalVotes": 7096, "finalPct": "61.90" },
+        { "name": "Matt Benson-Lidholm", "party": "Labor", "votes": 3873, "pct": "33.75", "swing": "", "elected": false, "order": null, "finalVotes": 4368, "finalPct": "38.10" }
+      ] },
+    { "electorate": "Alfred Cove", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24076, "formal": 21349, "informal": 569, "turnout": 21918, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/ALF/results",
+      "candidates": [
+        { "name": "Penny Hearne", "party": "Independent", "votes": 5756, "pct": "26.96", "swing": "", "elected": false, "order": null, "finalVotes": 10148, "finalPct": "47.58" },
+        { "name": "Louise Pratt", "party": "Labor", "votes": 4134, "pct": "19.36", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Douglas James Shave", "party": "Liberal", "votes": 10657, "pct": "49.92", "swing": "", "elected": true, "order": null, "finalVotes": 11182, "finalPct": "52.42" },
+        { "name": "Lyn Edwards", "party": "Independent", "votes": 802, "pct": "3.76", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Armadale", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 25265, "formal": 21754, "informal": 1155, "turnout": 22909, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/ARM/results",
+      "candidates": [
+        { "name": "Tony Andretta", "party": "Liberal", "votes": 6830, "pct": "31.40", "swing": "", "elected": false, "order": null, "finalVotes": 9982, "finalPct": "45.97" },
+        { "name": "Spike Fokkema", "party": "Independent", "votes": 4036, "pct": "18.55", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Raelene Watson", "party": "Democrats", "votes": 1221, "pct": "5.61", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Alannah MacTiernan", "party": "Labor", "votes": 9667, "pct": "44.44", "swing": "", "elected": true, "order": null, "finalVotes": 11732, "finalPct": "54.03" }
+      ] },
+    { "electorate": "Avon", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 12844, "formal": 11151, "informal": 536, "turnout": 11687, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/AVN/results",
+      "candidates": [
+        { "name": "Paul Andrews", "party": "Labor", "votes": 3080, "pct": "27.62", "swing": "", "elected": false, "order": null, "finalVotes": 3703, "finalPct": "33.25" },
+        { "name": "Stephen James Bluck", "party": "Independent", "votes": 1276, "pct": "11.44", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Max Trenorden", "party": "National", "votes": 6795, "pct": "60.94", "swing": "", "elected": true, "order": null, "finalVotes": 7435, "finalPct": "66.75" }
+      ] },
+    { "electorate": "Ballajura", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26289, "formal": 22924, "informal": 1402, "turnout": 24326, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/BAJ/results",
+      "candidates": [
+        { "name": "Dave Sayer", "party": "Australian Marijuana Party", "votes": 869, "pct": "3.79", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Robert Farrell", "party": "Independent", "votes": 712, "pct": "3.11", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John D'Orazio", "party": "Labor", "votes": 9273, "pct": "40.45", "swing": "", "elected": false, "order": null, "finalVotes": 11419, "finalPct": "49.90" },
+        { "name": "Jim Kerr", "party": "Democrats", "votes": 703, "pct": "3.07", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Raymond Walter Nelson", "party": "Independent", "votes": 643, "pct": "2.80", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Heather Aquilina", "party": "Greens", "votes": 750, "pct": "3.27", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Rhonda Parker", "party": "Liberal", "votes": 9974, "pct": "43.51", "swing": "", "elected": true, "order": null, "finalVotes": 11463, "finalPct": "50.10" }
+      ] },
+    { "electorate": "Bassendean", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24475, "formal": 20955, "informal": 1312, "turnout": 22267, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/BAS/results",
+      "candidates": [
+        { "name": "Kathy Ready", "party": "Democrats", "votes": 2620, "pct": "12.50", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Clive Brown", "party": "Labor", "votes": 11349, "pct": "54.16", "swing": "", "elected": true, "order": null, "finalVotes": 12973, "finalPct": "62.02" },
+        { "name": "Shane Shenton", "party": "Liberal", "votes": 6986, "pct": "33.34", "swing": "", "elected": false, "order": null, "finalVotes": 7945, "finalPct": "37.98" }
+      ] },
+    { "electorate": "Belmont", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24314, "formal": 20629, "informal": 1357, "turnout": 21986, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/BEL/results",
+      "candidates": [
+        { "name": "Teresa Castillo", "party": "Greens", "votes": 1729, "pct": "8.38", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Val Preston", "party": "Democrats", "votes": 1385, "pct": "6.71", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Eric Ripper", "party": "Labor", "votes": 9910, "pct": "48.04", "swing": "", "elected": true, "order": null, "finalVotes": 11834, "finalPct": "57.53" },
+        { "name": "Andrew Peter Murfin", "party": "Liberal", "votes": 7605, "pct": "36.87", "swing": "", "elected": false, "order": null, "finalVotes": 8736, "finalPct": "42.47" }
+      ] },
+    { "electorate": "Bunbury", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 12771, "formal": 11167, "informal": 467, "turnout": 11634, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/BUN/results",
+      "candidates": [
+        { "name": "Ronald Keith Hellyer", "party": "Democrats", "votes": 256, "pct": "2.29", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Joanne Hill", "party": "Independent", "votes": 195, "pct": "1.75", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Mary Collins", "party": "Independent", "votes": 1069, "pct": "9.57", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Barry Down", "party": "Labor", "votes": 3740, "pct": "33.49", "swing": "", "elected": false, "order": null, "finalVotes": 4993, "finalPct": "44.74" },
+        { "name": "Ian Osborne", "party": "Liberal", "votes": 5322, "pct": "47.66", "swing": "", "elected": true, "order": null, "finalVotes": 6166, "finalPct": "55.26" },
+        { "name": "Joan Jenkins", "party": "Greens", "votes": 585, "pct": "5.24", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Burrup", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 11550, "formal": 9347, "informal": 365, "turnout": 9712, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/BUR/results",
+      "candidates": [
+        { "name": "Paul Ausburn", "party": "National", "votes": 1284, "pct": "13.74", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Barry Haase", "party": "Liberal", "votes": 3627, "pct": "38.80", "swing": "", "elected": false, "order": null, "finalVotes": 4518, "finalPct": "48.34" },
+        { "name": "Fred Riebeling", "party": "Labor", "votes": 4436, "pct": "47.46", "swing": "", "elected": true, "order": null, "finalVotes": 4828, "finalPct": "51.66" }
+      ] },
+    { "electorate": "Carine", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24245, "formal": 21776, "informal": 546, "turnout": 22322, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/CAR/results",
+      "candidates": [
+        { "name": "John Bombak", "party": "Independent", "votes": 1531, "pct": "7.03", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ros Harley", "party": "Labor", "votes": 3640, "pct": "16.72", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Kyle", "party": "Independent", "votes": 5069, "pct": "23.28", "swing": "", "elected": false, "order": null, "finalVotes": 10387, "finalPct": "47.76" },
+        { "name": "Catherine Elizabeth Goh", "party": "Greens", "votes": 1412, "pct": "6.48", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Katie Hodson-Thomas", "party": "Liberal", "votes": 10124, "pct": "46.49", "swing": "", "elected": true, "order": null, "finalVotes": 11360, "finalPct": "52.24" }
+      ] },
+    { "electorate": "Churchlands", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 23661, "formal": 20732, "informal": 492, "turnout": 21224, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/CHU/results",
+      "candidates": [
+        { "name": "Geoffrey C Baker", "party": "Labor", "votes": 3478, "pct": "16.78", "swing": "", "elected": false, "order": null, "finalVotes": 3478, "finalPct": "16.78" },
+        { "name": "Elizabeth Constable", "party": "Independent", "votes": 17254, "pct": "83.22", "swing": "", "elected": true, "order": null, "finalVotes": 17254, "finalPct": "83.22" }
+      ] },
+    { "electorate": "Cockburn", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 23460, "formal": 20295, "informal": 1267, "turnout": 21562, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/COB/results",
+      "candidates": [
+        { "name": "Nadine Lapthorne", "party": "Greens", "votes": 1749, "pct": "8.62", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Bill Thomas", "party": "Labor", "votes": 10326, "pct": "50.88", "swing": "", "elected": true, "order": null, "finalVotes": 12245, "finalPct": "60.56" },
+        { "name": "Jakica Zaknic", "party": "Democrats", "votes": 1427, "pct": "7.03", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Wendy Blake", "party": "Liberal", "votes": 6793, "pct": "33.47", "swing": "", "elected": false, "order": null, "finalVotes": 7976, "finalPct": "39.44" }
+      ] },
+    { "electorate": "Collie", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 13015, "formal": 11733, "informal": 295, "turnout": 12028, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/COL/results",
+      "candidates": [
+        { "name": "Hilda Turnbull", "party": "National", "votes": 6954, "pct": "59.27", "swing": "", "elected": true, "order": null, "finalVotes": 6954, "finalPct": "59.27" },
+        { "name": "Mick Murray", "party": "Labor", "votes": 4779, "pct": "40.73", "swing": "", "elected": false, "order": null, "finalVotes": 4779, "finalPct": "40.73" }
+      ] },
+    { "electorate": "Cottesloe", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24275, "formal": 20772, "informal": 602, "turnout": 21374, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/COT/results",
+      "candidates": [
+        { "name": "Ken Meyer", "party": "Democrats", "votes": 1560, "pct": "7.51", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Colin Barnett", "party": "Liberal", "votes": 12572, "pct": "60.52", "swing": "", "elected": true, "order": null, "finalVotes": 14462, "finalPct": "69.76" },
+        { "name": "Steve Walker", "party": "Greens", "votes": 2874, "pct": "13.84", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Paul Cecchini", "party": "Labor", "votes": 3766, "pct": "18.13", "swing": "", "elected": false, "order": null, "finalVotes": 6268, "finalPct": "30.24" }
+      ] },
+    { "electorate": "Darling Range", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24409, "formal": 21340, "informal": 1066, "turnout": 22406, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/DAR/results",
+      "candidates": [
+        { "name": "John Day", "party": "Liberal", "votes": 11711, "pct": "54.88", "swing": "", "elected": true, "order": null, "finalVotes": 13390, "finalPct": "62.86" },
+        { "name": "Stewart Jackson", "party": "Greens", "votes": 1830, "pct": "8.58", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Gail Kelly", "party": "Democrats", "votes": 1923, "pct": "9.01", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Geoffrey Stallard", "party": "Labor", "votes": 5876, "pct": "27.54", "swing": "", "elected": false, "order": null, "finalVotes": 7912, "finalPct": "37.14" }
+      ] },
+    { "electorate": "Dawesville", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 14162, "formal": 12370, "informal": 416, "turnout": 12786, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/DAW/results",
+      "candidates": [
+        { "name": "Alan Gent", "party": "Independent", "votes": 1163, "pct": "9.40", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Andrew Harrison", "party": "Democrats", "votes": 420, "pct": "3.40", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Arthur Marshall", "party": "Liberal", "votes": 6183, "pct": "49.98", "swing": "", "elected": true, "order": null, "finalVotes": 7398, "finalPct": "59.93" },
+        { "name": "Shelby Pearson", "party": "Independent", "votes": 506, "pct": "4.09", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John Hughes", "party": "Labor", "votes": 4098, "pct": "33.13", "swing": "", "elected": false, "order": null, "finalVotes": 4947, "finalPct": "40.07" }
+      ] },
+    { "electorate": "Eyre", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 10587, "formal": 8057, "informal": 418, "turnout": 8475, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/EYR/results",
+      "candidates": [
+        { "name": "Kathy Finlayson", "party": "National", "votes": 1732, "pct": "21.50", "swing": "", "elected": false, "order": null, "finalVotes": 3139, "finalPct": "39.01" },
+        { "name": "Don Green", "party": "Independent", "votes": 1714, "pct": "21.27", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Julian Grill", "party": "Labor", "votes": 4611, "pct": "57.23", "swing": "", "elected": true, "order": null, "finalVotes": 4908, "finalPct": "60.99" }
+      ] },
+    { "electorate": "Fremantle", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 23647, "formal": 19869, "informal": 1107, "turnout": 20976, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/FRE/results",
+      "candidates": [
+        { "name": "Corey Watts", "party": "Democrats", "votes": 1420, "pct": "7.15", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jim McGinty", "party": "Labor", "votes": 9096, "pct": "45.78", "swing": "", "elected": true, "order": null, "finalVotes": 12153, "finalPct": "61.33" },
+        { "name": "Elisabeth Jones", "party": "Greens", "votes": 2874, "pct": "14.46", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Michael Mallis", "party": "Liberal", "votes": 6479, "pct": "32.61", "swing": "", "elected": false, "order": null, "finalVotes": 7662, "finalPct": "38.67" }
+      ] },
+    { "electorate": "Geraldton", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 12274, "formal": 10402, "informal": 428, "turnout": 10830, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/GER/results",
+      "candidates": [
+        { "name": "Stephan Gyorgy", "party": "Democrats", "votes": 330, "pct": "3.17", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Laurie Graham", "party": "Labor", "votes": 3641, "pct": "35.00", "swing": "", "elected": false, "order": null, "finalVotes": 4468, "finalPct": "43.04" },
+        { "name": "Tony Cogan", "party": "Independent", "votes": 1194, "pct": "11.48", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Bob Bloffwitch", "party": "Liberal", "votes": 5237, "pct": "50.35", "swing": "", "elected": true, "order": null, "finalVotes": 5912, "finalPct": "56.96" }
+      ] },
+    { "electorate": "Girrawheen", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 23038, "formal": 19129, "informal": 1412, "turnout": 20541, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/GIR/results",
+      "candidates": [
+        { "name": "Ted Cunningham", "party": "Labor", "votes": 10689, "pct": "55.88", "swing": "", "elected": true, "order": null, "finalVotes": 11966, "finalPct": "62.62" },
+        { "name": "Margaret Evans", "party": "Democrats", "votes": 2200, "pct": "11.50", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Avis Gobby", "party": "Liberal", "votes": 6240, "pct": "32.62", "swing": "", "elected": false, "order": null, "finalVotes": 7143, "finalPct": "37.38" }
+      ] },
+    { "electorate": "Greenough", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 13024, "formal": 11374, "informal": 367, "turnout": 11741, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/GRH/results",
+      "candidates": [
+        { "name": "Carl Reynolds", "party": "Labor", "votes": 3172, "pct": "27.89", "swing": "", "elected": false, "order": null, "finalVotes": 3172, "finalPct": "27.89" },
+        { "name": "Kevin Minson", "party": "Liberal", "votes": 8202, "pct": "72.11", "swing": "", "elected": true, "order": null, "finalVotes": 8202, "finalPct": "72.11" }
+      ] },
+    { "electorate": "Hillarys", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 25955, "formal": 22666, "informal": 1036, "turnout": 23702, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/HIL/results",
+      "candidates": [
+        { "name": "Rob Johnson", "party": "Liberal", "votes": 12085, "pct": "53.32", "swing": "", "elected": true, "order": null, "finalVotes": 13544, "finalPct": "59.86" },
+        { "name": "Sylvia A Smith", "party": "Democrats", "votes": 3139, "pct": "13.85", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Tony O'Gorman", "party": "Labor", "votes": 7442, "pct": "32.83", "swing": "", "elected": false, "order": null, "finalVotes": 9081, "finalPct": "40.14" }
+      ] },
+    { "electorate": "Innaloo", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24311, "formal": 20629, "informal": 1159, "turnout": 21788, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/INN/results",
+      "candidates": [
+        { "name": "Peter Markham", "party": "Democrats", "votes": 1320, "pct": "6.40", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "George Strickland", "party": "Liberal", "votes": 9516, "pct": "46.13", "swing": "", "elected": true, "order": null, "finalVotes": 11117, "finalPct": "53.95" },
+        { "name": "Paul Adrian Shann", "party": "Australian Marijuana Party", "votes": 893, "pct": "4.33", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Merilyn Keillor", "party": "Greens", "votes": 1566, "pct": "7.59", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Anne Barrett", "party": "Labor", "votes": 7334, "pct": "35.55", "swing": "", "elected": false, "order": null, "finalVotes": 9489, "finalPct": "46.05" }
+      ] },
+    { "electorate": "Joondalup", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 25384, "formal": 22234, "informal": 983, "turnout": 23217, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/JOO/results",
+      "candidates": [
+        { "name": "Dianne Guise", "party": "Labor", "votes": 7777, "pct": "34.98", "swing": "", "elected": false, "order": null, "finalVotes": 9884, "finalPct": "44.52" },
+        { "name": "Leigh Smith", "party": "Australian Marijuana Party", "votes": 809, "pct": "3.64", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Rowlands", "party": "Australian People's Party", "votes": 326, "pct": "1.47", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Sarah Gilfillan", "party": "Democrats", "votes": 1238, "pct": "5.57", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Chris Baker", "party": "Liberal", "votes": 10557, "pct": "47.48", "swing": "", "elected": true, "order": null, "finalVotes": 12318, "finalPct": "55.48" },
+        { "name": "Steve Magyar", "party": "Greens", "votes": 1527, "pct": "6.87", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Kalgoorlie", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 12754, "formal": 10667, "informal": 369, "turnout": 11036, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/KAL/results",
+      "candidates": [
+        { "name": "Karen Elsie McGay", "party": "Liberal", "votes": 3435, "pct": "32.20", "swing": "", "elected": false, "order": null, "finalVotes": 4859, "finalPct": "45.62" },
+        { "name": "Darby Renton", "party": "Independent", "votes": 898, "pct": "8.42", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Doug Daws", "party": "National", "votes": 1349, "pct": "12.65", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Megan Anwyl", "party": "Labor", "votes": 4985, "pct": "46.73", "swing": "", "elected": true, "order": null, "finalVotes": 5793, "finalPct": "54.38" }
+      ] },
+    { "electorate": "Kimberley", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 12125, "formal": 8068, "informal": 257, "turnout": 8325, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/KIM/results",
+      "candidates": [
+        { "name": "Brian Martin", "party": "Independent", "votes": 2365, "pct": "29.31", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ernie Bridge", "party": "Independent", "votes": 2727, "pct": "33.80", "swing": "", "elected": true, "order": null, "finalVotes": 4954, "finalPct": "61.48" },
+        { "name": "Warren John Higgs", "party": "Liberal", "votes": 2265, "pct": "28.07", "swing": "", "elected": false, "order": null, "finalVotes": 3104, "finalPct": "38.52" },
+        { "name": "James O'Kenny", "party": "National", "votes": 711, "pct": "8.81", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Kingsley", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24612, "formal": 21780, "informal": 1058, "turnout": 22838, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/KNG/results",
+      "candidates": [
+        { "name": "Cheryl Edwardes", "party": "Liberal", "votes": 11843, "pct": "54.38", "swing": "", "elected": true, "order": null, "finalVotes": 13104, "finalPct": "60.24" },
+        { "name": "Bert Toonen", "party": "Democrats", "votes": 2866, "pct": "13.16", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jon Davies", "party": "Labor", "votes": 7071, "pct": "32.47", "swing": "", "elected": false, "order": null, "finalVotes": 8649, "finalPct": "39.76" }
+      ] },
+    { "electorate": "Mandurah", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 12700, "formal": 11116, "informal": 443, "turnout": 11559, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/MAN/results",
+      "candidates": [
+        { "name": "Keith Holmes", "party": "Labor", "votes": 4374, "pct": "39.35", "swing": "", "elected": false, "order": null, "finalVotes": 5215, "finalPct": "47.02" },
+        { "name": "Marjorie McKercher", "party": "Democrats", "votes": 284, "pct": "2.55", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John Smith", "party": "Independent", "votes": 608, "pct": "5.47", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Patricia Faye Keddie", "party": "Greens", "votes": 569, "pct": "5.12", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Roger Nicholls", "party": "Liberal", "votes": 5281, "pct": "47.51", "swing": "", "elected": true, "order": null, "finalVotes": 5877, "finalPct": "52.98" }
+      ] },
+    { "electorate": "Maylands", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24024, "formal": 20263, "informal": 1162, "turnout": 21425, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/MAY/results",
+      "candidates": [
+        { "name": "Colin Speed", "party": "Greens", "votes": 1822, "pct": "8.99", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Judy Edwards", "party": "Labor", "votes": 9516, "pct": "46.96", "swing": "", "elected": true, "order": null, "finalVotes": 11549, "finalPct": "57.10" },
+        { "name": "Bev Brennan", "party": "Liberal", "votes": 7564, "pct": "37.33", "swing": "", "elected": false, "order": null, "finalVotes": 8678, "finalPct": "42.90" },
+        { "name": "Pat Lim", "party": "Democrats", "votes": 1361, "pct": "6.72", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Merredin", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 13036, "formal": 11691, "informal": 282, "turnout": 11973, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/MER/results",
+      "candidates": [
+        { "name": "Mick Cole", "party": "Labor", "votes": 2203, "pct": "18.84", "swing": "", "elected": false, "order": null, "finalVotes": 2203, "finalPct": "18.84" },
+        { "name": "Hendy Cowan", "party": "National", "votes": 9488, "pct": "81.16", "swing": "", "elected": true, "order": null, "finalVotes": 9488, "finalPct": "81.16" }
+      ] },
+    { "electorate": "Midland", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 25297, "formal": 21975, "informal": 1278, "turnout": 23253, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/MID/results",
+      "candidates": [
+        { "name": "Michael Preston", "party": "Democrats", "votes": 2890, "pct": "13.15", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Anne Fergusson-Stewart", "party": "Liberal", "votes": 8745, "pct": "39.80", "swing": "", "elected": false, "order": null, "finalVotes": 10032, "finalPct": "45.72" },
+        { "name": "Michelle Roberts", "party": "Labor", "votes": 10340, "pct": "47.05", "swing": "", "elected": true, "order": null, "finalVotes": 11912, "finalPct": "54.28" }
+      ] },
+    { "electorate": "Mitchell", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 14220, "formal": 12741, "informal": 450, "turnout": 13191, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/MIT/results",
+      "candidates": [
+        { "name": "Melissa Parke", "party": "Labor", "votes": 5272, "pct": "41.38", "swing": "", "elected": false, "order": null, "finalVotes": 5961, "finalPct": "46.81" },
+        { "name": "Trevor Prowse", "party": "National", "votes": 343, "pct": "2.69", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Eckersley", "party": "Greens", "votes": 701, "pct": "5.50", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Morgan Wilde", "party": "Democrats", "votes": 279, "pct": "2.19", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Dan Barron-Sullivan", "party": "Liberal", "votes": 6146, "pct": "48.24", "swing": "", "elected": true, "order": null, "finalVotes": 6774, "finalPct": "53.19" }
+      ] },
+    { "electorate": "Moore", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 12217, "formal": 10906, "informal": 291, "turnout": 11197, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/MOO/results",
+      "candidates": [
+        { "name": "William John McNee", "party": "Liberal", "votes": 8497, "pct": "77.91", "swing": "", "elected": true, "order": null, "finalVotes": 8497, "finalPct": "77.91" },
+        { "name": "Steve Kirby", "party": "Labor", "votes": 2409, "pct": "22.09", "swing": "", "elected": false, "order": null, "finalVotes": 2409, "finalPct": "22.09" }
+      ] },
+    { "electorate": "Murdoch", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 23453, "formal": 20630, "informal": 805, "turnout": 21435, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/MUH/results",
+      "candidates": [
+        { "name": "Graham Lapthorne", "party": "Greens", "votes": 2705, "pct": "13.11", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Monica Fitz", "party": "Labor", "votes": 5538, "pct": "26.84", "swing": "", "elected": false, "order": null, "finalVotes": 7197, "finalPct": "34.94" },
+        { "name": "Mike Board", "party": "Liberal", "votes": 12387, "pct": "60.04", "swing": "", "elected": true, "order": null, "finalVotes": 13401, "finalPct": "65.06" }
+      ] },
+    { "electorate": "Murray-Wellington", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 13421, "formal": 11698, "informal": 579, "turnout": 12277, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/MUR/results",
+      "candidates": [
+        { "name": "John Bradshaw", "party": "Liberal", "votes": 6401, "pct": "54.72", "swing": "", "elected": true, "order": null, "finalVotes": 7247, "finalPct": "62.04" },
+        { "name": "Les Taylor", "party": "Democrats", "votes": 592, "pct": "5.06", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Morris Ashley Bessant", "party": "Australia First", "votes": 1006, "pct": "8.60", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Laurie Preston", "party": "Labor", "votes": 3513, "pct": "30.03", "swing": "", "elected": false, "order": null, "finalVotes": 4434, "finalPct": "37.96" },
+        { "name": "Brian Francis McCarthy", "party": "Independent", "votes": 186, "pct": "1.59", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Nedlands", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 23604, "formal": 20183, "informal": 556, "turnout": 20739, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/NED/results",
+      "candidates": [
+        { "name": "Michael Barrett", "party": "Democrats", "votes": 1577, "pct": "7.81", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Michael John Parks", "party": "Independent", "votes": 915, "pct": "4.53", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Neil Roberts", "party": "Labor", "votes": 4015, "pct": "19.89", "swing": "", "elected": false, "order": null, "finalVotes": 7073, "finalPct": "35.14" },
+        { "name": "Richard Court", "party": "Liberal", "votes": 11429, "pct": "56.63", "swing": "", "elected": true, "order": null, "finalVotes": 13054, "finalPct": "64.86" },
+        { "name": "Mark Lockett", "party": "Greens", "votes": 2247, "pct": "11.13", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Ningaloo", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 10907, "formal": 8704, "informal": 348, "turnout": 9052, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/NIN/results",
+      "candidates": [
+        { "name": "John Blinkhorn", "party": "Greens", "votes": 557, "pct": "6.40", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Margaret Day", "party": "National", "votes": 1175, "pct": "13.50", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Rodney Noel Sweetman", "party": "Liberal", "votes": 3133, "pct": "35.99", "swing": "", "elected": true, "order": null, "finalVotes": 4407, "finalPct": "50.68" },
+        { "name": "Kevin John Leahy", "party": "Labor", "votes": 3621, "pct": "41.60", "swing": "", "elected": false, "order": null, "finalVotes": 4288, "finalPct": "49.32" },
+        { "name": "Douglas Bearham", "party": "Democrats", "votes": 218, "pct": "2.50", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Nollamara", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 23302, "formal": 19472, "informal": 1566, "turnout": 21038, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/NOL/results",
+      "candidates": [
+        { "name": "John Kobelke", "party": "Labor", "votes": 10493, "pct": "53.89", "swing": "", "elected": true, "order": null, "finalVotes": 11449, "finalPct": "58.87" },
+        { "name": "Brad Waghorn", "party": "Liberal", "votes": 7178, "pct": "36.86", "swing": "", "elected": false, "order": null, "finalVotes": 7998, "finalPct": "41.13" },
+        { "name": "Sean Patrick Roda", "party": "Democrats", "votes": 1801, "pct": "9.25", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Peel", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 25587, "formal": 21699, "informal": 1161, "turnout": 22860, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/PEL/results",
+      "candidates": [
+        { "name": "Bill Hall", "party": "Independent", "votes": 3817, "pct": "17.59", "swing": "", "elected": false, "order": null, "finalVotes": 8385, "finalPct": "38.78" },
+        { "name": "David Coombs", "party": "Democrats", "votes": 1100, "pct": "5.07", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Paul Lewis", "party": "Greens", "votes": 1604, "pct": "7.39", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "James Cristian O'Malley", "party": "Liberal", "votes": 3573, "pct": "16.47", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Norm Marlborough", "party": "Labor", "votes": 11605, "pct": "53.48", "swing": "", "elected": true, "order": null, "finalVotes": 13238, "finalPct": "61.22" }
+      ] },
+    { "electorate": "Perth", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 22141, "formal": 18101, "informal": 1008, "turnout": 19109, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/PER/results",
+      "candidates": [
+        { "name": "Janet Davidson", "party": "Liberal", "votes": 6710, "pct": "37.07", "swing": "", "elected": false, "order": null, "finalVotes": 7597, "finalPct": "42.07" },
+        { "name": "Raymond N. Conder", "party": "Independent", "votes": 803, "pct": "4.44", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Elena Jeffreys", "party": "Greens", "votes": 2087, "pct": "11.53", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Diana Muriel Warnock", "party": "Labor", "votes": 8501, "pct": "46.96", "swing": "", "elected": true, "order": null, "finalVotes": 10461, "finalPct": "57.93" }
+      ] },
+    { "electorate": "Pilbara", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 10335, "formal": 6713, "informal": 324, "turnout": 7037, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/PIL/results",
+      "candidates": [
+        { "name": "Anne O'Donoghue", "party": "National", "votes": 465, "pct": "6.93", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Domenick Palumbo", "party": "Liberal", "votes": 1964, "pct": "29.26", "swing": "", "elected": false, "order": null, "finalVotes": 2300, "finalPct": "34.29" },
+        { "name": "Larry Graham", "party": "Labor", "votes": 4284, "pct": "63.82", "swing": "", "elected": true, "order": null, "finalVotes": 4407, "finalPct": "65.71" }
+      ] },
+    { "electorate": "Riverton", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 23560, "formal": 20769, "informal": 823, "turnout": 21592, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/RIV/results",
+      "candidates": [
+        { "name": "Abraham Louis Lynx", "party": "Independent", "votes": 570, "pct": "2.74", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Margot Ross", "party": "Independent", "votes": 3583, "pct": "17.25", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "N. Eric Speed", "party": "Democrats", "votes": 1083, "pct": "5.21", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jane van den Herik", "party": "Labor", "votes": 5847, "pct": "28.15", "swing": "", "elected": false, "order": null, "finalVotes": 8957, "finalPct": "43.26" },
+        { "name": "Graham Kierath", "party": "Liberal", "votes": 9686, "pct": "46.64", "swing": "", "elected": true, "order": null, "finalVotes": 11746, "finalPct": "56.74" }
+      ] },
+    { "electorate": "Rockingham", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 23100, "formal": 20116, "informal": 895, "turnout": 21011, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/ROC/results",
+      "candidates": [
+        { "name": "Barbara Edwards", "party": "Democrats", "votes": 821, "pct": "4.08", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Rob Brown", "party": "Liberal", "votes": 7029, "pct": "34.94", "swing": "", "elected": false, "order": null, "finalVotes": 8530, "finalPct": "42.52" },
+        { "name": "Bob Goodale", "party": "Greens", "votes": 1211, "pct": "6.02", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Mark McGowan", "party": "Labor", "votes": 9759, "pct": "48.51", "swing": "", "elected": true, "order": null, "finalVotes": 11531, "finalPct": "57.48" },
+        { "name": "Arthur Galletly", "party": "Independent", "votes": 420, "pct": "2.09", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Frans Schutte", "party": "Independent", "votes": 195, "pct": "0.97", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Mal McFetridge", "party": "Independent", "votes": 681, "pct": "3.39", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Roe", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 13136, "formal": 11734, "informal": 281, "turnout": 12015, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/ROE/results",
+      "candidates": [
+        { "name": "June Belton", "party": "Labor", "votes": 1217, "pct": "10.37", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ross Ainsworth", "party": "National", "votes": 6286, "pct": "53.57", "swing": "", "elected": true, "order": null, "finalVotes": 7265, "finalPct": "61.97" },
+        { "name": "Lance Shearer", "party": "Independent", "votes": 2304, "pct": "19.64", "swing": "", "elected": false, "order": null, "finalVotes": 4459, "finalPct": "38.03" },
+        { "name": "Lesley Parker", "party": "Independent", "votes": 1927, "pct": "16.42", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Roleystone", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24322, "formal": 21023, "informal": 1125, "turnout": 22148, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/ROL/results",
+      "candidates": [
+        { "name": "Tom Hoyer", "party": "Labor", "votes": 6902, "pct": "32.83", "swing": "", "elected": false, "order": null, "finalVotes": 8960, "finalPct": "42.76" },
+        { "name": "Fred Tubby", "party": "Liberal", "votes": 10164, "pct": "48.35", "swing": "", "elected": true, "order": null, "finalVotes": 11994, "finalPct": "57.24" },
+        { "name": "Catherine Hall", "party": "Greens", "votes": 2215, "pct": "10.54", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Tony Bloomer", "party": "Democrats", "votes": 1742, "pct": "8.29", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "South Perth", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 23718, "formal": 20326, "informal": 553, "turnout": 20879, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/SPH/results",
+      "candidates": [
+        { "name": "Kim Bryant", "party": "Labor", "votes": 4031, "pct": "19.83", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Phillip Pendal", "party": "Independent", "votes": 8058, "pct": "39.64", "swing": "", "elected": true, "order": null, "finalVotes": 13045, "finalPct": "64.21" },
+        { "name": "Andrew G Thomson", "party": "Greens", "votes": 1473, "pct": "7.25", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Spencer", "party": "Liberal", "votes": 6764, "pct": "33.28", "swing": "", "elected": false, "order": null, "finalVotes": 7270, "finalPct": "35.79" }
+      ] },
+    { "electorate": "Southern River", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24960, "formal": 21848, "informal": 1111, "turnout": 22959, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/SRV/results",
+      "candidates": [
+        { "name": "Monica Holmes", "party": "Liberal", "votes": 9528, "pct": "43.61", "swing": "", "elected": true, "order": null, "finalVotes": 11234, "finalPct": "51.51" },
+        { "name": "Tim Dowsett", "party": "Independent", "votes": 1449, "pct": "6.63", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Michelle Shave", "party": "Call to Australia", "votes": 733, "pct": "3.35", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Celia Dines", "party": "Democrats", "votes": 1226, "pct": "5.61", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Judyth Watson", "party": "Labor", "votes": 8912, "pct": "40.79", "swing": "", "elected": false, "order": null, "finalVotes": 10574, "finalPct": "48.49" }
+      ] },
+    { "electorate": "Stirling", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 12825, "formal": 11344, "informal": 425, "turnout": 11769, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/STG/results",
+      "candidates": [
+        { "name": "Paul Llewellyn", "party": "Greens", "votes": 1436, "pct": "12.66", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Barry Christy", "party": "Labor", "votes": 1870, "pct": "16.48", "swing": "", "elected": false, "order": null, "finalVotes": 2932, "finalPct": "25.89" },
+        { "name": "Monty House", "party": "National", "votes": 7569, "pct": "66.72", "swing": "", "elected": true, "order": null, "finalVotes": 8395, "finalPct": "74.11" },
+        { "name": "Gaida Neggo", "party": "Democrats", "votes": 469, "pct": "4.13", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Swan Hills", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 23857, "formal": 21008, "informal": 862, "turnout": 21870, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/SWN/results",
+      "candidates": [
+        { "name": "Bobbie Moxham", "party": "Democrats", "votes": 1696, "pct": "8.07", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "David Gunnyon", "party": "Australian Reform", "votes": 589, "pct": "2.80", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Murray", "party": "Labor", "votes": 5701, "pct": "27.14", "swing": "", "elected": false, "order": null, "finalVotes": 8430, "finalPct": "40.27" },
+        { "name": "Kathryn Driver", "party": "Greens", "votes": 2266, "pct": "10.79", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "June van de Klashorst", "party": "Liberal", "votes": 10756, "pct": "51.20", "swing": "", "elected": true, "order": null, "finalVotes": 12505, "finalPct": "59.73" }
+      ] },
+    { "electorate": "Thornlie", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24256, "formal": 21046, "informal": 1174, "turnout": 22220, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/THO/results",
+      "candidates": [
+        { "name": "Brian David Brand", "party": "Liberal", "votes": 9077, "pct": "43.13", "swing": "", "elected": false, "order": null, "finalVotes": 10191, "finalPct": "48.51" },
+        { "name": "Sheila McHale", "party": "Labor", "votes": 8853, "pct": "42.07", "swing": "", "elected": true, "order": null, "finalVotes": 10815, "finalPct": "51.49" },
+        { "name": "Rebecca Ann Byrne", "party": "Greens", "votes": 1602, "pct": "7.61", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Charlton Bailey", "party": "Democrats", "votes": 1514, "pct": "7.19", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Vasse", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 14174, "formal": 12572, "informal": 476, "turnout": 13048, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/VAS/results",
+      "candidates": [
+        { "name": "Ron Palmer", "party": "Independent", "votes": 413, "pct": "3.29", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Beryle Morgan", "party": "National", "votes": 2917, "pct": "23.20", "swing": "", "elected": false, "order": null, "finalVotes": 5116, "finalPct": "40.80" },
+        { "name": "Mike Sully", "party": "Independent", "votes": 1261, "pct": "10.03", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Linda Eileen Mullins", "party": "Labor", "votes": 2097, "pct": "16.68", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Bernie Masters", "party": "Liberal", "votes": 5433, "pct": "43.22", "swing": "", "elected": true, "order": null, "finalVotes": 7424, "finalPct": "59.20" },
+        { "name": "Alf Denman", "party": "Democrats", "votes": 451, "pct": "3.59", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Victoria Park", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24160, "formal": 20384, "informal": 963, "turnout": 21347, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/VIC/results",
+      "candidates": [
+        { "name": "Anne Millar", "party": "Democrats", "votes": 1042, "pct": "5.11", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John R Collins", "party": "Independent", "votes": 1015, "pct": "4.98", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Phill Farren", "party": "Greens", "votes": 1289, "pct": "6.32", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Geoff Gallop", "party": "Labor", "votes": 9725, "pct": "47.71", "swing": "", "elected": true, "order": null, "finalVotes": 11756, "finalPct": "57.84" },
+        { "name": "Bruce Stevenson", "party": "Liberal", "votes": 7313, "pct": "35.88", "swing": "", "elected": false, "order": null, "finalVotes": 8570, "finalPct": "42.16" }
+      ] },
+    { "electorate": "Wagin", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 13250, "formal": 11781, "informal": 412, "turnout": 12193, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/WAG/results",
+      "candidates": [
+        { "name": "Jean Robinson", "party": "Citizens Electoral Council", "votes": 819, "pct": "6.95", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Bob Wiese", "party": "National", "votes": 8749, "pct": "74.26", "swing": "", "elected": true, "order": null, "finalVotes": 9270, "finalPct": "78.73" },
+        { "name": "Phil Hogan", "party": "Labor", "votes": 2213, "pct": "18.78", "swing": "", "elected": false, "order": null, "finalVotes": 2504, "finalPct": "21.27" }
+      ] },
+    { "electorate": "Wanneroo", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 28721, "formal": 25101, "informal": 1266, "turnout": 26367, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/WAN/results",
+      "candidates": [
+        { "name": "Jeanette Grieves", "party": "Democrats", "votes": 1815, "pct": "7.23", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Liz Prime", "party": "Labor", "votes": 10023, "pct": "39.93", "swing": "", "elected": false, "order": null, "finalVotes": 12123, "finalPct": "48.41" },
+        { "name": "Iain MacLean", "party": "Liberal", "votes": 11252, "pct": "44.83", "swing": "", "elected": true, "order": null, "finalVotes": 12919, "finalPct": "51.59" },
+        { "name": "Miguel Castillo", "party": "Greens", "votes": 2011, "pct": "8.01", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Warren-Blackwood", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 14624, "formal": 13002, "informal": 467, "turnout": 13469, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/WBW/results",
+      "candidates": [
+        { "name": "Nicholas Oaks", "party": "Labor", "votes": 3198, "pct": "24.60", "swing": "", "elected": false, "order": null, "finalVotes": 4276, "finalPct": "32.90" },
+        { "name": "Tony Drake", "party": "Citizens Electoral Council", "votes": 666, "pct": "5.12", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Sally Johnston", "party": "Democrats", "votes": 1105, "pct": "8.50", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Paul Omodei", "party": "Liberal", "votes": 8033, "pct": "61.78", "swing": "", "elected": true, "order": null, "finalVotes": 8721, "finalPct": "67.10" }
+      ] },
+    { "electorate": "Willagee", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 23389, "formal": 20332, "informal": 1025, "turnout": 21357, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/WIL/results",
+      "candidates": [
+        { "name": "Eddie Speed", "party": "Greens", "votes": 1765, "pct": "8.68", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Tony Seman", "party": "Liberal", "votes": 7466, "pct": "36.72", "swing": "", "elected": false, "order": null, "finalVotes": 8367, "finalPct": "41.25" },
+        { "name": "Alan Carpenter", "party": "Labor", "votes": 10186, "pct": "50.10", "swing": "", "elected": true, "order": null, "finalVotes": 11919, "finalPct": "58.75" },
+        { "name": "Ilse Trewin", "party": "Democrats", "votes": 915, "pct": "4.50", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Yokine", "heldOn": "1996-12-14", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24147, "formal": 20685, "informal": 1127, "turnout": 21812, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996/electorate/YOK/results",
+      "candidates": [
+        { "name": "Margot Clifford", "party": "Democrats", "votes": 976, "pct": "4.72", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Sam Piantadosi", "party": "Independent", "votes": 1116, "pct": "5.40", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Kim Hames", "party": "Liberal", "votes": 9127, "pct": "44.12", "swing": "", "elected": true, "order": null, "finalVotes": 10987, "finalPct": "53.21" },
+        { "name": "Kim Herbert", "party": "Greens", "votes": 1094, "pct": "5.29", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Nick Catania", "party": "Labor", "votes": 7698, "pct": "37.22", "swing": "", "elected": false, "order": null, "finalVotes": 9663, "finalPct": "46.79" },
+        { "name": "Lucy Honan", "party": "Australian Marijuana Party", "votes": 674, "pct": "3.26", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] }
+  ] }

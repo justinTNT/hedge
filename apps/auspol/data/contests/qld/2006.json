@@ -1,0 +1,879 @@
+{ "jurisdiction": "qld",
+  "election": "qld-2006",
+  "contests": [
+    { "electorate": "Albert", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33342, "formal": 29071, "informal": 789, "turnout": 29860, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district1.html",
+      "candidates": [
+        { "name": "Marella Pettinato", "party": "Greens", "votes": 1799, "pct": "6.19", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Margaret Keech", "party": "Labor", "votes": 17429, "pct": "59.95", "swing": "", "elected": true, "order": null, "finalVotes": 18312, "finalPct": "67.01" },
+        { "name": "Karen Woodrow", "party": "Liberal", "votes": 8161, "pct": "28.07", "swing": "", "elected": false, "order": null, "finalVotes": 9017, "finalPct": "32.99" },
+        { "name": "Jonathan Eaton", "party": "Family First", "votes": 1682, "pct": "5.79", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Algester", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 31533, "formal": 28371, "informal": 574, "turnout": 28945, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district2.html",
+      "candidates": [
+        { "name": "Gary Crocker", "party": "Greens", "votes": 2669, "pct": "9.41", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "William Tan", "party": "Liberal", "votes": 8124, "pct": "28.63", "swing": "", "elected": false, "order": null, "finalVotes": 8732, "finalPct": "32.16" },
+        { "name": "Karen Struthers", "party": "Labor", "votes": 17578, "pct": "61.96", "swing": "", "elected": true, "order": null, "finalVotes": 18420, "finalPct": "67.84" }
+      ] },
+    { "electorate": "Ashgrove", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27051, "formal": 24194, "informal": 381, "turnout": 24575, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district3.html",
+      "candidates": [
+        { "name": "Glenn Kiddle", "party": "Liberal", "votes": 8836, "pct": "36.52", "swing": "", "elected": false, "order": null, "finalVotes": 9599, "finalPct": "41.92" },
+        { "name": "Dean Love", "party": "Greens", "votes": 3835, "pct": "15.85", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Kate Jones", "party": "Labor", "votes": 11523, "pct": "47.63", "swing": "", "elected": true, "order": null, "finalVotes": 13299, "finalPct": "58.08" }
+      ] },
+    { "electorate": "Aspley", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 28317, "formal": 25709, "informal": 442, "turnout": 26151, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district4.html",
+      "candidates": [
+        { "name": "Bruce Kent", "party": "Independent", "votes": 555, "pct": "2.16", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Bonny Barry", "party": "Labor", "votes": 12714, "pct": "49.45", "swing": "", "elected": true, "order": null, "finalVotes": 13507, "finalPct": "54.61" },
+        { "name": "James White", "party": "Greens", "votes": 1710, "pct": "6.65", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Tracy Davis", "party": "Liberal", "votes": 10730, "pct": "41.74", "swing": "", "elected": false, "order": null, "finalVotes": 11226, "finalPct": "45.39" }
+      ] },
+    { "electorate": "Barron River", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27629, "formal": 23824, "informal": 570, "turnout": 24394, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district5.html",
+      "candidates": [
+        { "name": "Denis Walls", "party": "Greens", "votes": 3162, "pct": "13.27", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Steve Wettenhall", "party": "Labor", "votes": 9901, "pct": "41.56", "swing": "", "elected": true, "order": null, "finalVotes": 12091, "finalPct": "55.14" },
+        { "name": "Peter Todd", "party": "Independent", "votes": 2517, "pct": "10.56", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Stephen Welsh", "party": "Liberal", "votes": 8244, "pct": "34.60", "swing": "", "elected": false, "order": null, "finalVotes": 9838, "finalPct": "44.86" }
+      ] },
+    { "electorate": "Beaudesert", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 32247, "formal": 28989, "informal": 598, "turnout": 29587, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district6.html",
+      "candidates": [
+        { "name": "Brett Raguse", "party": "Labor", "votes": 11413, "pct": "39.37", "swing": "", "elected": false, "order": null, "finalVotes": 12483, "finalPct": "45.51" },
+        { "name": "Andy Grodecki", "party": "Greens", "votes": 3326, "pct": "11.47", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Kev Lingard", "party": "Nationals", "votes": 14250, "pct": "49.16", "swing": "", "elected": true, "order": null, "finalVotes": 14944, "finalPct": "54.49" }
+      ] },
+    { "electorate": "Brisbane Central", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 32207, "formal": 26868, "informal": 415, "turnout": 27283, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district7.html",
+      "candidates": [
+        { "name": "Larissa Waters", "party": "Greens", "votes": 4912, "pct": "18.28", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Alan Skyring", "party": "Independent", "votes": 145, "pct": "0.54", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Beattie", "party": "Labor", "votes": 13563, "pct": "50.48", "swing": "", "elected": true, "order": null, "finalVotes": 15888, "finalPct": "64.77" },
+        { "name": "Sam Watson", "party": "Independent", "votes": 500, "pct": "1.86", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Craig Thomas", "party": "Liberal", "votes": 7748, "pct": "28.84", "swing": "", "elected": false, "order": null, "finalVotes": 8642, "finalPct": "35.23" }
+      ] },
+    { "electorate": "Brisbane Central", "heldOn": "2007-10-13", "kind": "by-election", "cause": "Resignation of Peter Beattie", "replaces": "Peter Beattie", "seats": 1,
+      "enrolled": 34374, "formal": 22341, "informal": 918, "turnout": 23259, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/brisbanecentral2007/results/district7.html",
+      "candidates": [
+        { "name": "Erik Olaf Eriksen", "party": "Independent", "votes": 711, "pct": "3.18", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Mark A White", "party": "Family First", "votes": 1738, "pct": "7.78", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ian Nelson", "party": "One Nation", "votes": 574, "pct": "2.57", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Anne Boccabella", "party": "Greens", "votes": 7396, "pct": "33.11", "swing": "", "elected": false, "order": null, "finalVotes": 8449, "finalPct": "42.15" },
+        { "name": "Ronald Davy", "party": "Independent", "votes": 674, "pct": "3.02", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Grace Grace", "party": "Labor", "votes": 11248, "pct": "50.35", "swing": "", "elected": true, "order": null, "finalVotes": 11594, "finalPct": "57.85" }
+      ] },
+    { "electorate": "Broadwater", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 30463, "formal": 26273, "informal": 571, "turnout": 26844, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district8.html",
+      "candidates": [
+        { "name": "John Caris", "party": "Liberal", "votes": 10926, "pct": "41.59", "swing": "", "elected": false, "order": null, "finalVotes": 11277, "finalPct": "44.79" },
+        { "name": "Peta-Kaye (PK) Croft", "party": "Labor", "votes": 13442, "pct": "51.16", "swing": "", "elected": true, "order": null, "finalVotes": 13898, "finalPct": "55.21" },
+        { "name": "Lesley Millar", "party": "One Nation", "votes": 437, "pct": "1.66", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Julie-Ann Teluk", "party": "Greens", "votes": 1284, "pct": "4.89", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Maurie Carroll", "party": "Independent", "votes": 184, "pct": "0.70", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Bulimba", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27106, "formal": 23738, "informal": 449, "turnout": 24187, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district9.html",
+      "candidates": [
+        { "name": "Pat Purcell", "party": "Labor", "votes": 13666, "pct": "57.57", "swing": "", "elected": true, "order": null, "finalVotes": 14896, "finalPct": "66.24" },
+        { "name": "David Boehm", "party": "Independent", "votes": 344, "pct": "1.45", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Howard Robert Nielsen", "party": "Greens", "votes": 2685, "pct": "11.31", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Angela Julian-Armitage", "party": "Liberal", "votes": 7043, "pct": "29.67", "swing": "", "elected": false, "order": null, "finalVotes": 7593, "finalPct": "33.76" }
+      ] },
+    { "electorate": "Bundaberg", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 28294, "formal": 25570, "informal": 568, "turnout": 26138, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district10.html",
+      "candidates": [
+        { "name": "Jack Dempsey", "party": "Nationals", "votes": 11400, "pct": "44.58", "swing": "", "elected": true, "order": null, "finalVotes": 12439, "finalPct": "50.95" },
+        { "name": "Sonja Cleary", "party": "Labor", "votes": 11437, "pct": "44.73", "swing": "", "elected": false, "order": null, "finalVotes": 11973, "finalPct": "49.05" },
+        { "name": "Willy Bach", "party": "Greens", "votes": 1002, "pct": "3.92", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Greg McMahon", "party": "Independent", "votes": 1731, "pct": "6.77", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Bundamba", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 28255, "formal": 24977, "informal": 768, "turnout": 25745, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district11.html",
+      "candidates": [
+        { "name": "Paul Cole", "party": "Liberal", "votes": 5503, "pct": "22.03", "swing": "", "elected": false, "order": null, "finalVotes": 5998, "finalPct": "25.22" },
+        { "name": "James Prentice", "party": "Greens", "votes": 1955, "pct": "7.83", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Alf Viskers", "party": "Independent", "votes": 418, "pct": "1.67", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jo-Ann Miller", "party": "Labor", "votes": 17101, "pct": "68.47", "swing": "", "elected": true, "order": null, "finalVotes": 17781, "finalPct": "74.78" }
+      ] },
+    { "electorate": "Burdekin", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 23404, "formal": 20988, "informal": 441, "turnout": 21429, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district12.html",
+      "candidates": [
+        { "name": "Steve Rodgers", "party": "Labor", "votes": 9169, "pct": "43.69", "swing": "", "elected": false, "order": null, "finalVotes": 9619, "finalPct": "47.60" },
+        { "name": "Rosemary Menkens", "party": "Nationals", "votes": 10104, "pct": "48.14", "swing": "", "elected": true, "order": null, "finalVotes": 10589, "finalPct": "52.40" },
+        { "name": "Amanda Nickson", "party": "Family First", "votes": 852, "pct": "4.06", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Anja Light", "party": "Greens", "votes": 863, "pct": "4.11", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Burleigh", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 32595, "formal": 27931, "informal": 642, "turnout": 28573, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district13.html",
+      "candidates": [
+        { "name": "Christine Smith", "party": "Labor", "votes": 14651, "pct": "52.45", "swing": "", "elected": true, "order": null, "finalVotes": 15501, "finalPct": "58.33" },
+        { "name": "Michael Hart", "party": "Liberal", "votes": 10537, "pct": "37.73", "swing": "", "elected": false, "order": null, "finalVotes": 11072, "finalPct": "41.67" },
+        { "name": "Mike Beale", "party": "Greens", "votes": 2743, "pct": "9.82", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Burnett", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27973, "formal": 25132, "informal": 692, "turnout": 25824, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district14.html",
+      "candidates": [
+        { "name": "Rob Messenger", "party": "Nationals", "votes": 14469, "pct": "57.57", "swing": "", "elected": true, "order": null, "finalVotes": 14469, "finalPct": "57.57" },
+        { "name": "Denise Williams", "party": "Labor", "votes": 10663, "pct": "42.43", "swing": "", "elected": false, "order": null, "finalVotes": 10663, "finalPct": "42.43" }
+      ] },
+    { "electorate": "Cairns", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 25720, "formal": 21538, "informal": 567, "turnout": 22105, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district15.html",
+      "candidates": [
+        { "name": "Wendy Richardson", "party": "Liberal", "votes": 7260, "pct": "33.71", "swing": "", "elected": false, "order": null, "finalVotes": 8465, "finalPct": "41.93" },
+        { "name": "Michael Mansfield", "party": "Independent", "votes": 1753, "pct": "8.14", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Desley Boyle", "party": "Labor", "votes": 10598, "pct": "49.21", "swing": "", "elected": true, "order": null, "finalVotes": 11724, "finalPct": "58.07" },
+        { "name": "Peter Graham Sandercock", "party": "Independent", "votes": 180, "pct": "0.84", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Steven Nowakowski", "party": "Greens", "votes": 1747, "pct": "8.11", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Callide", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26250, "formal": 23549, "informal": 597, "turnout": 24146, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district16.html",
+      "candidates": [
+        { "name": "Mikey Oliver", "party": "Labor", "votes": 6527, "pct": "27.72", "swing": "", "elected": false, "order": null, "finalVotes": 6527, "finalPct": "27.72" },
+        { "name": "Jeff Seeney", "party": "Nationals", "votes": 17022, "pct": "72.28", "swing": "", "elected": true, "order": null, "finalVotes": 17022, "finalPct": "72.28" }
+      ] },
+    { "electorate": "Caloundra", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 30892, "formal": 27646, "informal": 528, "turnout": 28174, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district17.html",
+      "candidates": [
+        { "name": "Mark F. McArdle", "party": "Liberal", "votes": 13638, "pct": "49.33", "swing": "", "elected": true, "order": null, "finalVotes": 14280, "finalPct": "54.45" },
+        { "name": "Tony Moor", "party": "Labor", "votes": 11133, "pct": "40.27", "swing": "", "elected": false, "order": null, "finalVotes": 11947, "finalPct": "45.55" },
+        { "name": "Dave Norris", "party": "Greens", "votes": 2875, "pct": "10.40", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Capalaba", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27064, "formal": 24429, "informal": 600, "turnout": 25029, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district18.html",
+      "candidates": [
+        { "name": "Michael Choi", "party": "Labor", "votes": 14447, "pct": "59.14", "swing": "", "elected": true, "order": null, "finalVotes": 15299, "finalPct": "66.17" },
+        { "name": "Greg Thomas", "party": "Greens", "votes": 2775, "pct": "11.36", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Trish Symons", "party": "Liberal", "votes": 7207, "pct": "29.50", "swing": "", "elected": false, "order": null, "finalVotes": 7821, "finalPct": "33.83" }
+      ] },
+    { "electorate": "Charters Towers", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 18519, "formal": 16604, "informal": 240, "turnout": 16844, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district19.html",
+      "candidates": [
+        { "name": "Bruce Scott", "party": "Labor", "votes": 6468, "pct": "38.95", "swing": "", "elected": false, "order": null, "finalVotes": 6468, "finalPct": "38.95" },
+        { "name": "Shane Knuth", "party": "Nationals", "votes": 10136, "pct": "61.05", "swing": "", "elected": true, "order": null, "finalVotes": 10136, "finalPct": "61.05" }
+      ] },
+    { "electorate": "Chatsworth", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 30491, "formal": 28000, "informal": 471, "turnout": 28471, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district20.html",
+      "candidates": [
+        { "name": "Michael Caltabiano", "party": "Liberal", "votes": 12909, "pct": "46.10", "swing": "", "elected": false, "order": null, "finalVotes": 13382, "finalPct": "49.22" },
+        { "name": "Elissa Jenkins", "party": "Greens", "votes": 2349, "pct": "8.39", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Chris Bombolas", "party": "Labor", "votes": 12742, "pct": "45.51", "swing": "", "elected": true, "order": null, "finalVotes": 13807, "finalPct": "50.78" }
+      ] },
+    { "electorate": "Clayfield", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26773, "formal": 23492, "informal": 357, "turnout": 23849, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district21.html",
+      "candidates": [
+        { "name": "Justin N. Wells", "party": "Greens", "votes": 2419, "pct": "10.30", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Brad Gradwell", "party": "Independent", "votes": 720, "pct": "3.06", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Erik Olaf Eriksen", "party": "Independent", "votes": 171, "pct": "0.73", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Liddy Clark", "party": "Labor", "votes": 9335, "pct": "39.74", "swing": "", "elected": false, "order": null, "finalVotes": 10806, "finalPct": "48.33" },
+        { "name": "Tim Nicholls", "party": "Liberal", "votes": 10847, "pct": "46.17", "swing": "", "elected": true, "order": null, "finalVotes": 11553, "finalPct": "51.67" }
+      ] },
+    { "electorate": "Cleveland", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 28160, "formal": 25347, "informal": 467, "turnout": 25814, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district22.html",
+      "candidates": [
+        { "name": "Robyn Thomas", "party": "Greens", "votes": 2218, "pct": "8.75", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Andrew Trim", "party": "Liberal", "votes": 10545, "pct": "41.60", "swing": "", "elected": false, "order": null, "finalVotes": 11593, "finalPct": "49.46" },
+        { "name": "Shane Boese", "party": "Independent", "votes": 1830, "pct": "7.22", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Phil Weightman", "party": "Labor", "votes": 10754, "pct": "42.43", "swing": "", "elected": true, "order": null, "finalVotes": 11846, "finalPct": "50.54" }
+      ] },
+    { "electorate": "Cook", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 21008, "formal": 16973, "informal": 334, "turnout": 17307, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district23.html",
+      "candidates": [
+        { "name": "Jason O'Brien", "party": "Labor", "votes": 9806, "pct": "57.77", "swing": "", "elected": true, "order": null, "finalVotes": 10661, "finalPct": "65.13" },
+        { "name": "Neville St. John-Wood", "party": "Greens", "votes": 1767, "pct": "10.41", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Scott", "party": "Nationals", "votes": 5400, "pct": "31.82", "swing": "", "elected": false, "order": null, "finalVotes": 5709, "finalPct": "34.87" }
+      ] },
+    { "electorate": "Cunningham", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27384, "formal": 24866, "informal": 367, "turnout": 25233, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district24.html",
+      "candidates": [
+        { "name": "Stuart Copeland", "party": "Nationals", "votes": 14189, "pct": "57.06", "swing": "", "elected": true, "order": null, "finalVotes": 15500, "finalPct": "66.43" },
+        { "name": "Nick Holliday", "party": "Labor", "votes": 7027, "pct": "28.26", "swing": "", "elected": false, "order": null, "finalVotes": 7833, "finalPct": "33.57" },
+        { "name": "Peter Charles Findlay", "party": "Family First", "votes": 2351, "pct": "9.45", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Rian Muller", "party": "Greens", "votes": 1299, "pct": "5.22", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Currumbin", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 30025, "formal": 26080, "informal": 531, "turnout": 26611, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district25.html",
+      "candidates": [
+        { "name": "Inge Light", "party": "Greens", "votes": 2461, "pct": "9.44", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jann Stuckey", "party": "Liberal", "votes": 12480, "pct": "47.85", "swing": "", "elected": true, "order": null, "finalVotes": 13058, "finalPct": "52.22" },
+        { "name": "Michael Riordan", "party": "Labor", "votes": 11139, "pct": "42.71", "swing": "", "elected": false, "order": null, "finalVotes": 11949, "finalPct": "47.78" }
+      ] },
+    { "electorate": "Darling Downs", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 25577, "formal": 23317, "informal": 490, "turnout": 23807, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district26.html",
+      "candidates": [
+        { "name": "David Nelson", "party": "Labor", "votes": 6161, "pct": "26.42", "swing": "", "elected": false, "order": null, "finalVotes": 6794, "finalPct": "30.86" },
+        { "name": "Ray Hopper", "party": "Nationals", "votes": 13883, "pct": "59.54", "swing": "", "elected": true, "order": null, "finalVotes": 15218, "finalPct": "69.14" },
+        { "name": "David Totenhofer", "party": "Family First", "votes": 3273, "pct": "14.04", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Everton", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 28353, "formal": 25731, "informal": 415, "turnout": 26146, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district27.html",
+      "candidates": [
+        { "name": "Bruce Hallett", "party": "Greens", "votes": 2015, "pct": "7.83", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Dale Shuttleworth", "party": "Family First", "votes": 1823, "pct": "7.08", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ken King", "party": "Liberal", "votes": 8511, "pct": "33.08", "swing": "", "elected": false, "order": null, "finalVotes": 9549, "finalPct": "39.85" },
+        { "name": "Rod Welford", "party": "Labor", "votes": 13382, "pct": "52.01", "swing": "", "elected": true, "order": null, "finalVotes": 14413, "finalPct": "60.15" }
+      ] },
+    { "electorate": "Ferny Grove", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 30706, "formal": 27952, "informal": 456, "turnout": 28408, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district28.html",
+      "candidates": [
+        { "name": "Mark A White", "party": "Family First", "votes": 1991, "pct": "7.12", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Di Clark", "party": "Greens", "votes": 3236, "pct": "11.58", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Geoff Wilson", "party": "Labor", "votes": 14378, "pct": "51.44", "swing": "", "elected": true, "order": null, "finalVotes": 16256, "finalPct": "62.07" },
+        { "name": "James Petterson", "party": "Liberal", "votes": 8347, "pct": "29.86", "swing": "", "elected": false, "order": null, "finalVotes": 9932, "finalPct": "37.93" }
+      ] },
+    { "electorate": "Fitzroy", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 23612, "formal": 21297, "informal": 348, "turnout": 21645, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district29.html",
+      "candidates": [
+        { "name": "John Engwicht", "party": "Nationals", "votes": 6639, "pct": "31.17", "swing": "", "elected": false, "order": null, "finalVotes": 6992, "finalPct": "33.60" },
+        { "name": "Jim Pearce", "party": "Labor", "votes": 13617, "pct": "63.94", "swing": "", "elected": true, "order": null, "finalVotes": 13817, "finalPct": "66.40" },
+        { "name": "David Foster", "party": "Independent", "votes": 1041, "pct": "4.89", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Gaven", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 32424, "formal": 28483, "informal": 941, "turnout": 29424, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district30.html",
+      "candidates": [
+        { "name": "Alex Douglas", "party": "Nationals", "votes": 12223, "pct": "42.91", "swing": "", "elected": false, "order": null, "finalVotes": 12642, "finalPct": "46.91" },
+        { "name": "Phil Gray", "party": "Labor", "votes": 13715, "pct": "48.15", "swing": "", "elected": true, "order": null, "finalVotes": 14308, "finalPct": "53.09" },
+        { "name": "Glen Ryman", "party": "Greens", "votes": 2545, "pct": "8.94", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Gladstone", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 28208, "formal": 25767, "informal": 293, "turnout": 26060, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district31.html",
+      "candidates": [
+        { "name": "John Todd", "party": "Nationals", "votes": 1596, "pct": "6.19", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "(CT) Chris Trevor", "party": "Labor", "votes": 11956, "pct": "46.40", "swing": "", "elected": false, "order": null, "finalVotes": 12108, "finalPct": "48.01" },
+        { "name": "Liz Cunningham", "party": "Independent", "votes": 12215, "pct": "47.41", "swing": "", "elected": true, "order": null, "finalVotes": 13112, "finalPct": "51.99" }
+      ] },
+    { "electorate": "Glass House", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 31036, "formal": 27742, "informal": 657, "turnout": 28399, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district32.html",
+      "candidates": [
+        { "name": "Roger Callen", "party": "Greens", "votes": 2966, "pct": "10.69", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Carolyn Male", "party": "Labor", "votes": 13418, "pct": "48.37", "swing": "", "elected": true, "order": null, "finalVotes": 14830, "finalPct": "57.68" },
+        { "name": "Ken Piva", "party": "Nationals", "votes": 9834, "pct": "35.45", "swing": "", "elected": false, "order": null, "finalVotes": 10880, "finalPct": "42.32" },
+        { "name": "Justin Blowes", "party": "Family First", "votes": 1524, "pct": "5.49", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Greenslopes", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27689, "formal": 24614, "informal": 407, "turnout": 25021, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district33.html",
+      "candidates": [
+        { "name": "Darryl Rosin", "party": "Greens", "votes": 3108, "pct": "12.63", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Gary Fenlon", "party": "Labor", "votes": 12349, "pct": "50.17", "swing": "", "elected": true, "order": null, "finalVotes": 13601, "finalPct": "60.11" },
+        { "name": "Warren Simondson", "party": "Independent", "votes": 670, "pct": "2.72", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Melina Morgan", "party": "Liberal", "votes": 8487, "pct": "34.48", "swing": "", "elected": false, "order": null, "finalVotes": 9027, "finalPct": "39.89" }
+      ] },
+    { "electorate": "Gregory", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 18755, "formal": 16828, "informal": 245, "turnout": 17073, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district34.html",
+      "candidates": [
+        { "name": "Vaughan Johnson", "party": "Nationals", "votes": 10105, "pct": "60.05", "swing": "", "elected": true, "order": null, "finalVotes": 10767, "finalPct": "67.96" },
+        { "name": "Ross Grierson", "party": "Family First", "votes": 1102, "pct": "6.55", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Shane Guley", "party": "Labor", "votes": 4691, "pct": "27.88", "swing": "", "elected": false, "order": null, "finalVotes": 5076, "finalPct": "32.04" },
+        { "name": "Julie-Anne Evans", "party": "Independent", "votes": 930, "pct": "5.53", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Gympie", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 31341, "formal": 28374, "informal": 543, "turnout": 28917, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district35.html",
+      "candidates": [
+        { "name": "Elisa Roberts", "party": "Independent", "votes": 2393, "pct": "8.43", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Beryl J Spencer", "party": "Family First", "votes": 2317, "pct": "8.17", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jon Persley", "party": "Labor", "votes": 3508, "pct": "12.36", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "David Gibson", "party": "Nationals", "votes": 13054, "pct": "46.01", "swing": "", "elected": true, "order": null, "finalVotes": 15469, "finalPct": "68.24" },
+        { "name": "Paul Walter Marshall", "party": "Greens", "votes": 2598, "pct": "9.16", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Greg Houghton", "party": "One Nation", "votes": 647, "pct": "2.28", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Rae Gate", "party": "Independent", "votes": 3857, "pct": "13.59", "swing": "", "elected": false, "order": null, "finalVotes": 7199, "finalPct": "31.76" }
+      ] },
+    { "electorate": "Hervey Bay", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 30715, "formal": 27628, "informal": 720, "turnout": 28348, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district36.html",
+      "candidates": [
+        { "name": "Andrew McNamara", "party": "Labor", "votes": 11438, "pct": "41.40", "swing": "", "elected": true, "order": null, "finalVotes": 12669, "finalPct": "51.79" },
+        { "name": "Peter Schuback", "party": "Independent", "votes": 1607, "pct": "5.82", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jan Rohozinski", "party": "Nationals", "votes": 10198, "pct": "36.91", "swing": "", "elected": false, "order": null, "finalVotes": 11794, "finalPct": "48.21" },
+        { "name": "Matt Stevenson", "party": "Greens", "votes": 1913, "pct": "6.92", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Elizabeth Benson-Stott", "party": "Family First", "votes": 2472, "pct": "8.95", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Hinchinbrook", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 22594, "formal": 20117, "informal": 509, "turnout": 20626, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district37.html",
+      "candidates": [
+        { "name": "Fay McKenzie", "party": "Greens", "votes": 1293, "pct": "6.43", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Andrew Cripps", "party": "Nationals", "votes": 10146, "pct": "50.43", "swing": "", "elected": true, "order": null, "finalVotes": 10465, "finalPct": "53.69" },
+        { "name": "Steve Kilburn", "party": "Labor", "votes": 8678, "pct": "43.14", "swing": "", "elected": false, "order": null, "finalVotes": 9026, "finalPct": "46.31" }
+      ] },
+    { "electorate": "Inala", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 25049, "formal": 22302, "informal": 568, "turnout": 22870, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district38.html",
+      "candidates": [
+        { "name": "Bob East", "party": "Greens", "votes": 2327, "pct": "10.43", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Annastacia Palaszczuk", "party": "Labor", "votes": 15417, "pct": "69.13", "swing": "", "elected": true, "order": null, "finalVotes": 16223, "finalPct": "76.34" },
+        { "name": "Peter Matic", "party": "Liberal", "votes": 4558, "pct": "20.44", "swing": "", "elected": false, "order": null, "finalVotes": 5028, "finalPct": "23.66" }
+      ] },
+    { "electorate": "Indooroopilly", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26383, "formal": 23257, "informal": 314, "turnout": 23571, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district39.html",
+      "candidates": [
+        { "name": "Judy Petroeschevsky", "party": "Greens", "votes": 3979, "pct": "17.11", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ronan Lee", "party": "Labor", "votes": 9410, "pct": "40.46", "swing": "", "elected": true, "order": null, "finalVotes": 11684, "finalPct": "52.43" },
+        { "name": "Peter Turner", "party": "Liberal", "votes": 9868, "pct": "42.43", "swing": "", "elected": false, "order": null, "finalVotes": 10601, "finalPct": "47.57" }
+      ] },
+    { "electorate": "Ipswich", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26751, "formal": 24225, "informal": 518, "turnout": 24743, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district40.html",
+      "candidates": [
+        { "name": "Simon Pointer", "party": "Liberal", "votes": 6223, "pct": "25.69", "swing": "", "elected": false, "order": null, "finalVotes": 6600, "finalPct": "28.38" },
+        { "name": "Rachel Nolan", "party": "Labor", "votes": 16033, "pct": "66.18", "swing": "", "elected": true, "order": null, "finalVotes": 16653, "finalPct": "71.62" },
+        { "name": "Rob Speirs", "party": "Greens", "votes": 1969, "pct": "8.13", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Ipswich West", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26635, "formal": 23996, "informal": 610, "turnout": 24606, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district41.html",
+      "candidates": [
+        { "name": "Bill Livermore", "party": "Greens", "votes": 1694, "pct": "7.06", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Wayne Wendt", "party": "Labor", "votes": 13073, "pct": "54.48", "swing": "", "elected": true, "order": null, "finalVotes": 14005, "finalPct": "63.11" },
+        { "name": "Sean Choat", "party": "Liberal", "votes": 7410, "pct": "30.88", "swing": "", "elected": false, "order": null, "finalVotes": 8185, "finalPct": "36.89" },
+        { "name": "Barbara Brown", "party": "Family First", "votes": 1379, "pct": "5.75", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Brian David Branch", "party": "Independent", "votes": 440, "pct": "1.83", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Kallangur", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 30061, "formal": 26978, "informal": 772, "turnout": 27750, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district42.html",
+      "candidates": [
+        { "name": "Rachel Doherty", "party": "Greens", "votes": 3266, "pct": "12.11", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Fiona Brydon", "party": "Nationals", "votes": 9203, "pct": "34.11", "swing": "", "elected": false, "order": null, "finalVotes": 10042, "finalPct": "39.67" },
+        { "name": "Ken Hayward", "party": "Labor", "votes": 14509, "pct": "53.78", "swing": "", "elected": true, "order": null, "finalVotes": 15269, "finalPct": "60.33" }
+      ] },
+    { "electorate": "Kawana", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34323, "formal": 30424, "informal": 633, "turnout": 31057, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district43.html",
+      "candidates": [
+        { "name": "Chris Cummins", "party": "Labor", "votes": 11755, "pct": "38.64", "swing": "", "elected": false, "order": null, "finalVotes": 12785, "finalPct": "44.32" },
+        { "name": "Lindsay Holt", "party": "Greens", "votes": 3485, "pct": "11.45", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Steve Dickson", "party": "Liberal", "votes": 15184, "pct": "49.91", "swing": "", "elected": true, "order": null, "finalVotes": 16061, "finalPct": "55.68" }
+      ] },
+    { "electorate": "Keppel", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27040, "formal": 24547, "informal": 441, "turnout": 24988, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district44.html",
+      "candidates": [
+        { "name": "Mary Carroll", "party": "Nationals", "votes": 8905, "pct": "36.28", "swing": "", "elected": false, "order": null, "finalVotes": 9797, "finalPct": "42.81" },
+        { "name": "Valle Checa", "party": "Independent", "votes": 96, "pct": "0.39", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Judy Canales", "party": "Independent", "votes": 123, "pct": "0.50", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Draper", "party": "Independent", "votes": 243, "pct": "0.99", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Paul A. Hoolihan", "party": "Labor", "votes": 12305, "pct": "50.13", "swing": "", "elected": true, "order": null, "finalVotes": 13088, "finalPct": "57.19" },
+        { "name": "John McKeon", "party": "Greens", "votes": 764, "pct": "3.11", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Scott Kilpatrick", "party": "Family First", "votes": 2111, "pct": "8.60", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Kurwongbah", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34374, "formal": 31334, "informal": 630, "turnout": 31964, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district45.html",
+      "candidates": [
+        { "name": "Terry Orreal", "party": "Nationals", "votes": 10686, "pct": "34.10", "swing": "", "elected": false, "order": null, "finalVotes": 11341, "finalPct": "37.64" },
+        { "name": "Linda Lavarch", "party": "Labor", "votes": 17699, "pct": "56.48", "swing": "", "elected": true, "order": null, "finalVotes": 18791, "finalPct": "62.36" },
+        { "name": "Terry Francis Jones", "party": "Greens", "votes": 2949, "pct": "9.41", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Lockyer", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 29364, "formal": 26616, "informal": 606, "turnout": 27222, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district46.html",
+      "candidates": [
+        { "name": "Helen Muller", "party": "Family First", "votes": 2138, "pct": "8.03", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Luc Muller", "party": "Greens", "votes": 1620, "pct": "6.09", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John Kelly", "party": "Labor", "votes": 11037, "pct": "41.47", "swing": "", "elected": false, "order": null, "finalVotes": 11989, "finalPct": "48.26" },
+        { "name": "Ian Rickuss", "party": "Nationals", "votes": 11821, "pct": "44.41", "swing": "", "elected": true, "order": null, "finalVotes": 12855, "finalPct": "51.74" }
+      ] },
+    { "electorate": "Logan", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27510, "formal": 24205, "informal": 771, "turnout": 24976, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district47.html",
+      "candidates": [
+        { "name": "Jessica Brown", "party": "Greens", "votes": 2174, "pct": "8.98", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John Mickel", "party": "Labor", "votes": 15456, "pct": "63.85", "swing": "", "elected": true, "order": null, "finalVotes": 16508, "finalPct": "73.90" },
+        { "name": "Robert Prinzen-Wood", "party": "Family First", "votes": 1521, "pct": "6.28", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Belinda Goodwin", "party": "Nationals", "votes": 5054, "pct": "20.88", "swing": "", "elected": false, "order": null, "finalVotes": 5829, "finalPct": "26.10" }
+      ] },
+    { "electorate": "Lytton", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26967, "formal": 24282, "informal": 514, "turnout": 24796, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district48.html",
+      "candidates": [
+        { "name": "David Michael Wyatt", "party": "Greens", "votes": 2992, "pct": "12.32", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Amanda Wiklund", "party": "Liberal", "votes": 6892, "pct": "28.38", "swing": "", "elected": false, "order": null, "finalVotes": 7633, "finalPct": "33.15" },
+        { "name": "Paul Lucas", "party": "Labor", "votes": 14398, "pct": "59.29", "swing": "", "elected": true, "order": null, "finalVotes": 15390, "finalPct": "66.85" }
+      ] },
+    { "electorate": "Mackay", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 28004, "formal": 24580, "informal": 677, "turnout": 25257, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district49.html",
+      "candidates": [
+        { "name": "Archie Julien", "party": "Independent", "votes": 850, "pct": "3.46", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Craig Joy", "party": "Nationals", "votes": 6990, "pct": "28.44", "swing": "", "elected": false, "order": null, "finalVotes": 7520, "finalPct": "32.38" },
+        { "name": "Tim Mulherin", "party": "Labor", "votes": 15208, "pct": "61.87", "swing": "", "elected": true, "order": null, "finalVotes": 15707, "finalPct": "67.62" },
+        { "name": "Michele Graham", "party": "Greens", "votes": 1532, "pct": "6.23", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Mansfield", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27836, "formal": 25020, "informal": 466, "turnout": 25486, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district50.html",
+      "candidates": [
+        { "name": "Glen Ryan", "party": "Liberal", "votes": 8980, "pct": "35.89", "swing": "", "elected": false, "order": null, "finalVotes": 9992, "finalPct": "42.27" },
+        { "name": "Phil Reeves", "party": "Labor", "votes": 12581, "pct": "50.28", "swing": "", "elected": true, "order": null, "finalVotes": 13645, "finalPct": "57.73" },
+        { "name": "Geoff Grounds", "party": "Family First", "votes": 1576, "pct": "6.30", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Gary McMahon", "party": "Greens", "votes": 1883, "pct": "7.53", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Maroochydore", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 30121, "formal": 26091, "informal": 489, "turnout": 26580, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district51.html",
+      "candidates": [
+        { "name": "Fiona Simpson", "party": "Nationals", "votes": 14161, "pct": "54.28", "swing": "", "elected": true, "order": null, "finalVotes": 15066, "finalPct": "60.68" },
+        { "name": "K.C. Robinson", "party": "Greens", "votes": 2604, "pct": "9.98", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Debbie Blumel", "party": "Labor", "votes": 8747, "pct": "33.52", "swing": "", "elected": false, "order": null, "finalVotes": 9764, "finalPct": "39.32" },
+        { "name": "Max Phillips", "party": "Independent", "votes": 579, "pct": "2.22", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Maryborough", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 28228, "formal": 25694, "informal": 502, "turnout": 26196, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district52.html",
+      "candidates": [
+        { "name": "Chris Foley", "party": "Independent", "votes": 17888, "pct": "69.62", "swing": "", "elected": true, "order": null, "finalVotes": 20044, "finalPct": "82.73" },
+        { "name": "Steve Walker", "party": "Greens", "votes": 1387, "pct": "5.40", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Allen", "party": "Labor", "votes": 3839, "pct": "14.94", "swing": "", "elected": false, "order": null, "finalVotes": 4184, "finalPct": "17.27" },
+        { "name": "Damien Tessmann", "party": "Nationals", "votes": 2580, "pct": "10.04", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Mirani", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26179, "formal": 23763, "informal": 437, "turnout": 24200, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district53.html",
+      "candidates": [
+        { "name": "Rob Robinson", "party": "Independent", "votes": 1847, "pct": "7.77", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ted Malone", "party": "Nationals", "votes": 12399, "pct": "52.18", "swing": "", "elected": true, "order": null, "finalVotes": 13001, "finalPct": "56.47" },
+        { "name": "Deb Green", "party": "Labor", "votes": 9517, "pct": "40.05", "swing": "", "elected": false, "order": null, "finalVotes": 10020, "finalPct": "43.53" }
+      ] },
+    { "electorate": "Moggill", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 28931, "formal": 26109, "informal": 364, "turnout": 26473, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district54.html",
+      "candidates": [
+        { "name": "Geoff Munck", "party": "Greens", "votes": 4510, "pct": "17.27", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Lisa Rayner", "party": "Labor", "votes": 8362, "pct": "32.03", "swing": "", "elected": false, "order": null, "finalVotes": 10376, "finalPct": "42.05" },
+        { "name": "Bruce Flegg", "party": "Liberal", "votes": 13237, "pct": "50.70", "swing": "", "elected": true, "order": null, "finalVotes": 14299, "finalPct": "57.95" }
+      ] },
+    { "electorate": "Mount Coot-tha", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27851, "formal": 23757, "informal": 345, "turnout": 24102, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district55.html",
+      "candidates": [
+        { "name": "Andrew Fraser", "party": "Labor", "votes": 10691, "pct": "45.00", "swing": "", "elected": true, "order": null, "finalVotes": 13313, "finalPct": "60.45" },
+        { "name": "Juanita Wheeler", "party": "Greens", "votes": 5163, "pct": "21.73", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "James Mackay", "party": "Liberal", "votes": 7903, "pct": "33.27", "swing": "", "elected": false, "order": null, "finalVotes": 8709, "finalPct": "39.55" }
+      ] },
+    { "electorate": "Mount Gravatt", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26426, "formal": 23244, "informal": 443, "turnout": 23687, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district56.html",
+      "candidates": [
+        { "name": "J. F. Barnes", "party": "Independent", "votes": 319, "pct": "1.37", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Matthew Darragh", "party": "Family First", "votes": 956, "pct": "4.11", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Daniel Crute", "party": "Greens", "votes": 1710, "pct": "7.36", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Judy Spence", "party": "Labor", "votes": 12742, "pct": "54.82", "swing": "", "elected": true, "order": null, "finalVotes": 13852, "finalPct": "62.88" },
+        { "name": "Nick Monsour", "party": "Liberal", "votes": 7517, "pct": "32.34", "swing": "", "elected": false, "order": null, "finalVotes": 8179, "finalPct": "37.12" }
+      ] },
+    { "electorate": "Mount Isa", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 16428, "formal": 13633, "informal": 272, "turnout": 13905, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district57.html",
+      "candidates": [
+        { "name": "Roy Collins", "party": "Nationals", "votes": 4384, "pct": "32.16", "swing": "", "elected": false, "order": null, "finalVotes": 4939, "finalPct": "37.72" },
+        { "name": "Merlin Manners", "party": "Family First", "votes": 1544, "pct": "11.33", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Betty Kiernan", "party": "Labor", "votes": 7705, "pct": "56.52", "swing": "", "elected": true, "order": null, "finalVotes": 8156, "finalPct": "62.28" }
+      ] },
+    { "electorate": "Mount Ommaney", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27800, "formal": 24579, "informal": 433, "turnout": 25012, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district58.html",
+      "candidates": [
+        { "name": "Bob Harper", "party": "Liberal", "votes": 8950, "pct": "36.41", "swing": "", "elected": false, "order": null, "finalVotes": 9508, "finalPct": "39.80" },
+        { "name": "Jos Hall", "party": "Greens", "votes": 2742, "pct": "11.16", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Julie Attwood", "party": "Labor", "votes": 12887, "pct": "52.43", "swing": "", "elected": true, "order": null, "finalVotes": 14384, "finalPct": "60.20" }
+      ] },
+    { "electorate": "Mudgeeraba", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 29903, "formal": 26005, "informal": 664, "turnout": 26669, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district59.html",
+      "candidates": [
+        { "name": "James Tayler", "party": "Family First", "votes": 1728, "pct": "6.64", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Gary Pead", "party": "Greens", "votes": 1890, "pct": "7.27", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Dianne Reilly", "party": "Labor", "votes": 11724, "pct": "45.08", "swing": "", "elected": true, "order": null, "finalVotes": 12941, "finalPct": "52.93" },
+        { "name": "Ros Bates", "party": "Liberal", "votes": 10663, "pct": "41.00", "swing": "", "elected": false, "order": null, "finalVotes": 11506, "finalPct": "47.07" }
+      ] },
+    { "electorate": "Mulgrave", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26878, "formal": 23499, "informal": 582, "turnout": 24081, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district60.html",
+      "candidates": [
+        { "name": "Krista Dunford", "party": "Nationals", "votes": 9418, "pct": "40.08", "swing": "", "elected": false, "order": null, "finalVotes": 9418, "finalPct": "40.08" },
+        { "name": "Warren Pitt", "party": "Labor", "votes": 14081, "pct": "59.92", "swing": "", "elected": true, "order": null, "finalVotes": 14081, "finalPct": "59.92" }
+      ] },
+    { "electorate": "Mundingburra", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27965, "formal": 24375, "informal": 582, "turnout": 24957, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district61.html",
+      "candidates": [
+        { "name": "Mick Reilly", "party": "Liberal", "votes": 8711, "pct": "35.74", "swing": "", "elected": false, "order": null, "finalVotes": 9196, "finalPct": "39.46" },
+        { "name": "Jenny Stirling", "party": "Greens", "votes": 2343, "pct": "9.61", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Lindy Nelson-Carr", "party": "Labor", "votes": 13321, "pct": "54.65", "swing": "", "elected": true, "order": null, "finalVotes": 14109, "finalPct": "60.54" }
+      ] },
+    { "electorate": "Murrumba", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 34580, "formal": 30861, "informal": 750, "turnout": 31611, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district62.html",
+      "candidates": [
+        { "name": "Reg Gulley", "party": "Liberal", "votes": 10075, "pct": "32.65", "swing": "", "elected": false, "order": null, "finalVotes": 11114, "finalPct": "38.42" },
+        { "name": "Terry Shaw", "party": "Independent", "votes": 2307, "pct": "7.48", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Dean Wells", "party": "Labor", "votes": 16646, "pct": "53.94", "swing": "", "elected": true, "order": null, "finalVotes": 17811, "finalPct": "61.58" },
+        { "name": "Michael Jeffrey", "party": "Greens", "votes": 1833, "pct": "5.94", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Nanango", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24679, "formal": 22367, "informal": 355, "turnout": 22722, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district63.html",
+      "candidates": [
+        { "name": "John Bjelke-Petersen", "party": "Nationals", "votes": 8895, "pct": "39.77", "swing": "", "elected": false, "order": null, "finalVotes": 9323, "finalPct": "45.76" },
+        { "name": "Trevor Neil Dent", "party": "Family First", "votes": 513, "pct": "2.29", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Dorothy (Dolly) Pratt", "party": "Independent", "votes": 9721, "pct": "43.46", "swing": "", "elected": true, "order": null, "finalVotes": 11051, "finalPct": "54.24" },
+        { "name": "Mark Whittaker", "party": "Labor", "votes": 3238, "pct": "14.48", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Nicklin", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 30190, "formal": 26917, "informal": 415, "turnout": 27332, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district64.html",
+      "candidates": [
+        { "name": "Steve Morrison", "party": "Nationals", "votes": 5585, "pct": "20.75", "swing": "", "elected": false, "order": null, "finalVotes": 6007, "finalPct": "24.92" },
+        { "name": "Katherine Webb", "party": "Greens", "votes": 1836, "pct": "6.82", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter William Wellington", "party": "Independent", "votes": 16067, "pct": "59.69", "swing": "", "elected": true, "order": null, "finalVotes": 18097, "finalPct": "75.08" },
+        { "name": "Matt Rocks", "party": "Labor", "votes": 3429, "pct": "12.74", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Noosa", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 33264, "formal": 29087, "informal": 537, "turnout": 29624, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district65.html",
+      "candidates": [
+        { "name": "John Burton Chapman", "party": "Family First", "votes": 1191, "pct": "4.09", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jennie Harvie", "party": "Greens", "votes": 2771, "pct": "9.53", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John O'Connor", "party": "Labor", "votes": 6922, "pct": "23.80", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John Philip Rivett", "party": "Independent", "votes": 262, "pct": "0.90", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Cate Molloy", "party": "Independent", "votes": 6819, "pct": "23.44", "swing": "", "elected": false, "order": null, "finalVotes": 9557, "finalPct": "43.68" },
+        { "name": "Glen Elmes", "party": "Liberal", "votes": 11122, "pct": "38.24", "swing": "", "elected": true, "order": null, "finalVotes": 12324, "finalPct": "56.32" }
+      ] },
+    { "electorate": "Nudgee", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26880, "formal": 24102, "informal": 494, "turnout": 24596, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district66.html",
+      "candidates": [
+        { "name": "Max Swanson", "party": "Liberal", "votes": 6754, "pct": "28.02", "swing": "", "elected": false, "order": null, "finalVotes": 7294, "finalPct": "31.66" },
+        { "name": "Noel Clothier", "party": "Greens", "votes": 2497, "pct": "10.36", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Neil Roberts", "party": "Labor", "votes": 14851, "pct": "61.62", "swing": "", "elected": true, "order": null, "finalVotes": 15744, "finalPct": "68.34" }
+      ] },
+    { "electorate": "Pumicestone", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 30449, "formal": 27338, "informal": 663, "turnout": 28001, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district67.html",
+      "candidates": [
+        { "name": "Lyn Dickinson", "party": "Greens", "votes": 2603, "pct": "9.52", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Shane Moon", "party": "Liberal", "votes": 10975, "pct": "40.15", "swing": "", "elected": false, "order": null, "finalVotes": 11630, "finalPct": "44.58" },
+        { "name": "Carryn Sullivan", "party": "Labor", "votes": 13760, "pct": "50.33", "swing": "", "elected": true, "order": null, "finalVotes": 14456, "finalPct": "55.42" }
+      ] },
+    { "electorate": "Redcliffe", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26558, "formal": 23964, "informal": 550, "turnout": 24514, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district68.html",
+      "candidates": [
+        { "name": "Lillian van Litsenburg", "party": "Labor", "votes": 11794, "pct": "49.22", "swing": "", "elected": true, "order": null, "finalVotes": 12545, "finalPct": "55.45" },
+        { "name": "Pete Johnson", "party": "Greens", "votes": 2589, "pct": "10.80", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Terry Rogers", "party": "Liberal", "votes": 9581, "pct": "39.98", "swing": "", "elected": false, "order": null, "finalVotes": 10080, "finalPct": "44.55" }
+      ] },
+    { "electorate": "Redlands", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 30272, "formal": 26991, "informal": 577, "turnout": 27568, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district69.html",
+      "candidates": [
+        { "name": "John English", "party": "Labor", "votes": 13416, "pct": "49.71", "swing": "", "elected": true, "order": null, "finalVotes": 14433, "finalPct": "56.92" },
+        { "name": "Brad Scott", "party": "Greens", "votes": 1931, "pct": "7.15", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Russell Biddle", "party": "Nationals", "votes": 9295, "pct": "34.44", "swing": "", "elected": false, "order": null, "finalVotes": 10925, "finalPct": "43.08" },
+        { "name": "John Hegarty", "party": "Independent", "votes": 2349, "pct": "8.70", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Robina", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 31895, "formal": 27085, "informal": 724, "turnout": 27809, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district70.html",
+      "candidates": [
+        { "name": "Lara Pape", "party": "Greens", "votes": 2346, "pct": "8.66", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ray Stevens", "party": "Liberal", "votes": 13082, "pct": "48.30", "swing": "", "elected": true, "order": null, "finalVotes": 13582, "finalPct": "52.53" },
+        { "name": "Liz Pommer", "party": "Labor", "votes": 11657, "pct": "43.04", "swing": "", "elected": false, "order": null, "finalVotes": 12275, "finalPct": "47.47" }
+      ] },
+    { "electorate": "Rockhampton", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24819, "formal": 22093, "informal": 546, "turnout": 22639, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district71.html",
+      "candidates": [
+        { "name": "Robert Evan Schwarten", "party": "Labor", "votes": 15581, "pct": "70.52", "swing": "", "elected": true, "order": null, "finalVotes": 15581, "finalPct": "70.52" },
+        { "name": "Robert Mills", "party": "Nationals", "votes": 6512, "pct": "29.48", "swing": "", "elected": false, "order": null, "finalVotes": 6512, "finalPct": "29.48" }
+      ] },
+    { "electorate": "Sandgate", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27371, "formal": 24595, "informal": 563, "turnout": 25158, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district72.html",
+      "candidates": [
+        { "name": "Sally Vincent", "party": "Family First", "votes": 1765, "pct": "7.18", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Vicky Darling", "party": "Labor", "votes": 13756, "pct": "55.93", "swing": "", "elected": true, "order": null, "finalVotes": 14845, "finalPct": "65.19" },
+        { "name": "Alan Boulton", "party": "Liberal", "votes": 6937, "pct": "28.20", "swing": "", "elected": false, "order": null, "finalVotes": 7927, "finalPct": "34.81" },
+        { "name": "Ronny Eaton", "party": "Independent", "votes": 321, "pct": "1.31", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Fagan", "party": "Greens", "votes": 1816, "pct": "7.38", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "South Brisbane", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 29285, "formal": 24522, "informal": 455, "turnout": 24977, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district73.html",
+      "candidates": [
+        { "name": "Anna Bligh", "party": "Labor", "votes": 12636, "pct": "51.53", "swing": "", "elected": true, "order": null, "finalVotes": 15296, "finalPct": "68.39" },
+        { "name": "Lynne Jennings", "party": "Liberal", "votes": 6212, "pct": "25.33", "swing": "", "elected": false, "order": null, "finalVotes": 7071, "finalPct": "31.61" },
+        { "name": "Derek M. Rosborough", "party": "Independent", "votes": 405, "pct": "1.65", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Gary Kane", "party": "Greens", "votes": 5269, "pct": "21.49", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Southern Downs", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 28133, "formal": 25575, "informal": 486, "turnout": 26061, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district74.html",
+      "candidates": [
+        { "name": "Andrew Myles", "party": "Labor", "votes": 7602, "pct": "29.72", "swing": "", "elected": false, "order": null, "finalVotes": 7602, "finalPct": "29.72" },
+        { "name": "Lawrence Springborg", "party": "Nationals", "votes": 17973, "pct": "70.28", "swing": "", "elected": true, "order": null, "finalVotes": 17973, "finalPct": "70.28" }
+      ] },
+    { "electorate": "Southport", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 28864, "formal": 24497, "informal": 624, "turnout": 25121, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district75.html",
+      "candidates": [
+        { "name": "Carla Brandon", "party": "Greens", "votes": 2364, "pct": "9.65", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Lawlor", "party": "Labor", "votes": 13063, "pct": "53.32", "swing": "", "elected": true, "order": null, "finalVotes": 13764, "finalPct": "59.11" },
+        { "name": "Bob Bennett", "party": "Nationals", "votes": 9070, "pct": "37.02", "swing": "", "elected": false, "order": null, "finalVotes": 9522, "finalPct": "40.89" }
+      ] },
+    { "electorate": "Springwood", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27090, "formal": 24086, "informal": 516, "turnout": 24602, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district76.html",
+      "candidates": [
+        { "name": "Lesley Alexandra Noah", "party": "Independent", "votes": 1315, "pct": "5.46", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Collins", "party": "Liberal", "votes": 9434, "pct": "39.17", "swing": "", "elected": false, "order": null, "finalVotes": 10328, "finalPct": "44.83" },
+        { "name": "Neil Cotter", "party": "Greens", "votes": 1492, "pct": "6.19", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Barbara Stone", "party": "Labor", "votes": 11845, "pct": "49.18", "swing": "", "elected": true, "order": null, "finalVotes": 12711, "finalPct": "55.17" }
+      ] },
+    { "electorate": "Stafford", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26829, "formal": 23942, "informal": 484, "turnout": 24426, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district77.html",
+      "candidates": [
+        { "name": "Stirling Hinchliffe", "party": "Labor", "votes": 13288, "pct": "55.50", "swing": "", "elected": true, "order": null, "finalVotes": 14564, "finalPct": "64.89" },
+        { "name": "Sam Clifford", "party": "Greens", "votes": 2588, "pct": "10.81", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jim Dooley", "party": "Independent", "votes": 901, "pct": "3.76", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Brad Carswell", "party": "Liberal", "votes": 7165, "pct": "29.93", "swing": "", "elected": false, "order": null, "finalVotes": 7880, "finalPct": "35.11" }
+      ] },
+    { "electorate": "Stretton", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 32075, "formal": 28308, "informal": 550, "turnout": 28858, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district78.html",
+      "candidates": [
+        { "name": "Jane Cajdler", "party": "Greens", "votes": 2510, "pct": "8.87", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Scott Furlong", "party": "Liberal", "votes": 9154, "pct": "32.34", "swing": "", "elected": false, "order": null, "finalVotes": 9728, "finalPct": "35.81" },
+        { "name": "Stephen Robertson", "party": "Labor", "votes": 16644, "pct": "58.80", "swing": "", "elected": true, "order": null, "finalVotes": 17434, "finalPct": "64.19" }
+      ] },
+    { "electorate": "Surfers Paradise", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 30198, "formal": 25266, "informal": 560, "turnout": 25826, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district79.html",
+      "candidates": [
+        { "name": "Guy Jones", "party": "Labor", "votes": 8563, "pct": "33.89", "swing": "", "elected": false, "order": null, "finalVotes": 9157, "finalPct": "38.02" },
+        { "name": "Dean Hepburn", "party": "Greens", "votes": 2220, "pct": "8.79", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John-Paul Langbroek", "party": "Liberal", "votes": 14483, "pct": "57.32", "swing": "", "elected": true, "order": null, "finalVotes": 14926, "finalPct": "61.98" }
+      ] },
+    { "electorate": "Tablelands", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24355, "formal": 21598, "informal": 395, "turnout": 21993, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district80.html",
+      "candidates": [
+        { "name": "Rosa Lee Long", "party": "One Nation", "votes": 10812, "pct": "50.06", "swing": "", "elected": true, "order": null, "finalVotes": 12721, "finalPct": "69.77" },
+        { "name": "George Adil", "party": "Nationals", "votes": 4574, "pct": "21.18", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Paul Parker", "party": "Greens", "votes": 789, "pct": "3.65", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Troy K. Howard", "party": "Family First", "votes": 567, "pct": "2.63", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Denis McKinley", "party": "Labor", "votes": 4856, "pct": "22.48", "swing": "", "elected": false, "order": null, "finalVotes": 5512, "finalPct": "30.23" }
+      ] },
+    { "electorate": "Thuringowa", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 31166, "formal": 27437, "informal": 871, "turnout": 28308, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district81.html",
+      "candidates": [
+        { "name": "Frank Reilly", "party": "Greens", "votes": 1698, "pct": "6.19", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Craig Wallace", "party": "Labor", "votes": 16613, "pct": "60.55", "swing": "", "elected": true, "order": null, "finalVotes": 17255, "finalPct": "67.01" },
+        { "name": "Bill Hankin", "party": "One Nation", "votes": 1311, "pct": "4.78", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Rod Hardacre", "party": "Nationals", "votes": 7815, "pct": "28.48", "swing": "", "elected": false, "order": null, "finalVotes": 8493, "finalPct": "32.99" }
+      ] },
+    { "electorate": "Toowoomba North", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 25632, "formal": 23265, "informal": 358, "turnout": 23623, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district82.html",
+      "candidates": [
+        { "name": "Greg Keane", "party": "Greens", "votes": 1206, "pct": "5.18", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Lyle Shelton", "party": "Nationals", "votes": 7899, "pct": "33.95", "swing": "", "elected": false, "order": null, "finalVotes": 8690, "finalPct": "39.59" },
+        { "name": "Archie Franz", "party": "Family First", "votes": 896, "pct": "3.85", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "George Westgarth", "party": "Independent", "votes": 890, "pct": "3.83", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Kerry Shine", "party": "Labor", "votes": 12374, "pct": "53.19", "swing": "", "elected": true, "order": null, "finalVotes": 13262, "finalPct": "60.41" }
+      ] },
+    { "electorate": "Toowoomba South", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26396, "formal": 23742, "informal": 448, "turnout": 24190, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district83.html",
+      "candidates": [
+        { "name": "Christine Tuppurainen", "party": "Greens", "votes": 1482, "pct": "6.24", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Hicks", "party": "Family First", "votes": 1596, "pct": "6.72", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Mike Horan", "party": "Nationals", "votes": 12012, "pct": "50.59", "swing": "", "elected": true, "order": null, "finalVotes": 13177, "finalPct": "59.79" },
+        { "name": "Frank Burke", "party": "Labor", "votes": 8043, "pct": "33.88", "swing": "", "elected": false, "order": null, "finalVotes": 8863, "finalPct": "40.21" },
+        { "name": "Grahame Volker", "party": "Independent", "votes": 609, "pct": "2.57", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Townsville", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26144, "formal": 22095, "informal": 526, "turnout": 22621, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district84.html",
+      "candidates": [
+        { "name": "Jessica Weber", "party": "Liberal", "votes": 7858, "pct": "35.56", "swing": "", "elected": false, "order": null, "finalVotes": 8480, "finalPct": "40.90" },
+        { "name": "Mike Reynolds", "party": "Labor", "votes": 11438, "pct": "51.77", "swing": "", "elected": true, "order": null, "finalVotes": 12255, "finalPct": "59.10" },
+        { "name": "Steve Todeschini", "party": "Independent", "votes": 1288, "pct": "5.83", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "John Boucher", "party": "Greens", "votes": 1511, "pct": "6.84", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Warrego", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 21021, "formal": 18793, "informal": 306, "turnout": 19099, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district85.html",
+      "candidates": [
+        { "name": "Ruth Golden Spencer", "party": "Independent", "votes": 946, "pct": "5.03", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Tony Kusters", "party": "Family First", "votes": 1145, "pct": "6.09", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Howard Hobbs", "party": "Nationals", "votes": 12312, "pct": "65.51", "swing": "", "elected": true, "order": null, "finalVotes": 13044, "finalPct": "73.34" },
+        { "name": "Marlene Johanson", "party": "Labor", "votes": 4390, "pct": "23.36", "swing": "", "elected": false, "order": null, "finalVotes": 4741, "finalPct": "26.66" }
+      ] },
+    { "electorate": "Waterford", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27507, "formal": 23601, "informal": 789, "turnout": 24390, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district86.html",
+      "candidates": [
+        { "name": "Tracey K Elson", "party": "Liberal", "votes": 6748, "pct": "28.59", "swing": "", "elected": false, "order": null, "finalVotes": 7441, "finalPct": "34.15" },
+        { "name": "Stan Cajdler", "party": "Greens", "votes": 1635, "pct": "6.93", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Sue Price", "party": "Independent", "votes": 1594, "pct": "6.75", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Evan Moorhead", "party": "Labor", "votes": 13624, "pct": "57.73", "swing": "", "elected": true, "order": null, "finalVotes": 14347, "finalPct": "65.85" }
+      ] },
+    { "electorate": "Whitsunday", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 26496, "formal": 23484, "informal": 429, "turnout": 23913, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district87.html",
+      "candidates": [
+        { "name": "Jan Jarratt", "party": "Labor", "votes": 11872, "pct": "50.55", "swing": "", "elected": true, "order": null, "finalVotes": 12289, "finalPct": "54.36" },
+        { "name": "Paul Joice", "party": "Nationals", "votes": 9933, "pct": "42.30", "swing": "", "elected": false, "order": null, "finalVotes": 10319, "finalPct": "45.64" },
+        { "name": "Mike Stone", "party": "Independent", "votes": 518, "pct": "2.21", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Masha Marjanovich", "party": "Greens", "votes": 1161, "pct": "4.94", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Woodridge", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 24496, "formal": 20650, "informal": 788, "turnout": 21438, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district88.html",
+      "candidates": [
+        { "name": "Sarina Patane", "party": "Liberal", "votes": 3354, "pct": "16.24", "swing": "", "elected": false, "order": null, "finalVotes": 4012, "finalPct": "21.01" },
+        { "name": "John Reddington", "party": "Greens", "votes": 1393, "pct": "6.75", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jamie Pentsa", "party": "Family First", "votes": 1646, "pct": "7.97", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Desley Scott", "party": "Labor", "votes": 14257, "pct": "69.04", "swing": "", "elected": true, "order": null, "finalVotes": 15080, "finalPct": "78.99" }
+      ] },
+    { "electorate": "Yeerongpilly", "heldOn": "2006-09-09", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 27116, "formal": 24095, "informal": 473, "turnout": 24568, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://results.ecq.qld.gov.au/elections/state/state2006/results/district89.html",
+      "candidates": [
+        { "name": "Sean McConnell", "party": "Greens", "votes": 3746, "pct": "15.55", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Rod Watson", "party": "Independent", "votes": 564, "pct": "2.34", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Simon Finn", "party": "Labor", "votes": 12445, "pct": "51.65", "swing": "", "elected": true, "order": null, "finalVotes": 14263, "finalPct": "63.75" },
+        { "name": "Marie Jackson", "party": "Liberal", "votes": 7340, "pct": "30.46", "swing": "", "elected": false, "order": null, "finalVotes": 8112, "finalPct": "36.25" }
+      ] }
+  ] }

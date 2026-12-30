@@ -1,0 +1,72 @@
+[
+  {
+    "id": "wa-2025",
+    "heldOn": "2025-03-08",
+    "seats": 59,
+    "government": "Labor",
+    "governmentKey": "alp",
+    "status": "majority",
+    "head": "Roger Cook",
+    "summary": "",
+    "twoPartyPreferred": "",
+    "nextDue": "10 March 2029",
+    "sourceUrl": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg2025",
+    "boundaries": "wa-2025",
+    "parties": [
+      { "party": "Labor", "key": "alp", "seats": 46 },
+      { "party": "Liberal", "key": "lib", "seats": 7 },
+      { "party": "Nationals", "key": "nat", "seats": 6 },
+      { "party": "Greens", "key": "grn", "seats": 0 },
+      { "party": "One Nation", "key": "onp", "seats": 0 }
+    ]
+  },
+  {
+    "id": "wa-2021",
+    "heldOn": "2021-03-13",
+    "seats": 59,
+    "electorates": 59,
+    "sourceUrl": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg2021"
+  },
+  {
+    "id": "wa-2017",
+    "heldOn": "2017-03-11",
+    "seats": 59,
+    "electorates": 59,
+    "sourceUrl": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg2017"
+  },
+  {
+    "id": "wa-2013",
+    "heldOn": "2013-03-09",
+    "seats": 59,
+    "electorates": 59,
+    "sourceUrl": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg2013"
+  },
+  {
+    "id": "wa-2008",
+    "heldOn": "2008-09-06",
+    "seats": 59,
+    "electorates": 59,
+    "sourceUrl": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg2008"
+  },
+  {
+    "id": "wa-2005",
+    "heldOn": "2005-02-26",
+    "seats": 57,
+    "electorates": 57,
+    "sourceUrl": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg2005"
+  },
+  {
+    "id": "wa-2001",
+    "heldOn": "2001-02-10",
+    "seats": 57,
+    "electorates": 57,
+    "sourceUrl": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg2001"
+  },
+  {
+    "id": "wa-1996",
+    "heldOn": "1996-12-14",
+    "seats": 57,
+    "electorates": 57,
+    "sourceUrl": "https://www.elections.wa.gov.au/elections/state/sgelection#/sg1996"
+  }
+]

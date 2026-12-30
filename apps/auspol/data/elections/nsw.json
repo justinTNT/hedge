@@ -1,0 +1,65 @@
+[
+  {
+    "id": "nsw-2023",
+    "heldOn": "2023-03-25",
+    "seats": 93,
+    "government": "Labor",
+    "governmentKey": "alp",
+    "status": "minority",
+    "head": "Chris Minns",
+    "summary": "Labor governs in minority, with confidence and supply from three independents: Alex Greenwich, Greg Piper and Joe McGirr.",
+    "twoPartyPreferred": "",
+    "nextDue": "13 March 2027",
+    "sourceUrl": "https://pastvtr.elections.nsw.gov.au/SG2301/LA/results",
+    "boundaries": "nsw-2023",
+    "parties": [
+      { "party": "Labor", "key": "alp", "seats": 45 },
+      { "party": "Coalition", "key": "coa", "seats": 36,
+        "note": "Liberal 25 · Nationals 11", "counts": ["Liberal", "Nationals"] },
+      { "party": "Greens", "key": "grn", "seats": 3 },
+      { "party": "Independents", "key": "ind", "seats": 9, "counts": ["Independent"] }
+    ]
+  },
+  {
+    "id": "nsw-2019",
+    "heldOn": "2019-03-23",
+    "seats": 93,
+    "electorates": 93,
+    "sourceUrl": "https://pastvtr.elections.nsw.gov.au/SG1901/LA/results"
+  },
+  {
+    "id": "nsw-2015",
+    "heldOn": "2015-03-28",
+    "seats": 93,
+    "electorates": 93,
+    "sourceUrl": "https://pastvtr.elections.nsw.gov.au/SGE2015/la/index.htm"
+  },
+  {
+    "id": "nsw-2011",
+    "heldOn": "2011-03-26",
+    "seats": 93,
+    "electorates": 93,
+    "sourceUrl": "https://pastvtr.elections.nsw.gov.au/SGE2011/la_landing.htm"
+  },
+  {
+    "id": "nsw-2007",
+    "heldOn": "2007-03-24",
+    "seats": 93,
+    "electorates": 93,
+    "sourceUrl": "https://web.archive.org/web/20070830180256/http://www.elections.nsw.gov.au/state_government_elections/election_results/legislative_assembly_results/2007_state_election"
+  },
+  {
+    "id": "nsw-2003",
+    "heldOn": "2003-03-22",
+    "seats": 93,
+    "electorates": 93,
+    "sourceUrl": "https://web.archive.org/web/20030501053117/http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/index.html"
+  },
+  {
+    "id": "nsw-1999",
+    "heldOn": "1999-03-27",
+    "seats": 93,
+    "electorates": 93,
+    "sourceUrl": "https://web.archive.org/web/20030501053117/http://www.seo.nsw.gov.au/electoral_districts_menu/district_index/results_by_district/index.html"
+  }
+]
