@@ -27,3 +27,8 @@ module GetAlbums =
     }
 
     let endpoint : Get<Response> = Get "/api/albums"
+
+module ExportCatalogue =
+    type Response = { ExportedBy: string; Albums: GetAlbums.AlbumItem list }
+
+    let endpoint : Get<Response> = Get "/api/catalogue"

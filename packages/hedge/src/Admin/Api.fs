@@ -29,13 +29,16 @@ let private decodeTypesResponse : Decoder<AdminType list> =
 [<Emit("window.BASE_PATH || ''")>]
 let private basePath : string = jsNative
 
-/// Fetch with admin key header.
+[<Emit("window.HEDGE_MANAGED_SIGN_IN === true")>]
+let managedSignIn : bool = jsNative
+
+/// In managed mode the browser only needs its same-origin session.
 let private adminFetch (url: string) (method: HttpMethod) (key: string) (body: string option) : JS.Promise<string> =
     promise {
         let headers = [
             requestHeaders [
                 ContentType "application/json"
-                Custom ("X-Admin-Key", key)
+                if not managedSignIn then Custom ("X-Admin-Key", key)
             ]
             Method method
         ]
@@ -54,14 +57,14 @@ let private adminFetch (url: string) (method: HttpMethod) (key: string) (body: s
 let getTypes (key: string) : JS.Promise<Result<AdminType list, string>> =
     promise {
         let props = [
-            requestHeaders [ Custom ("X-Admin-Key", key) ]
+            if not managedSignIn then requestHeaders [ Custom ("X-Admin-Key", key) ]
             Method HttpMethod.GET
         ]
         // GlobalFetch (not Fetch.fetch, which FAILWITHS on any non-2xx) so a 401 comes back as a
         // Response with its status — otherwise the exception pre-empts the status check and an ordinary
         // signed-out discovery surfaces as a request-error banner instead of the sign-in.
         let! response = GlobalFetch.fetch(RequestInfo.Url (basePath + "/api/admin/types"), requestProps props)
-        if response.Status = 401 then return Error "unauthorized"
+        if response.Status = 401 || (managedSignIn && response.Status = 403) then return Error "unauthorized"
         else
             let! text = response.text()
             return Decode.fromString decodeTypesResponse text

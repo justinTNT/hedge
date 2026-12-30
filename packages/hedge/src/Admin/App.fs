@@ -863,7 +863,8 @@ module View =
                         // Authorization-scoped discovery returned nothing usable (401) — show the
                         // sign-in. An owner enters the admin key; a delegated curator is authenticated
                         // by the guest cookie they already hold (so they never reach here).
-                        keyInput model dispatch
+                        if Api.managedSignIn then Html.p "Sign in as the site owner to use Admin."
+                        else keyInput model dispatch
                     else
                         match model.Route with
                         | [typeName; _] ->

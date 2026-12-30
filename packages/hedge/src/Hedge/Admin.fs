@@ -41,8 +41,9 @@ type AdminTable = {
 /// maps its ADMIN_KEY / Hedge.AccessControl.RoleResult onto it) so the admin need not depend on the
 /// access-control capability. The optional cookie is a guest-session renewal to echo on responses.
 type AdminAccess =
-    /// The owner (a matching ADMIN_KEY): permits every exposed resource within its supported operations.
+    /// The owner: permits every exposed resource within its supported operations.
     | AdminOwner
+    | AdminForbidden
     /// An authenticated subject; `permits resource op` is the app's permission matrix (an unlisted
     /// resource/op is denied → 403). `setCookie` is an optional guest-cookie renewal.
     | AdminSubject of permits: (string -> AdminOp -> bool) * setCookie: string option
@@ -59,10 +60,14 @@ type AdminConfig<'env> = {
     Authorize: WorkerRequest -> 'env -> JS.Promise<AdminAccess>
 }
 
-/// Adapter for owner-key-only deployments: full access on a matching key, else 401 — identical to the
-/// pre-authorization admin. Apps that have not adopted delegated roles wire `Authorize = ownerKey f`.
+/// Existing owner-only apps keep their wiring. Assertion mode supersedes the legacy check.
 let ownerKey (checkKey: WorkerRequest -> 'env -> bool) : WorkerRequest -> 'env -> JS.Promise<AdminAccess> =
-    fun request env -> promise { return (if checkKey request env then AdminOwner else AdminAnonymous None) }
+    fun request env -> promise {
+        match Assertion.requireOwner (box env) (fun () -> checkKey request env) with
+        | Assertion.Granted -> return AdminOwner
+        | Assertion.Forbidden -> return AdminForbidden
+        | Assertion.Unauthorized -> return AdminAnonymous None
+    }
 
 // ============================================================
 // PascalCase → camelCase (JSON keys) / snake_case (DB columns)
@@ -225,7 +230,7 @@ let effectiveOperations (table: AdminTable) (access: AdminAccess) =
         match access with
         | AdminOwner -> true
         | AdminSubject (permits, _) -> permits table.Name op
-        | AdminAnonymous _ -> false)
+        | AdminForbidden | AdminAnonymous _ -> false)
 
 /// Schema/type discovery — itself authorized (the plan: "type/schema discovery follows
 /// authorization"). Returns only the resources the caller may at least LIST, each annotated with the
@@ -234,6 +239,7 @@ let effectiveOperations (table: AdminTable) (access: AdminAccess) =
 /// callers get 401 (the SPA then shows its sign-in); any renewal cookie is echoed.
 let private typesResponse (config: AdminConfig<'env>) (access: AdminAccess) : WorkerResponse =
     match access with
+    | AdminForbidden -> forbidden ()
     | AdminAnonymous cookie ->
         match cookie with
         | Some c -> jsonResponseWithCookie """{"error":"Unauthorized"}""" 401 c
@@ -312,6 +318,7 @@ let handleRequest (config: AdminConfig<'env>) (request: WorkerRequest) (env: 'en
                 let cookie = match access with AdminSubject (_, cookie) -> cookie | _ -> None
                 if effectiveOperations table access |> List.contains op then return! act cookie
                 else return (match cookie with Some c -> jsonResponseWithCookie """{"error":"Forbidden"}""" 403 c | None -> forbidden ())
+            | AdminForbidden -> return forbidden ()
             | AdminAnonymous cookie ->
                 return (match cookie with Some c -> jsonResponseWithCookie """{"error":"Unauthorized"}""" 401 c | None -> unauthorized ())
         }

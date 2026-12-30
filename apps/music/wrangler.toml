@@ -27,10 +27,12 @@ binding = "BLOBS"
 bucket_name = "dont-blobs"
 
 [assets]
+# Serve real static files directly. Hedge renders the shells and handles SPA misses.
+run_worker_first = ["/", "/index.html", "/admin", "/admin/", "/admin.html"]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+html_handling = "none"
+not_found_handling = "none"
 
 # ADMIN_KEY is deliberately absent — set per tenant via `wrangler secret put`.
 [vars]
@@ -53,6 +55,10 @@ routes = [
 
 [env.dont.vars]
 ENVIRONMENT = "production"
+SITE_SLUG = "dont"
+SITE_TITLE = "dont.saymay.be"
+ADMIN_TITLE = "dont admin"
+SITE_LOGO = "/public/dont.png"
 
 [[env.dont.d1_databases]]
 binding = "DB"
@@ -69,10 +75,12 @@ bindings = [
 ]
 
 [env.dont.assets]
+# Serve real static files directly. Hedge renders the shells and handles SPA misses.
+run_worker_first = ["/", "/index.html", "/admin", "/admin/", "/admin.html"]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+html_handling = "none"
+not_found_handling = "none"
 
 # -- just.saymay.be (homebrew) — cut over to Cloudflare 2026-09-08 --
 [env.just]
@@ -84,6 +92,10 @@ routes = [
 
 [env.just.vars]
 ENVIRONMENT = "production"
+SITE_SLUG = "just"
+SITE_TITLE = "just.saymay.be"
+ADMIN_TITLE = "just admin"
+SITE_LOGO = "/public/just.png"
 
 [[env.just.d1_databases]]
 binding = "DB"
@@ -100,7 +112,9 @@ bindings = [
 ]
 
 [env.just.assets]
+# Serve real static files directly. Hedge renders the shells and handles SPA misses.
+run_worker_first = ["/", "/index.html", "/admin", "/admin/", "/admin.html"]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+html_handling = "none"
+not_found_handling = "none"

@@ -33,57 +33,15 @@ let toPascalCase (s: string) =
 
 let nvmrc = "stable\n"
 
-let private viteConfigTmpl = """import { defineConfig } from 'vite';
+let viteConfig (_appName: string) = """import { defineConfig } from 'vite';
 import { resolve } from 'path';
 
-// -- Per-deployment configuration --
-// Set at build time so one branch can produce every deployment's site:
-//   BASE_PATH=/x SITE_TITLE=... SITE_SLUG=... npm run build
-const basePath = (process.env.BASE_PATH || '').replace(/\/$/, '');
-const siteTitle = process.env.SITE_TITLE || '{{TITLE}}';
-const adminTitle = process.env.ADMIN_TITLE || '{{ADMIN_TITLE}}';
-const siteLogo = process.env.SITE_LOGO || '';
-// BCP-47 locale for date formatting (read via Hedge.Tenant). "" = viewer's own locale.
-const siteLocale = process.env.SITE_LOCALE || '';
-// Per-deployment CSS hook: adds `tenant-<slug>` to <body> so styles.css can scope rules.
-const siteSlug = process.env.SITE_SLUG || '';
-// Per-deployment feature flags (comma list) — read via Hedge.Tenant.hasFeature.
-const siteFeatures = process.env.SITE_FEATURES || '';
-
-/// Resolve the __BASE__ / __SITE_TITLE__ placeholders in the HTML entry points and
-/// hand the client its runtime config on window (read by Hedge.Tenant).
-function siteConfig() {
-  return {
-    name: 'hedge-site-config',
-    // 'pre' so __BASE__ resolves before vite scans the HTML → vite bundles the theme CSS (and its
-    // @imports, e.g. identity.css) into a hashed asset. One prescriptive CSS delivery across hedge.
-    transformIndexHtml: {
-    order: 'pre',
-    handler(html, ctx) {
-      const isAdmin = ctx.filename.endsWith('admin.html');
-      const injected =
-        `<script>window.BASE_PATH=${JSON.stringify(basePath)};` +
-        `window.SITE_LOGO=${JSON.stringify(siteLogo)};` +
-        `window.SITE_LOCALE=${JSON.stringify(siteLocale)};` +
-        `window.SITE_SLUG=${JSON.stringify(siteSlug)};` +
-        `window.SITE_TITLE=${JSON.stringify(siteTitle)};` +
-        `window.SITE_FEATURES=${JSON.stringify(siteFeatures)};</script>`;
-      return html
-        .replace(/__SITE_TITLE__/g, isAdmin ? adminTitle : siteTitle)
-        .replace(/__BASE__/g, basePath)
-        .replace('<head>', `<head>\n    ${injected}`)
-        // The deployment theme is for the public site only, never the shared admin tool.
-        .replace('<body>', (siteSlug && !isAdmin) ? `<body class="tenant-${siteSlug}">` : '<body>');
-      }
-    }
-  };
-}
+import { hedgeSite } from '../../packages/hedge/tools/platform-build.mjs';
 
 export default defineConfig({
-  base: basePath + '/',
-  plugins: [siteConfig()],
+  plugins: [hedgeSite()],
   build: {
-    outDir: '_site' + basePath,
+    outDir: '_site',
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
@@ -114,11 +72,6 @@ export default defineConfig({
 });
 """
 
-let viteConfig (appName: string) =
-    viteConfigTmpl
-        .Replace("{{TITLE}}", toPascalCase appName)
-        .Replace("{{ADMIN_TITLE}}", toPascalCase appName + " Admin")
-
 let workerEntryJs = """export { default } from "./dist/server/Worker.js";
 export { EventHub } from "./dist/server/packages/hedge/src/Hedge/EventHub.js";
 """
@@ -131,7 +84,7 @@ open Hedge.Router
 open Server.Env
 
 [<ExportDefault>]
-let exports = createWorker {
+let exports = Hedge.Site.createWorker {
     Routes = fun request env ctx ->
         Server.Routes.dispatch request (env :?> Env) ctx
     Admin = Some (fun request env route ->
@@ -186,7 +139,7 @@ let adminConfig : AdminConfig<Env> =
 // Parameterized files (app name substitution)
 // ============================================================
 
-// __BASE__ / __SITE_TITLE__ are resolved by vite's siteConfig plugin at build time
+// Vite resolves __BASE__ before bundling. Hedge.Site fills the title per request.
 // (see viteConfig). Module scripts use an absolute "/..." path (vite rewrites them
 // with `base`); the non-module guest-session tag + stylesheets use __BASE__ so they
 // resolve under a sub-path mount. The rich-text bootstrap is a module (bundled by
@@ -219,7 +172,7 @@ let adminHtml = """<!DOCTYPE html>
 </head>
 <body>
     <div id="app"></div>
-    <script>
+    <script data-hedge-owner-key>
       var m = window.location.hash.match(/key=([^&]*)/);
       if (m) {
         localStorage.setItem('adminKey', decodeURIComponent(m[1]));
@@ -237,20 +190,22 @@ let private packageJsonTmpl = """{
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "imports": { "#hedge-package": "./package.json" },
   "scripts": {
+    "dev:platform": "npm run build && node ../../packages/hedge/tools/preview.mjs",
     "prep:lib": "mkdir -p lib/rich-text && cp ../../packages/rich-text/bootstrap.js ../../packages/rich-text/tiptap-editor.js ../../packages/rich-text/styles.css lib/rich-text/ && cp ../../packages/hedge/lib/guest-session.js lib/guest-session.js && cp ../../packages/content-client/identity.css public/identity.css",
     "predev": "npm run prep:lib",
     "dev": "concurrently -n client,server,gen -c blue,green,yellow \"npm run dev:client\" \"npm run dev:server\" \"npm run gen:watch\"",
     "dev:client": "concurrently -n fable,fable-admin,vite -c cyan,magenta,blue \"npm run fable:watch\" \"npm run fable:watch:admin\" \"vite\"",
     "dev:server": "concurrently -n fable-server,wrangler -c green,yellow \"npm run fable:watch:server\" \"wrangler dev\"",
-    "build": "npm run build:client && npm run build:admin && npm run build:server && npm run build:site",
+    "build": "npm run gen && npm run build:client && npm run build:admin && npm run build:server && npm run build:site",
     "build:client": "dotnet fable src/Client/Client.fsproj -o dist/client",
     "build:admin": "dotnet fable ../../packages/hedge/src/Admin/Admin.fsproj -o dist/admin",
-    "build:server": "dotnet fable src/Server/Server.fsproj -o dist/server",
-    "build:site": "npm run prep:lib && vite build && mkdir -p _site${BASE_PATH}/public _site${BASE_PATH}/lib && cp -r public/* _site${BASE_PATH}/public/ && cp lib/guest-session.js _site${BASE_PATH}/lib/ && cp ../../packages/hedge/src/Admin/admin.css _site${BASE_PATH}/admin.css && { [ -z \"${BASE_PATH}\" ] || { cp _site${BASE_PATH}/index.html _site/index.html && printf '/ %s/ 302\\n' \"${BASE_PATH}\" > _site/_redirects; }; }",
+    "build:server": "dotnet fable src/Server/Server.fsproj -o dist/server --noCache",
+    "build:site": "npm run prep:lib && vite build && mkdir -p _site/public _site/lib && cp -r public/* _site/public/ && cp lib/guest-session.js _site/lib/ && cp ../../packages/hedge/src/Admin/admin.css _site/admin.css",
     "deploy": "npm run build && wrangler deploy",
     "fable:watch": "dotnet fable watch src/Client/Client.fsproj -o dist/client",
-    "fable:watch:server": "dotnet fable watch src/Server/Server.fsproj -o dist/server",
+    "fable:watch:server": "dotnet fable watch src/Server/Server.fsproj -o dist/server --noCache",
     "fable:watch:admin": "dotnet fable watch ../../packages/hedge/src/Admin/Admin.fsproj -o dist/admin",
     "gen": "dotnet run --project src/Gen/Gen.fsproj",
     "gen:watch": "dotnet watch run --project src/Gen/Gen.fsproj",
@@ -318,10 +273,12 @@ bucket_name = "{{APP}}-blobs"
 
 # Static assets
 [assets]
+# Serve real static files directly. Hedge renders the shells and handles SPA misses.
+run_worker_first = ["/", "/index.html", "/admin", "/admin/", "/admin.html"]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+html_handling = "none"
+not_found_handling = "none"
 
 # Environment variables
 [vars]
@@ -500,6 +457,7 @@ let serverFsproj = """<Project Sdk="Microsoft.NET.Sdk">
     <TargetFramework>netstandard2.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="PlatformConfig.fs" Condition="Exists('PlatformConfig.fs')" />
     <Compile Include="Env.fs" />
     <Compile Include="generated/Db.fs" />
     <Compile Include="Handlers.fs" />

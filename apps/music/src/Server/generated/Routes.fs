@@ -12,6 +12,9 @@ let dispatch (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)
     : JS.Promise<WorkerResponse> option =
     let route = parseRoute request
     match route with
+    | GET path when matchPath "/api/catalogue" path = Some (Exact "/api/catalogue") ->
+        Some (Server.Handlers.exportCatalogue env)
+
     | GET path when matchPath "/api/albums" path = Some (Exact "/api/albums") ->
         Some (Server.Handlers.getAlbums env)
 

@@ -44,6 +44,7 @@ module Decode =
     let albumItem : Decoder<GetAlbums.AlbumItem> = decode<GetAlbums.AlbumItem>()
 
     // -- API response decoders --
+    let exportCatalogueResponse : Decoder<ExportCatalogue.Response> = decode<ExportCatalogue.Response>()
     let getAlbumsResponse : Decoder<GetAlbums.Response> = decode<GetAlbums.Response>()
 
     // -- API request decoders --
