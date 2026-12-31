@@ -1,8 +1,8 @@
 module Hedge.Tenant
 
-// Per-tenant config, delivered to the client at build time: the app's
-// vite siteConfig plugin injects window.SITE_* (and stamps body.tenant-<slug>),
-// and this reads them into one typed accessor. Per-tenant *behaviour* gates on a
+// Per-tenant config, as the page was handed it: the Worker writes the site's SITE_* settings
+// into each page it serves and stamps body.tenant-<slug> on the shell (lib/tenant.mjs), and this
+// reads them into one typed accessor. Per-tenant *behaviour* gates on a
 // feature flag (Tenant.hasFeature "x") rather than hardcoded tenant-slug checks.
 
 open Fable.Core

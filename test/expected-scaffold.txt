@@ -447,8 +447,9 @@ bucket_name = "_test-app-blobs"
 
 # Static assets
 [assets]
-# Serve real static files directly. Hedge renders the shells and handles SPA misses.
-run_worker_first = ["/", "/index.html", "/admin", "/admin/", "/admin.html"]
+# Every HTML page goes through the Worker, which renders it for the site it is serving; the
+# Worker also answers a miss with the shell. Every other file is served directly.
+run_worker_first = ["/", "/*.html", "/admin", "/admin/"]
 directory = "./_site"
 binding = "ASSETS"
 html_handling = "none"
@@ -459,6 +460,17 @@ not_found_handling = "none"
 # that file), and a deployment sets it with `npx wrangler secret put ADMIN_KEY`. A plain var
 # here would be deployed as written and would shadow that secret. Until the secret is set,
 # nobody holds the key and the deployed admin stays shut.
+#
+# A site's own settings are vars too, read when a request arrives, so one build serves every
+# site this app deploys (each [env.<name>.vars] is a site). Unset, they come from package.json.
+#   SITE_TITLE, ADMIN_TITLE   the titles of the site and of its admin
+#   SITE_SLUG                 stamped on the site's <body> as tenant-<slug>
+#   SITE_LOGO                 a path under the site (default /public/logo.png)
+#   SITE_STYLESHEET           a .css path under the site, linked after the shared styles
+#   SITE_FEATURES             a comma list, asked about with Hedge.Tenant.hasFeature
+#   BASE_PATH                 where the site is mounted, e.g. /blog
+# Every var named SITE_* is handed to the site's pages, so it is public; no other var is.
+# `CLOUDFLARE_ENV=<name> npm run dev` runs local development as that site.
 [vars]
 ENVIRONMENT = "development"
 
