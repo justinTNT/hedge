@@ -117,19 +117,16 @@ let getPost (idOrSlug: string) (services: Services) : JS.Promise<WorkerResponse>
             return okJson body
     }
 
-let submitComment (req: SubmitComment.Request) (request: WorkerRequest)
+/// A comment by `guest`: the accepted (signed / bridge-upgraded) guest the binding's rule admitted
+/// before the body was read (Articles.Composition). A session the rule renewed goes back with
+/// whatever this answers, by the binding's runner.
+let submitComment (guest: Hedge.GuestSession.Authorized) (req: SubmitComment.Request)
     (services: Services) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
     promise {
         match Validate.articlesSubmitCommentReq req with
         | Error errors ->
             return validationErrorResponse errors
         | Ok req ->
-        // Comment is a WRITE: require an accepted (signed / bridge-upgraded) guest — never create one
-        // on this path. A rejected credential is refused before any side effect.
-        let! authz = services.Guest.Require request
-        match authz with
-        | Rejected -> return unauthorized ()
-        | Accepted guest ->
         let guestId = guest.GuestId
         let commentId = services.NewId ()
         let identityId = services.NewId ()
@@ -174,9 +171,5 @@ let submitComment (req: SubmitComment.Request) (request: WorkerRequest)
         let body =
             Encode.object [ "comment", Encode.articlesCommentItem newComment ] |> Encode.toString 0
 
-        // Attach the signed replacement cookie only when the policy issued one (fresh renewal or a
-        // bridge upgrade); a still-valid credential needs no re-set.
-        match guest.Replacement with
-        | Some c -> return okJsonWithCookie body c
-        | None -> return okJson body
+        return okJson body
     }
