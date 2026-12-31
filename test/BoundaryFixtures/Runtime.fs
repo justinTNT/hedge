@@ -58,15 +58,15 @@ let subscribeCredentials changed = Client.AdminCredential.subscribe changed
 
 // --- Access: who may call a POST, and how much they may send ---
 // One handler, bound under whichever rule the test names (X-Test-Rule), with a limit of 32 bytes.
-// It answers with who it was handed, the note it was sent, and the body read again from the
-// request it was given.
+// It answers with who it was handed, the note it was sent, and a header of the request it was
+// given (which is the request as it came, its body read).
 let private noteOf (text: string) : Result<string, string> =
     Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "note" Thoth.Json.Decode.string) text
 let private told (who: string) (note: string) (request: WorkerRequest) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
     promise {
-        let! again = request.text()
         return okJson (Thoth.Json.Encode.toString 0 (Thoth.Json.Encode.object [
-            "who", Thoth.Json.Encode.string who; "note", Thoth.Json.Encode.string note; "again", Thoth.Json.Encode.string again ]))
+            "who", Thoth.Json.Encode.string who; "note", Thoth.Json.Encode.string note
+            "rule", Thoth.Json.Encode.string (getHeader request "X-Test-Rule") ]))
     }
 let access (request: WorkerRequest) : JS.Promise<WorkerResponse> =
     let says = getHeader request "X-Test-Says"

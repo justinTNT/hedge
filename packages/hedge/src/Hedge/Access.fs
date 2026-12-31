@@ -47,8 +47,9 @@ let bind (rule: Rule<'who>) (maxBytes: int)
         } }
 
 /// Answer a POST: the one order described at the top of this file. Called by the generated
-/// dispatch with the endpoint's decoder. The handler is given a request rebuilt over the bytes that
-/// were read, so it can still read the body it was sent.
+/// dispatch with the endpoint's decoder. The handler is given the request as it came, for its
+/// headers and its address: the body has been read, and is the decoded value the handler is handed.
+/// (No copy of the request is made over the bytes read: a body can be megabytes.)
 let run (decode: string -> Result<'req, string>) (bound: Bound<'req>)
         (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
     promise {
@@ -61,7 +62,7 @@ let run (decode: string -> Result<'req, string>) (bound: Bound<'req>)
                 else
                     match decode body with
                     | Error problem -> Promise.lift (badRequest problem)
-                    | Ok decoded -> handle decoded (rebuildRequest request body) ctx
+                    | Ok decoded -> handle decoded request ctx
             return withReplacementCookie replacement response
     }
 

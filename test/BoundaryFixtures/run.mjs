@@ -117,11 +117,11 @@ test('a bound POST asks its rule before reading any body, then measures, decodes
       assert.equal(p.request.bodyUsed,false);
     }
   }
-  // Admitted: the handler is handed who the rule admitted and the decoded body, and can read the body again.
+  // Admitted: the handler is handed who the rule admitted, the decoded body, and the request as it came.
   for(const [headers,who] of [[{'X-Test-Rule':'anyone'},'anyone'],[{'X-Test-Rule':'guest','X-Test-Says':'accepted'},'guest g1'],
       [{'X-Test-Rule':'role','X-Test-Says':'holds'},'curator u1'],[{'X-Test-Rule':'owner','X-Test-Says':'k1','X-Admin-Key':'k1'},'owner']]) {
     const ok=await runtime.access(posted(headers,good).request);
-    assert.equal(ok.status,200);assert.deepEqual(await ok.json(),{who,note:'hi',again:good});
+    assert.equal(ok.status,200);assert.deepEqual(await ok.json(),{who,note:'hi',rule:headers['X-Test-Rule']});
     // Over the limit is a 413 and the handler never runs; a body that does not decode is a 400.
     const over=await runtime.access(posted(headers,big).request);
     assert.equal(over.status,413);assert.deepEqual(await over.json(),{error:'Request body too large'});
