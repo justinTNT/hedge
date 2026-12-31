@@ -1,0 +1,48 @@
+{
+  "parties": {
+    "Labor": [
+      "Australian Labor Party NT Branch",
+      "ALP"
+    ],
+    "Country Liberal": [
+      "Country Liberal Party of the Northern Territory",
+      "CLP"
+    ],
+    "Greens": [
+      "The Greens",
+      "NT Greens",
+      "GRN"
+    ],
+    "Independent": [
+      "Ind"
+    ],
+    "Territory Alliance": [
+      "TA"
+    ],
+    "Animal Justice": [
+      "Animal Justice Party",
+      "AJP"
+    ],
+    "Federation": [
+      "Federation Party Northern Territory",
+      "FP"
+    ],
+    "Ban Fracking Fix Crime Protect Water": [
+      "BFFCPW"
+    ]
+  },
+  "vacancies": [
+    {
+      "electorate": "Mulka",
+      "heldOn": "2026-09-12",
+      "cause": "Resignation of Yingiya Mark Guyula",
+      "replaces": "Yingiya Mark Guyula"
+    },
+    {
+      "electorate": "Nightcliff",
+      "heldOn": "2026-03-07",
+      "cause": "Resignation of Kat McNamara",
+      "replaces": "Kat McNamara"
+    }
+  ]
+}

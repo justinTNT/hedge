@@ -116,7 +116,8 @@ class Saved:
 
     def pages(self):
         """[(file name, the page's text, the address it was saved from or None)], by file name.
-        Chrome and Edge write the address into what they save; Firefox does not."""
+        Chrome and Edge write the address into what they save; where they have not, it is the
+        address the page gives for itself, if it gives one."""
         if not os.path.isdir(self.directory):
             sys.exit("%s is not a folder: save the commission's pages into one, outside the repository" % self.directory)
         found = []
@@ -126,8 +127,12 @@ class Saved:
                 continue
             with open(path, "rb") as handle:
                 text = handle.read().decode("utf-8-sig", "replace")
-            address = re.search(r"<!--\s*saved from url=\(\d+\)(\S+)\s*-->", text[:2000])
-            found.append((name, text, address.group(1) if address else None))
+            # What the browser wrote of where it saved the page from, or what the page says its
+            # own address is.
+            address = re.search(r"<!--\s*saved from url=\(\d+\)(\S+)\s*-->", text[:2000]) \
+                or re.search(r'<meta[^>]+property="og:url"[^>]+content="([^"]+)"', text) \
+                or re.search(r'<link[^>]+rel="canonical"[^>]+href="([^"]+)"', text)
+            found.append((name, text, html.unescape(address.group(1)) if address else None))
         return found
 
 
