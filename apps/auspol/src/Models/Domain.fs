@@ -25,7 +25,9 @@ type Jurisdiction = {
     SortOrder: int
 }
 
-/// A general election for a jurisdiction's chamber. The site shows each jurisdiction's latest.
+/// A general election for a jurisdiction's chamber. The site shows each jurisdiction's latest
+/// whose result is in: its parliament. One whose candidates are declared and whose result is not
+/// (Stage) is shown beside it as the election in progress, until its result replaces it.
 [<Table "elections">]
 [<Index("JurisdictionId", "HeldOn")>]
 type Election = {
@@ -53,6 +55,10 @@ type Election = {
     /// (public/geo/<id>.json). Its feature names are the electorate names of the SeatResults. An
     /// election on unchanged boundaries names the same layer as the one before it.
     Boundaries: string
+    /// How far the election has got: "nominations" (its candidates are declared and nothing is
+    /// counted: its contests have their candidates and no figures, and it has no members and no
+    /// party lines yet) or "final" (its result). Anything but "nominations" is a result.
+    Stage: string
 }
 
 /// One party's line in an election's result.

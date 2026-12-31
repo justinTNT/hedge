@@ -72,6 +72,7 @@ type ElectionRow = {
     NextDue: string
     SourceUrl: string
     Boundaries: string
+    Stage: string
 }
 
 type ElectionCreate = {
@@ -87,6 +88,7 @@ type ElectionCreate = {
     NextDue: string
     SourceUrl: string
     Boundaries: string
+    Stage: string
 }
 
 let parseElectionRow (row: obj) : ElectionRow =
@@ -102,29 +104,30 @@ let parseElectionRow (row: obj) : ElectionRow =
       TwoPartyPreferred = rowStr row "two_party_preferred"
       NextDue = rowStr row "next_due"
       SourceUrl = rowStr row "source_url"
-      Boundaries = rowStr row "boundaries" }
+      Boundaries = rowStr row "boundaries"
+      Stage = rowStr row "stage" }
 
 let selectElections (db: D1Database) : D1PreparedStatement =
-    db.prepare("SELECT id, jurisdiction_id, held_on, seats, government, government_key, status, head, summary, two_party_preferred, next_due, source_url, boundaries FROM elections LIMIT 100")
+    db.prepare("SELECT id, jurisdiction_id, held_on, seats, government, government_key, status, head, summary, two_party_preferred, next_due, source_url, boundaries, stage FROM elections LIMIT 100")
 
 let selectElection (id: string) (db: D1Database) : D1PreparedStatement =
-    bind (db.prepare("SELECT id, jurisdiction_id, held_on, seats, government, government_key, status, head, summary, two_party_preferred, next_due, source_url, boundaries FROM elections WHERE id = ?")) [| box id |]
+    bind (db.prepare("SELECT id, jurisdiction_id, held_on, seats, government, government_key, status, head, summary, two_party_preferred, next_due, source_url, boundaries, stage FROM elections WHERE id = ?")) [| box id |]
 
 let insertElection (db: D1Database) (id: string) (create: ElectionCreate) =
     let stmt =
-        bind (db.prepare("INSERT INTO elections (id, jurisdiction_id, held_on, seats, government, government_key, status, head, summary, two_party_preferred, next_due, source_url, boundaries) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"))
-             [| box id; box create.JurisdictionId; box create.HeldOn; box create.Seats; box create.Government; box create.GovernmentKey; box create.Status; box create.Head; box create.Summary; box create.TwoPartyPreferred; box create.NextDue; box create.SourceUrl; box create.Boundaries |]
+        bind (db.prepare("INSERT INTO elections (id, jurisdiction_id, held_on, seats, government, government_key, status, head, summary, two_party_preferred, next_due, source_url, boundaries, stage) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"))
+             [| box id; box create.JurisdictionId; box create.HeldOn; box create.Seats; box create.Government; box create.GovernmentKey; box create.Status; box create.Head; box create.Summary; box create.TwoPartyPreferred; box create.NextDue; box create.SourceUrl; box create.Boundaries; box create.Stage |]
     {| Stmt = stmt; Id = id |}
 
 let updateElection (id: string) (create: ElectionCreate) (db: D1Database) : D1PreparedStatement =
-    bind (db.prepare("UPDATE elections SET jurisdiction_id = ?, held_on = ?, seats = ?, government = ?, government_key = ?, status = ?, head = ?, summary = ?, two_party_preferred = ?, next_due = ?, source_url = ?, boundaries = ? WHERE id = ?"))
-         [| box create.JurisdictionId; box create.HeldOn; box create.Seats; box create.Government; box create.GovernmentKey; box create.Status; box create.Head; box create.Summary; box create.TwoPartyPreferred; box create.NextDue; box create.SourceUrl; box create.Boundaries; box id |]
+    bind (db.prepare("UPDATE elections SET jurisdiction_id = ?, held_on = ?, seats = ?, government = ?, government_key = ?, status = ?, head = ?, summary = ?, two_party_preferred = ?, next_due = ?, source_url = ?, boundaries = ?, stage = ? WHERE id = ?"))
+         [| box create.JurisdictionId; box create.HeldOn; box create.Seats; box create.Government; box create.GovernmentKey; box create.Status; box create.Head; box create.Summary; box create.TwoPartyPreferred; box create.NextDue; box create.SourceUrl; box create.Boundaries; box create.Stage; box id |]
 
 let deleteElection (id: string) (db: D1Database) : D1PreparedStatement =
     bind (db.prepare("DELETE FROM elections WHERE id = ?")) [| box id |]
 
 let selectElectionsByJurisdictionId (jurisdictionId: string) (db: D1Database) : D1PreparedStatement =
-    bind (db.prepare("SELECT id, jurisdiction_id, held_on, seats, government, government_key, status, head, summary, two_party_preferred, next_due, source_url, boundaries FROM elections WHERE jurisdiction_id = ? LIMIT 100")) [| box jurisdictionId |]
+    bind (db.prepare("SELECT id, jurisdiction_id, held_on, seats, government, government_key, status, head, summary, two_party_preferred, next_due, source_url, boundaries, stage FROM elections WHERE jurisdiction_id = ? LIMIT 100")) [| box jurisdictionId |]
 
 // ============================================================
 // PartyResult (party_results)

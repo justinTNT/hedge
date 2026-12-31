@@ -9,6 +9,15 @@ The general elections themselves are listed in data/elections/<jurisdiction>.jso
 the register of them. An entry says when the election was and how many seats it filled, and, where
 someone has entered it, what no count says: who formed government, and under whom.
 
+An election in progress is in the register too, first, with "stage": "nominations": its candidates
+are declared and nothing is counted. (An entry with no stage is a result, "final".) Its file is
+the general election in every electorate, each with its candidates in the commission's order (the
+ballot paper's, once it is drawn) and no figures at all: a candidate's "votes" is null, "pct" and
+"finalPct" are "", "elected" is false; the contest's "formal", "informal", "turnout" and "quota"
+are null and "finalCount" is "". "enrolled" may be given: the roll closes before the nominations
+do. When the result is in, the same file is written again with its figures, and the entry's
+"stage" goes.
+
 There is a file for each general election, holding that election in every electorate and the
 by-elections of the parliament it elected. data/contests/<jurisdiction>/<year>.json (the election's
 id in the register, without the jurisdiction) is
@@ -92,6 +101,23 @@ from collections import Counter
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 KINDS = ("general", "supplementary", "by-election", "countback")
+STAGES = ("nominations", "final")
+
+
+def stage_of(election):
+    """How far an election in the register has got: "nominations" or, said or not, "final"."""
+    return election.get("stage", "final")
+
+
+def decided(election):
+    """Whether an election's result is in."""
+    return stage_of(election) != "nominations"
+
+
+def parliament(elections):
+    """The latest election of a register (the latest first) whose result is in: the one the
+    jurisdiction's parliament came from. None if there is none."""
+    return next((election for election in elections if decided(election)), None)
 
 
 def first(contest):
@@ -189,7 +215,7 @@ def party_shares(contests):
     for contest in contests:
         if first(contest):
             for candidate in contest["candidates"]:
-                votes[candidate["party"]] += candidate["votes"]
+                votes[candidate["party"]] += candidate["votes"] or 0
     total = sum(votes.values())
     return {party: 100.0 * count / total for party, count in votes.items()} if total else {}
 
@@ -241,13 +267,82 @@ def outcomes(contests):
     return result
 
 
+def check_nominations(contests, election, electorates=None):
+    """Everything wrong with the contests of an election whose candidates are declared and whose
+    result is not in: `check` for an election at "nominations". There is the general election in
+    every electorate and nothing else, each with candidates enough to fill it, each of them named
+    once and with a party, and not a figure anywhere."""
+    problems = []
+    per_electorate = election["seats"] // max(len(electorates), 1) if electorates is not None else None
+    general = Counter()
+    for contest in contests:
+        missing = [key for key in CONTEST_KEYS if key not in contest]
+        if missing:
+            problems.append("%s: a contest lacks %s" % (contest.get("electorate", "?"), ", ".join(missing)))
+            continue
+        where = "%s %s (%s)" % (contest["electorate"], contest["heldOn"], contest["kind"])
+        candidates = contest["candidates"]
+        broken = [c.get("name", "?") for c in candidates if any(key not in c for key in CANDIDATE_KEYS)]
+        if broken or not candidates:
+            problems.append("%s: candidates missing fields: %s" % (where, ", ".join(broken) or "there are none"))
+            continue
+
+        if contest["kind"] != "general":
+            problems.append("%s: before the result there is only the general election" % where)
+        if contest["heldOn"] != election["heldOn"]:
+            problems.append("%s: polling day is %s" % (where, election["heldOn"]))
+        if electorates is not None and contest["electorate"] not in electorates:
+            problems.append("%s: not an electorate of %s" % (where, election["boundaries"]))
+        if not str(contest["source"]).startswith("http"):
+            problems.append("%s: no source" % where)
+        if not isinstance(contest["seats"], int) or contest["seats"] < 1:
+            problems.append("%s: elects %r" % (where, contest["seats"]))
+        elif per_electorate is not None and contest["seats"] != per_electorate:
+            problems.append("%s: elects %d, the chamber is %d to an electorate" % (where, contest["seats"], per_electorate))
+        elif len(candidates) < contest["seats"]:
+            problems.append("%s: %d candidates for %d seats" % (where, len(candidates), contest["seats"]))
+        if contest["enrolled"] is not None and not isinstance(contest["enrolled"], int):
+            problems.append("%s: enrolled is %r" % (where, contest["enrolled"]))
+        counted = [key for key in ("formal", "informal", "turnout", "quota") if contest[key] is not None]
+        counted += [key for key in ("cause", "replaces", "outcome", "swing", "finalCount") if contest[key] != ""]
+        if counted:
+            problems.append("%s: nothing is counted yet, but it has %s" % (where, ", ".join(counted)))
+
+        names = Counter(c["name"] for c in candidates)
+        for name, count in names.items():
+            if count > 1 or not str(name).strip():
+                problems.append("%s: candidate %r appears %d times" % (where, name, count))
+        for candidate in candidates:
+            if not str(candidate["party"]).strip():
+                problems.append("%s: %s has no party (an independent is \"Independent\")" % (where, candidate["name"]))
+            figures = [key for key in ("votes", "order", "finalVotes") if candidate[key] is not None]
+            figures += [key for key in ("pct", "swing", "finalPct") if candidate[key] != ""]
+            figures += ["elected"] if candidate["elected"] else []
+            if figures:
+                problems.append("%s: nothing is counted yet, but %s has %s" % (where, candidate["name"], ", ".join(figures)))
+        general[contest["electorate"]] += 1
+
+    for electorate in sorted(electorates if electorates is not None else general):
+        if general[electorate] != 1:
+            problems.append("%s: %d general-election contests" % (electorate, general[electorate]))
+    if electorates is None and election.get("electorates") not in (None, len(general)):
+        problems.append("the general election is here for %d electorates; it is to be held in %d" % (
+            len(general), election["electorates"]))
+    return problems
+
+
 def check(jurisdiction, contests, election, electorates=None, until=None):
     """Everything wrong with one parliament's contests, as a list of sentences. `election` is its
     entry in the register. `electorates` is the names in its boundary layer, where it has
     one: then there is to be a general-election contest for each of them and for nothing else, each
     electing the same number. Without a layer the electorates are wherever the general election was
     held, and it is their number that is checked, where the entry states it. `until` is the day of
-    the next general election, where there has been one: no by-election of this parliament is later."""
+    the next general election, where there has been one: no by-election of this parliament is later.
+    An election whose result is not in is held to what can be said of it so far (check_nominations)."""
+    if stage_of(election) not in STAGES:
+        return ["the register gives it the stage %r, which is not one of %s" % (election.get("stage"), ", ".join(STAGES))]
+    if not decided(election):
+        return check_nominations(contests, election, electorates)
     today = datetime.date.today().isoformat()
     problems = []
     per_electorate = election["seats"] // max(len(electorates), 1) if electorates is not None else None
@@ -379,9 +474,10 @@ def main(arguments):
             continue
         problems = check(jurisdiction, contests, election, layer_names(election), until)
         kinds = Counter(c.get("kind") for c in contests)
-        print("%s: %d contests (%s), %d candidates" % (
+        print("%s: %d contests (%s), %d candidates%s" % (
             election["id"], len(contests), ", ".join("%d %s" % (n, k) for k, n in sorted(kinds.items())),
-            sum(len(c.get("candidates", [])) for c in contests)))
+            sum(len(c.get("candidates", [])) for c in contests),
+            "" if decided(election) else "; nominations, nothing counted"))
         if "--parties" in arguments:
             parties = Counter(c["party"] for contest in contests for c in contest.get("candidates", []))
             for party, count in sorted(parties.items(), key=lambda item: (-item[1], item[0])):

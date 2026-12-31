@@ -49,12 +49,15 @@ module Encode =
     let inline seat (v: GetJurisdiction.Seat) = encode v
     let inline change (v: GetJurisdiction.Change) = encode v
     let inline electionRef (v: GetJurisdiction.ElectionRef) = encode v
+    let inline nominee (v: GetJurisdiction.Nominee) = encode v
     let inline partyRef (v: GetJurisdiction.PartyRef) = encode v
     let inline partyLine (v: GetIndex.PartyLine) = encode v
+    let inline upcoming (v: GetIndex.Upcoming) = encode v
     let inline entry (v: GetIndex.Entry) = encode v
 
     // -- API request encoders --
     let inline importPortraitsReq (v: ImportPortraits.Request) = encode v
+    let inline withdrawElectionReq (v: WithdrawElection.Request) = encode v
     let inline importElectionReq (v: ImportElection.Request) = encode v
 
     // -- WebSocket event encoders --
@@ -89,12 +92,15 @@ module Decode =
     let seat : Decoder<GetJurisdiction.Seat> = decode<GetJurisdiction.Seat>()
     let change : Decoder<GetJurisdiction.Change> = decode<GetJurisdiction.Change>()
     let electionRef : Decoder<GetJurisdiction.ElectionRef> = decode<GetJurisdiction.ElectionRef>()
+    let nominee : Decoder<GetJurisdiction.Nominee> = decode<GetJurisdiction.Nominee>()
     let partyRef : Decoder<GetJurisdiction.PartyRef> = decode<GetJurisdiction.PartyRef>()
     let partyLine : Decoder<GetIndex.PartyLine> = decode<GetIndex.PartyLine>()
+    let upcoming : Decoder<GetIndex.Upcoming> = decode<GetIndex.Upcoming>()
     let entry : Decoder<GetIndex.Entry> = decode<GetIndex.Entry>()
 
     // -- API response decoders --
     let importPortraitsResponse : Decoder<ImportPortraits.Response> = decode<ImportPortraits.Response>()
+    let withdrawElectionResponse : Decoder<WithdrawElection.Response> = decode<WithdrawElection.Response>()
     let importElectionResponse : Decoder<ImportElection.Response> = decode<ImportElection.Response>()
     let getPartyResponse : Decoder<GetParty.Response> = decode<GetParty.Response>()
     let getElectorateResponse : Decoder<GetElectorate.Response> = decode<GetElectorate.Response>()
@@ -103,6 +109,7 @@ module Decode =
 
     // -- API request decoders --
     let importPortraitsReq : Decoder<ImportPortraits.Request> = decode<ImportPortraits.Request>()
+    let withdrawElectionReq : Decoder<WithdrawElection.Request> = decode<WithdrawElection.Request>()
     let importElectionReq : Decoder<ImportElection.Request> = decode<ImportElection.Request>()
 
     // -- WebSocket event decoders --
@@ -119,6 +126,13 @@ module Validate =
         ]
 
     let inline importPortraitsReq (r: ImportPortraits.Request) = validate importPortraitsSchema r
+
+    let withdrawElectionSchema =
+        schema "WithdrawElection.Request" [
+            fieldWith "Election" FString [Required; Trim]
+        ]
+
+    let inline withdrawElectionReq (r: WithdrawElection.Request) = validate withdrawElectionSchema r
 
     let importElectionSchema =
         schema "ImportElection.Request" [

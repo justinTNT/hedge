@@ -16,8 +16,16 @@ let private partyLine (row: obj) : GetIndex.PartyLine =
       VoteShare = rowStr row "vote_share"
       Note = rowStr row "note" }
 
-/// A jurisdiction-and-election row, with that election's lines picked out of `parties`.
-let private entry (parties: obj array) (row: obj) : GetIndex.Entry =
+/// An election's stage as the site says it: "nominations", or "final" for anything else.
+let private stageOf (row: obj) : string =
+    if rowStr row "stage" = "nominations" then "nominations" else "final"
+
+let private electionRef (row: obj) : GetJurisdiction.ElectionRef =
+    { Id = rowStr row "id"; HeldOn = rowInt row "held_on"; Stage = stageOf row }
+
+/// A jurisdiction-and-election row, with that election's lines picked out of `parties` and the
+/// jurisdiction's election in progress out of `upcoming` (Sql.upcoming's rows).
+let private entry (parties: obj array) (upcoming: obj array) (row: obj) : GetIndex.Entry =
     let election = rowStr row "election_id"
     { Id = rowStr row "id"
       Election = election
@@ -37,11 +45,20 @@ let private entry (parties: obj array) (row: obj) : GetIndex.Entry =
       NextDue = rowStr row "next_due"
       SourceUrl = rowStr row "source_url"
       Boundaries = rowStr row "boundaries"
+      Stage = stageOf row
       Parties =
         parties
         |> Array.filter (fun party -> rowStr party "election_id" = election)
         |> Array.map partyLine
-        |> Array.toList }
+        |> Array.toList
+      Upcoming =
+        upcoming
+        |> Array.tryFind (fun next -> rowStr next "jurisdiction_id" = rowStr row "id")
+        |> Option.map (fun next ->
+            ({ Election = rowStr next "id"
+               HeldOn = rowInt next "held_on"
+               Electorates = rowInt next "electorates"
+               Candidates = rowInt next "candidates" } : GetIndex.Upcoming)) }
 
 /// A part of a whole as a percentage to two places: "34.56". "" of nothing.
 let private percent (part: int) (whole: int) : string =
@@ -64,20 +81,23 @@ let private partyRefs (rows: obj array) : GetJurisdiction.PartyRef list =
            Seats = rowInt row "seats" } : GetJurisdiction.PartyRef))
     |> Array.toList
 
-/// GET /api/index — every jurisdiction with its latest election and the result by party.
+/// GET /api/index — every jurisdiction with its latest election whose result is in, the result
+/// by party, and its election in progress where it has one.
 let getIndex (env: Env) : JS.Promise<WorkerResponse> =
     promise {
         let! entries = (env.DB.prepare Sql.latestElections).all()
         let! parties = (env.DB.prepare Sql.partyResults).all()
+        let! next = (env.DB.prepare Sql.upcoming).all()
         let resp : GetIndex.Response =
-            { Entries = entries.results |> Array.map (entry parties.results) |> Array.toList }
+            { Entries = entries.results |> Array.map (entry parties.results next.results) |> Array.toList }
         return okJson (encode resp |> Encode.toString 0)
     }
 
 /// GET /api/jurisdiction/:id — one general election by party, who sat for each seat of its
 /// parliament, the seats filled during it, and which other elections there are. The id is a
-/// jurisdiction's ("nsw": its latest election) or an election's ("nsw-2019"); no jurisdiction's
-/// id has a hyphen in it.
+/// jurisdiction's ("nsw": its latest election whose result is in) or an election's ("nsw-2019");
+/// no jurisdiction's id has a hyphen in it. An election whose result is not in has no members and
+/// no party lines: it comes with everyone standing instead.
 let getJurisdiction (id: string) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
         let id = JS.decodeURIComponent id
@@ -93,8 +113,17 @@ let getJurisdiction (id: string) (env: Env) : JS.Promise<WorkerResponse> =
             let! changes = (bind (env.DB.prepare Sql.changesOf) [| box election |]).all()
             let! held = (bind (env.DB.prepare Sql.electionsOf) [| box (rowStr row "id") |]).all()
             let! stood = (bind (env.DB.prepare Sql.partiesAt) [| box election |]).all()
+            let! next = (env.DB.prepare Sql.upcoming).all()
+            let! nominees =
+                if stageOf row = "nominations" then
+                    promise {
+                        let! standing = (bind (env.DB.prepare Sql.nomineesOf) [| box election |]).all()
+                        return standing.results
+                    }
+                else
+                    promise { return [||] }
             let resp : GetJurisdiction.Response =
-                { Entry = entry parties.results row
+                { Entry = entry parties.results next.results row
                   // A party that stood only at a by-election since is not one of the election's.
                   Parties = partyRefs stood.results |> List.filter (fun party -> party.Candidates > 0)
                   Seats =
@@ -125,11 +154,16 @@ let getJurisdiction (id: string) (env: Env) : JS.Promise<WorkerResponse> =
                            Key = rowStr change "party_key"
                            Outcome = rowStr change "outcome" } : GetJurisdiction.Change))
                     |> Array.toList
-                  Elections =
-                    held.results
-                    |> Array.map (fun other ->
-                        ({ Id = rowStr other "id"; HeldOn = rowInt other "held_on" } : GetJurisdiction.ElectionRef))
-                    |> Array.toList }
+                  Nominees =
+                    nominees
+                    |> Array.map (fun nominee ->
+                        ({ Electorate = rowStr nominee "electorate"
+                           Slug = rowStr nominee "slug"
+                           Name = rowStr nominee "name"
+                           Party = rowStr nominee "party"
+                           Key = rowStr nominee "party_key" } : GetJurisdiction.Nominee))
+                    |> Array.toList
+                  Elections = held.results |> Array.map electionRef |> Array.toList }
             return okJson (encode resp |> Encode.toString 0)
     }
 
@@ -172,6 +206,7 @@ let getElectorate (id: string) (env: Env) : JS.Promise<WorkerResponse> =
                         contests.results
                         |> Array.map (fun row ->
                             ({ Election = rowStr row "election_id"
+                               Stage = stageOf row
                                HeldOn = rowInt row "held_on"
                                Kind = rowStr row "kind"
                                Cause = rowStr row "cause"
@@ -237,7 +272,8 @@ let getParty (id: string) (query: GetParty.Query) (env: Env) : JS.Promise<Worker
                          else bind (db.prepare Sql.showingsByName) [| box jurisdiction; box party.Party |])
                         bind (db.prepare Sql.turnoutsOf) [| box jurisdiction |]
                         bind (db.prepare Sql.electionsOf) [| box jurisdiction |]
-                        bind (db.prepare Sql.seatsNowOf) [| box id; box party.Party |] |]
+                        bind (db.prepare Sql.seatsNowOf) [| box id; box party.Party |]
+                        db.prepare Sql.upcoming |]
                 let lines = read.[0].results
                 let runners = read.[1].results
                 let deciders = read.[2].results
@@ -245,6 +281,7 @@ let getParty (id: string) (query: GetParty.Query) (env: Env) : JS.Promise<Worker
                 let turnouts = read.[4].results
                 let held = read.[5].results
                 let now = read.[6].results
+                let next = read.[7].results
                 // The general election before this one, where the index holds it, and who it elected.
                 let before =
                     held
@@ -319,7 +356,7 @@ let getParty (id: string) (query: GetParty.Query) (env: Env) : JS.Promise<Worker
                     |> Set.ofArray
                 let turnout = turnouts |> Array.map (fun election -> rowStr election "election_id", election) |> Map.ofArray
                 let resp : GetParty.Response =
-                    { Entry = entry lines row
+                    { Entry = entry lines next row
                       Party = party.Party
                       Slug = party.Slug
                       Key = party.Key
@@ -349,6 +386,7 @@ let getParty (id: string) (query: GetParty.Query) (env: Env) : JS.Promise<Worker
                                 | None -> 0, 0
                             ({ Election = election
                                HeldOn = rowInt showing "held_on"
+                               Stage = stageOf showing
                                Party = rowStr showing "party"
                                Slug = Models.Address.slug (rowStr showing "party")
                                Chamber = rowInt showing "chamber"
@@ -359,24 +397,25 @@ let getParty (id: string) (query: GetParty.Query) (env: Env) : JS.Promise<Worker
                                VoteShare = percent votes cast
                                Seats = rowInt showing "seats" } : GetParty.Showing))
                       Parties = everyone |> List.filter (fun other -> other.Candidates > 0)
-                      Elections =
-                        held
-                        |> Array.map (fun other ->
-                            ({ Id = rowStr other "id"; HeldOn = rowInt other "held_on" } : GetJurisdiction.ElectionRef))
-                        |> Array.toList }
+                      Elections = held |> Array.map electionRef |> Array.toList }
                 return okJson (encode resp |> Encode.toString 0)
     }
 
-/// A statement can bind a hundred values: rows go in as many to a statement as that allows.
-let private inserts (db: D1Database) (table: string) (columns: string list) (rows: obj array list) : D1PreparedStatement list =
+/// Rows as many to a statement as it can take: a statement can bind a hundred values. No rows
+/// are no statements (Fable's chunkBySize makes one empty chunk of an empty list, and an INSERT
+/// of no rows is not SQL: an election in progress has no party lines and no members).
+let private chunked (columns: string list) (rows: obj array list) : obj array list list =
     rows
     |> List.chunkBySize (max 1 (100 / columns.Length))
+    |> List.filter (fun chunk -> not chunk.IsEmpty)
+
+let private inserts (db: D1Database) (table: string) (columns: string list) (rows: obj array list) : D1PreparedStatement list =
+    chunked columns rows
     |> List.map (fun chunk -> bind (db.prepare (Sql.insertRows table columns chunk.Length)) (Array.concat chunk))
 
 /// The same, passing over a row the table already holds (by its key, or by a unique index).
 let private insertsUnlessHeld (db: D1Database) (table: string) (columns: string list) (rows: obj array list) : D1PreparedStatement list =
-    rows
-    |> List.chunkBySize (max 1 (100 / columns.Length))
+    chunked columns rows
     |> List.map (fun chunk -> bind (db.prepare (Sql.insertRowsUnlessHeld table columns chunk.Length)) (Array.concat chunk))
 
 let private orNull (value: int option) : obj =
@@ -409,10 +448,11 @@ let importElection (body: ImportElection.Request) (request: WorkerRequest) (env:
                             [| box j.Id; box j.Name; box j.Level; box j.Region; box j.Chamber; box j.HeadTitle; box j.SortOrder |]
                   yield! inserts db "elections"
                             [ "id"; "jurisdiction_id"; "held_on"; "seats"; "government"; "government_key"; "status"; "head"
-                              "summary"; "two_party_preferred"; "next_due"; "source_url"; "boundaries" ]
+                              "summary"; "two_party_preferred"; "next_due"; "source_url"; "boundaries"; "stage" ]
                             [ [| box e.Id; box j.Id; box e.HeldOn; box e.Seats; box e.Government; box e.GovernmentKey
                                  box e.Status; box e.Head; box e.Summary; box e.TwoPartyPreferred; box e.NextDue
-                                 box e.SourceUrl; box e.Boundaries |] ]
+                                 box e.SourceUrl; box e.Boundaries
+                                 box (if e.Stage = "nominations" then "nominations" else "final") |] ]
                   yield! inserts db "party_results"
                             [ "id"; "election_id"; "party"; "party_key"; "seats"; "seats_now"; "vote_share"; "note"; "sort_order" ]
                             (body.Parties |> List.mapi (fun index p ->
@@ -442,6 +482,31 @@ let importElection (body: ImportElection.Request) (request: WorkerRequest) (env:
                   Candidates = candidates.Length
                   Seats = body.Seats.Length }
             return okJson (encode resp |> Encode.toString 0)
+    }
+
+/// POST /api/import/withdraw — take one general election, and everything under it, off the site.
+/// For whoever holds the admin key. Refused where it would leave the election's jurisdiction with
+/// no result at all: the site has a parliament for each of the nine.
+let withdrawElection (body: WithdrawElection.Request) (request: WorkerRequest) (env: Env) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
+    promise {
+        let key = getHeader request "X-Admin-Key"
+        if key = "" || key <> env.ADMIN_KEY then
+            return unauthorized ()
+        else
+            let db = env.DB
+            let! held = (bind (db.prepare Sql.holding) [| box body.Election |]).all()
+            let gone (contests: int) =
+                let resp : WithdrawElection.Response = { Election = body.Election; Contests = contests }
+                okJson (encode resp |> Encode.toString 0)
+            if held.results.Length = 0 then
+                return gone 0
+            else
+                let row = held.results.[0]
+                if stageOf row = "final" && rowInt row "others" = 0 then
+                    return badRequest "it is the only result the site holds for its jurisdiction"
+                else
+                    let! _ = db.batch (Sql.clearElection |> List.map (fun sql -> bind (db.prepare sql) [| box body.Election |]) |> List.toArray)
+                    return gone (rowInt row "contests")
     }
 
 /// POST /api/import/portraits — replace the portraits an earlier import wrote for one jurisdiction
