@@ -3,6 +3,14 @@ main = "worker-entry.js"
 compatibility_date = "2024-01-01"
 compatibility_flags = ["nodejs_compat"]
 
+# Public address: auspol.wt.fail (the wt.fail zone is on this account). custom_domain has Cloudflare
+# create the DNS record + certificate and bind the hostname to this Worker; the .workers.dev URL stays
+# reachable alongside it.
+workers_dev = true
+routes = [
+    { pattern = "auspol.wt.fail", custom_domain = true }
+]
+
 # Local development
 [dev]
 port = 8787
@@ -12,7 +20,7 @@ local_protocol = "http"
 [[d1_databases]]
 binding = "DB"
 database_name = "auspol-db"
-database_id = "local"  # Replace with real ID after `wrangler d1 create auspol-db`
+database_id = "40775441-c276-41e9-96e7-ca5ea99e2ff9"
 
 # Durable Objects
 [durable_objects]
@@ -22,7 +30,7 @@ bindings = [
 
 [[migrations]]
 tag = "v1"
-new_classes = ["EventHub"]
+new_sqlite_classes = ["EventHub"]
 
 # R2 blob storage
 [[r2_buckets]]
@@ -38,6 +46,7 @@ not_found_handling = "single-page-application"
 
 # Environment variables
 # ADMIN_KEY is a secret: local dev reads it from .dev.vars; a deployment sets it with
-# `wrangler secret put ADMIN_KEY`. A plain var here would shadow that secret.
+# `wrangler secret put ADMIN_KEY`. A plain var here would shadow that secret. Without one the admin
+# and the imports refuse everyone. Local dev reads ENVIRONMENT=development from .dev.vars.
 [vars]
-ENVIRONMENT = "development"
+ENVIRONMENT = "production"
