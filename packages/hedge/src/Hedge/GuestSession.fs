@@ -83,10 +83,15 @@ let expiredCookie (secure: bool) : string =
 let keyringFrom (value: string) : (SigningKey * int) list =
     if isNull (box value) || value.Trim() = "" then []
     else
-        let arr : obj[] =
-            try unbox (JS.JSON.parse value)
+        let parsed : obj =
+            try JS.JSON.parse value
             with _ -> failwith "guest signing: GUEST_KEYRING is not valid JSON (fail closed)"
-        if isNull (box arr) then failwith "guest signing: GUEST_KEYRING must be a JSON array (fail closed)"
+        // Anything but an array is refused here, by name. An object (the shape an early design note
+        // gave, {"active":…,"keys":{…}}) or a number was refused before too, but further down and
+        // with a bare "not iterable", which told whoever was rotating a key nothing about why.
+        if not (JS.Constructors.Array.isArray parsed) then
+            failwith "guest signing: GUEST_KEYRING must be a JSON array of retiring keys (fail closed)"
+        let arr : obj[] = unbox parsed
         [ for entry in arr ->
             let keyId : string = entry?keyId
             let secret : string = entry?secret
