@@ -21,16 +21,26 @@ type ColInfo = {
     IsPk: bool
 }
 
-let execProcess (cmd: string) (args: string) : string =
+/// What a child process came to: its exit code, and what it wrote to each stream.
+type Ran = { Code: int; Out: string; Err: string }
+
+/// Run a command to its end. Both streams are read as they are written: a child that fills one
+/// while the other is being waited on would otherwise hang, and what it says on stderr is where
+/// wrangler puts the reason for a failure.
+let runProcess (cmd: string) (args: string) : Ran =
     let psi = Diagnostics.ProcessStartInfo(cmd, args)
     psi.RedirectStandardOutput <- true
     psi.RedirectStandardError <- true
     psi.UseShellExecute <- false
     psi.CreateNoWindow <- true
     let p = Diagnostics.Process.Start(psi)
+    let err = p.StandardError.ReadToEndAsync()
     let output = p.StandardOutput.ReadToEnd()
     p.WaitForExit()
-    output
+    { Code = p.ExitCode; Out = output; Err = err.Result }
+
+/// A command's standard output, for a caller that reads an answer out of it (a query).
+let execProcess (cmd: string) (args: string) : string = (runProcess cmd args).Out
 
 let wranglerQuery (remote: bool) (dbName: string) (sql: string) : Text.Json.JsonElement array =
     let escaped = sql.Replace("\"", "\\\"")
@@ -561,8 +571,9 @@ let runMigrate (metas: TableMeta list) (dryRun: bool) (remote: bool) (intent: In
     let envFlag = siteEnvFlag ()   // introspection + apply target the same site
     let siteLabel = match hedgeSite () with s when System.String.IsNullOrEmpty s -> "default" | s -> s
     if dbName = "" then
-        printfn "ERROR: Could not find database_name for site '%s' in wrangler.toml" siteLabel
-        0
+        // Nothing was diffed or applied, so this is a failure to whoever ran it (npm, a script).
+        eprintfn "ERROR: Could not find database_name for site '%s' in wrangler.toml" siteLabel
+        1
     else
         printfn "Diffing schema against the %s database (%s, site: %s)." (if remote then "REMOTE" else "local") dbName siteLabel
         // Label the target so a generated migration is self-evidently for one site/db,
@@ -585,14 +596,24 @@ let runMigrate (metas: TableMeta list) (dryRun: bool) (remote: bool) (intent: In
 
             if dryRun then
                 printfn "(dry-run: migration file written but not applied)"
+                0
             elif remote then
                 // Remote is production — never auto-apply. Write the file, and let a
                 // human review it and apply deliberately.
                 printfn "Review the migration, then apply it yourself:"
                 printfn "  npx wrangler d1 migrations apply %s --remote%s" dbName envFlag
+                0
             else
                 let args = sprintf "wrangler d1 migrations apply %s --local%s" dbName envFlag
-                let output = execProcess "npx" args
-                printfn "%s" output
-                printfn "Migration applied locally."
-            0
+                let ran = runProcess "npx" args
+                printfn "%s" ran.Out
+                if ran.Code = 0 then
+                    printfn "Migration applied locally."
+                    0
+                else
+                    // The file is written and the database is as it was. Say so, and fail.
+                    if not (String.IsNullOrWhiteSpace ran.Err) then eprintfn "%s" ran.Err
+                    eprintfn "ERROR: the migration was NOT applied: wrangler exited with %d." ran.Code
+                    eprintfn "  %s is written. Put the cause right, then apply it:" filename
+                    eprintfn "  npx %s" args
+                    1
