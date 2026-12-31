@@ -61,6 +61,14 @@ test('resource operation ceiling bounds owner and subject in discovery and direc
   assert.equal((await call('Protected','anonymous')).status,401);
   assert.equal((await call('Protected','reader')).headers.get('set-cookie'),'renewed-cookie');assert.equal(writes,0);
 });
+test('the events route does not exist on an app that binds no event hub',async()=>{
+  const upgrade=()=>new Request('https://test/api/events?itemId=x',{headers:{Upgrade:'websocket'}});
+  assert.equal((await runtime.bare(upgrade(),{})).status,404);
+  // With a hub bound the request still reaches it, by the item's name.
+  let asked;const hub={idFromName:n=>(asked=n,'id'),get:()=>({fetch:async()=>new Response('hub')})};
+  const response=await runtime.bare(upgrade(),{EVENTS:hub});
+  assert.equal(await response.text(),'hub');assert.equal(asked,'x');
+});
 test('credential changes notify this document and other tabs without exposing the key; disposal and storage failures work',()=>{
   let changed=0;const dispose=runtime.subscribeCredentials(()=>changed++);
   assert.equal(credentials.write('owner').tag,0);assert.equal(credentials.read(),'owner');assert.equal(changed,1);

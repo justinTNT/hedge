@@ -35,6 +35,13 @@ let admin request db =
     }
     handleRequest config request db (parseRoute request) |> Option.get
 
+/// A worker with nothing configured and nothing bound: what an app with no event hub, no admin
+/// and no routes of its own serves.
+let private bareWorker =
+    createWorker { Routes=(fun _ _ _ -> None);Admin=None;OAuth=None;GuestSession=None;AllowGuestUploads=false
+                   Mounts=[];BlobServing={PrivatePrefixes=[]};Scheduled=None }
+let bare (request: WorkerRequest) (env: obj) : JS.Promise<WorkerResponse> = bareWorker.fetch request env (unbox null)
+
 let subscribeCredentials changed = Client.AdminCredential.subscribe changed
 
 // --- Mobile bearer-session resolution (Capacitor POC) ---
