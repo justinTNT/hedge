@@ -32,7 +32,7 @@ let private authRoutes (request: WorkerRequest) (env: Env) (ctx: ExecutionContex
     // here is unreachable. The block lives in the framework blob route (Router.fs), before
     // generic serving; /archive/<id> above is the only sanctioned (sandboxed) path.
     //
-    // Composed-module HTTP dispatch with bounded-body preflights, each returning None (fall through) for
+    // Composed-module HTTP dispatch (each write bound with its rule and limit), each returning None (fall through) for
     // paths it doesn't own: the mobile bearer-session routes (/api/mobile/{bootstrap,me,exchange,signout})
     // then the identity lifecycle (/api/auth/{identities,disconnect,revert,activate}). Everything else —
     // including the framework-owned /api/auth/* and /api/mobile/return handled above — falls through.

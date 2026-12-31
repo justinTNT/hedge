@@ -48,20 +48,9 @@ let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Pr
         Some (guestBoundedPost (Server.GuestConfig.require env) entryBodyCap (fun r -> Server.Routes.dispatch handlers r ctx) request)
     | _ -> Server.Routes.dispatch handlers request ctx |> Option.map orServerError
 
-/// The identity lifecycle paths this module owns and dispatches through the composed IdentityHttp
-/// RouteContract. The framework-owned /api/auth/{me,providers,email*,login,callback,logout} are NOT here
-/// and fall through untouched — identityHttp must never read or decode their bodies.
-let private identityMutationPaths = [ "/api/auth/activate"; "/api/auth/revert"; "/api/auth/disconnect" ]
-let [<Literal>] private identityBodyCap = 24000
-
-/// Identity lifecycle HTTP dispatch (/api/auth/{identities,disconnect,revert,activate}). Returns None for
-/// every other path so the framework auth routes fall through.
+/// Identity lifecycle HTTP (/api/auth/{identities,disconnect,revert,activate}), through the composed
+/// IdentityHttp module's generated routes. Who may call each write, and how much they may send, is said
+/// where the module binds its handlers (IdentityHttp.Composition), so nothing is guarded here. Every
+/// other path is None: the framework's own /api/auth routes fall through untouched.
 let identityHttp (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
-    let deps = Server.Handlers.writeDeps env
-    let handlers = IdentityHttp.Composition.bind deps
-    match parseRoute request with
-    | GET path when matchPath "/api/auth/identities" path = Some (Exact "/api/auth/identities") ->
-        IdentityHttp.RouteContract.dispatch handlers request ctx
-    | POST path when isExact identityMutationPaths path ->
-        Some (guestBoundedPost deps.RequireGuest identityBodyCap (fun r -> IdentityHttp.RouteContract.dispatch handlers r ctx) request)
-    | _ -> None
+    IdentityHttp.RouteContract.dispatch (IdentityHttp.Composition.bind (Server.Handlers.writeDeps env)) request ctx
