@@ -12,7 +12,6 @@ module BT = Blog.Client.Types
 module BFeed = Blog.Client.Pages.Feed
 module BItem = Blog.Client.Pages.Item
 module BTag = Blog.Client.Pages.TagItems
-module BNew = Blog.Client.Pages.NewItem
 module BApp = Blog.Client.App
 
 module AT = Articles.Client.Types
@@ -56,7 +55,6 @@ let bItemRec (id: string) : Blog.Api.SubmitItem.Item =
 let bGetItemResp (id: string) : Blog.Api.GetItem.Response = { Item = bItemRec id }
 let bSubmitCommentResp (cid: string) (itemId: string) : Blog.Api.SubmitComment.Response =
     { Comment = { Id = cid; ItemId = itemId; IdentityId = "g1"; ParentId = None; Author = "a"; Picture = ""; Content = rc "c"; Timestamp = 0 } }
-let bSubmitItemResp (id: string) : Blog.Api.SubmitItem.Response = { Item = bItemRec id }
 let bModel : BT.Model = BApp.emptyHosted guest
 
 // ============================================================ ARTICLES builders
@@ -110,12 +108,7 @@ let main _ =
     let mClear, cClear = BItem.update bDeps (BT.GotSubmitComment (3, Ok (bSubmitCommentResp "cm1" "b1"))) mc
     check "blog.comment.currentRev.clearsDraft" (mClear.CommentDraft = "" && notDrop cClear)
 
-    // ---------- 6. Blog /new: submit success doesn't strand the form behind a spinner (F5) ----------
-    let mn = { bModel with Route = [ "new" ]; IsLoading = false; Feed = Some (bFeedResp [ "b1" ] None); LoadGen = 2 }
-    let mNew, _ = BNew.update bDeps (BT.GotSubmitItem (Ok (bSubmitItemResp "b9"))) mn
-    check "blog.new.noSpinner" (not mNew.IsLoading && mNew.Feed.IsNone && mNew.LoadGen = 3)
-
-    // ---------- 7. Blog invalidateInFlight: the shell's leave-hook drops the outgoing read (F1) ----------
+    // ---------- 6. Blog invalidateInFlight: the shell's leave-hook drops the outgoing read (F1) ----------
     let mLeaveSrc = { bModel with Route = [ "b1" ]; LoadGen = 4; IsLoading = true; FeedLoadingMore = true; TagLoadingMore = true }
     let mLeft = BApp.invalidateInFlight mLeaveSrc
     check "blog.invalidateInFlight.bumpsGenClearsFlags"
@@ -123,7 +116,7 @@ let main _ =
     let mAfterLeave, cAfterLeave = BItem.update bDeps (BT.GotItem (4, Ok (bGetItemResp "b1"))) mLeft
     check "blog.invalidateInFlight.dropsLateRead" (mAfterLeave.CurrentItem.IsNone && isDrop cAfterLeave)
 
-    // ---------- 8. Blog tag items: gen + cursor guards mirror the feed (F3) ----------
+    // ---------- 7. Blog tag items: gen + cursor guards mirror the feed (F3) ----------
     let mt = { bModel with Route = [ "tag"; "fp" ]; TagItems = Some { Tag = "fp"; Items = [ bFeedItem "b1" ]; NextCursor = Some "c1" }; LoadGen = 3; TagLoadingMore = true }
     let mTagStale, cTagStale = BTag.update bDeps (BT.GotMoreTagItems (2, Some "c1", Ok { Tag = "fp"; Items = [ bFeedItem "zz" ]; NextCursor = None })) mt
     check "blog.tag.more.staleGen.drops" (mTagStale.TagItems.Value.Items.Length = 1 && mTagStale.TagLoadingMore && isDrop cTagStale)

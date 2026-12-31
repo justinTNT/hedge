@@ -16,7 +16,7 @@ open Blog.Client.Pages
 // (the Justat shell, or the darwin.news single-module host) drives with an immutable
 // per-instance HostContext. The HOST owns the router, the identity authority
 // (Content.Identity + Content.IdentityView), and the chrome; this module owns only its
-// content — feed / item / tag / new-item + comments. These functions do no browser-location
+// content — feed / item / tag + comments. These functions do no browser-location
 // reads, no identity boot, and (for emptyHosted) no effects at all.
 // ============================================================
 
@@ -32,7 +32,6 @@ let emptyHosted (session: GuestSession.GuestSessionData) : Model =
       IsLoading = false
       Error = None
       GuestSession = session
-      ItemForm = emptyItemForm
       CollapsedComments = Set.empty
       ReplyingTo = None
       CommentDraft = ""
@@ -58,13 +57,12 @@ let invalidateContent (model: Model) : Model =
 let invalidateInFlight (model: Model) : Model =
     { model with LoadGen = model.LoadGen + 1; IsLoading = false; FeedLoadingMore = false; TagLoadingMore = false }
 
-/// Synchronously dispose this instance's live resources — WebSocket + comment/owner
-/// editors. Idempotent (each teardown self-guards). A plain function so a host can
+/// Synchronously dispose this instance's live resources — WebSocket + comment
+/// editor. Idempotent (each teardown self-guards). A plain function so a host can
 /// dispose the OUTGOING module in order, before entering the incoming one.
 let disposeHosted () : unit =
     Item.disconnectEvents ()
     Item.destroyCommentEditor ()
-    NewItem.destroyOwnerCommentEditor ()
 
 let disposeHostedCmd : Cmd<Msg> =
     Cmd.ofEffect (fun _ -> disposeHosted ())
@@ -100,8 +98,6 @@ let enterHosted (ctx: Content.HostContext) (route: string list) (model: Model) :
     // pages + cursor) instead of refetching page 1, which would discard appended pages. #4.
     | [] -> cleared, Cmd.batch [ disposeHostedCmd; resetTitle; (if cleared.Feed.IsSome then Cmd.none else Cmd.ofMsg LoadFeed) ]
     | ["tag"; name] -> cleared, Cmd.batch [ disposeHostedCmd; resetTitle; Cmd.ofMsg (LoadTagItems name) ]
-    // "new" issues no load; the cleared spinner (above) keeps a prior route's spinner from masking the form.
-    | ["new"] -> cleared, Cmd.batch [ disposeHostedCmd; resetTitle; NewItem.initOwnerCommentEditorCmd ]
     | [idOrSlug] -> cleared, Cmd.batch [ disposeHostedCmd; resetTitle; Cmd.ofMsg (LoadItem idOrSlug) ]
     | _ -> cleared, Cmd.batch [ disposeHostedCmd; resetTitle ]
 
@@ -115,8 +111,6 @@ let updateHosted (deps: Deps) (msg: Msg) (model: Model) : Model * Cmd<Msg> =
     | LoadItem _ | GotItem _ | ConnectEvents _ | DisconnectEvents | GotEvent _ | EventError _
     | SubmitComment | GotSubmitComment _ | ToggleCollapse _ | SetReplyTo _ | SetCommentDraft _ | CancelReply ->
         Item.update deps msg model
-    | SetNewItemTitle _ | SetNewItemLink _ | SetNewItemTags _ | SubmitItem | GotSubmitItem _ ->
-        NewItem.update deps msg model
     | LoadTagItems _ | GotTagItems _ | LoadMoreTagItems | GotMoreTagItems _ ->
         TagItems.update deps msg model
     | DismissError ->
@@ -142,8 +136,6 @@ let contentView (ctx: Content.HostContext) (model: Model) dispatch =
                     match model.TagItems with
                     | Some response -> TagItems.view ctx response
                     | None -> Html.p [ prop.text "No items for this tag." ]
-                | ["new"] ->
-                    NewItem.view model.ItemForm dispatch
                 | [_] ->
                     match model.CurrentItem with
                     | Some response -> Item.view ctx response model dispatch
