@@ -428,8 +428,7 @@ let private orNull (value: int option) : obj =
 /// does not.
 let importElection (body: ImportElection.Request) (request: WorkerRequest) (env: Env) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
     promise {
-        let key = getHeader request "X-Admin-Key"
-        if key = "" || key <> env.ADMIN_KEY then
+        if not (Server.Access.holdsAdminKey request env) then
             return unauthorized ()
         else
             let db = env.DB
@@ -489,8 +488,7 @@ let importElection (body: ImportElection.Request) (request: WorkerRequest) (env:
 /// no result at all: the site has a parliament for each of the nine.
 let withdrawElection (body: WithdrawElection.Request) (request: WorkerRequest) (env: Env) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
     promise {
-        let key = getHeader request "X-Admin-Key"
-        if key = "" || key <> env.ADMIN_KEY then
+        if not (Server.Access.holdsAdminKey request env) then
             return unauthorized ()
         else
             let db = env.DB
@@ -514,8 +512,7 @@ let withdrawElection (body: WithdrawElection.Request) (request: WorkerRequest) (
 /// whoever holds the admin key; one batch, as an election's import is.
 let importPortraits (body: ImportPortraits.Request) (request: WorkerRequest) (env: Env) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
     promise {
-        let key = getHeader request "X-Admin-Key"
-        if key = "" || key <> env.ADMIN_KEY then
+        if not (Server.Access.holdsAdminKey request env) then
             return unauthorized ()
         else
             let db = env.DB
