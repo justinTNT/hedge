@@ -337,6 +337,21 @@ let handleRequest (config: AdminConfig<'env>) (request: WorkerRequest) (env: 'en
             | AdminAnonymous cookie ->
                 return (match cookie with Some c -> jsonResponseWithCookie """{"error":"Unauthorized"}""" 401 c | None -> unauthorized ())
         }
+    // Under /api/admin/ there is nothing but what is matched below. A table that is not listed, or an
+    // address that is none of the five shapes, is not found — and that is said only to a caller who
+    // may ask at all, so the answer tells nobody else which names exist. (It used to be no answer:
+    // the request went on to the app's routes and, for a GET, came back as the page shell with a 200.)
+    let missing () : JS.Promise<WorkerResponse> option =
+        Some (promise {
+            let! access = config.Authorize request env
+            match access with
+            | AdminOwner -> return notFound ()
+            | AdminSubject (_, Some cookie) -> return jsonResponseWithCookie """{"error":"Not found"}""" 404 cookie
+            | AdminSubject (_, None) -> return notFound ()
+            | AdminForbidden -> return forbidden ()
+            | AdminAnonymous cookie ->
+                return (match cookie with Some c -> jsonResponseWithCookie """{"error":"Unauthorized"}""" 401 c | None -> unauthorized ())
+        })
     match route with
     // GET /api/admin/types — the permitted schemas for the caller (authorization-scoped discovery)
     | GET path when matchPath "/api/admin/types" path = Some (Exact "/api/admin/types") ->
@@ -353,21 +368,21 @@ let handleRequest (config: AdminConfig<'env>) (request: WorkerRequest) (env: 'en
             if parts.Length = 1 then
                 match findTable typeName with
                 | Some table -> Some (gated table OpList (fun c -> listResponse db table c))
-                | None -> None
+                | None -> missing ()
             elif parts.Length = 2 then
                 match findTable parts.[0] with
                 | Some table -> Some (gated table OpRead (fun c -> getResponse db table parts.[1] c))
-                | None -> None
-            else None
+                | None -> missing ()
+            else missing ()
         | _ -> None
 
     // POST /api/admin/:type — create a record
     | POST path ->
         match matchPath "/api/admin/:id" path with
-        | Some (WithParam (_, entityName)) when not (entityName.Contains "/") ->
-            match findTable entityName with
+        | Some (WithParam (_, entityName)) ->
+            match (if entityName.Contains "/" then None else findTable entityName) with
             | Some table -> Some (gated table OpCreate (fun c -> createResponse db table request c))
-            | None -> None
+            | None -> missing ()
         | _ -> None
 
     // PUT /api/admin/:type/:id — update record
@@ -378,8 +393,8 @@ let handleRequest (config: AdminConfig<'env>) (request: WorkerRequest) (env: 'en
             if parts.Length = 2 then
                 match findTable parts.[0] with
                 | Some table -> Some (gated table OpUpdate (fun c -> updateResponse db table parts.[1] request c))
-                | None -> None
-            else None
+                | None -> missing ()
+            else missing ()
         | _ -> None
 
     // DELETE /api/admin/:type/:id — delete record
@@ -390,8 +405,8 @@ let handleRequest (config: AdminConfig<'env>) (request: WorkerRequest) (env: 'en
             if parts.Length = 2 then
                 match findTable parts.[0] with
                 | Some table -> Some (gated table OpDelete (fun c -> deleteResponse db table parts.[1] c))
-                | None -> None
-            else None
+                | None -> missing ()
+            else missing ()
         | _ -> None
 
     | _ -> None

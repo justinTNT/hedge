@@ -85,6 +85,19 @@ test('a failed admin write answers with an error status, never a 200 carrying an
     assert.equal(response.status,200);assert.deepEqual((await response.json()).record,{id:'x',title:'t'});
   }
 });
+test('an unregistered admin resource is not found, and only a caller who may ask is told so',async()=>{
+  // Each of these used to be no answer from the admin API: the request went on to the app's routes.
+  const db={prepare(){throw Error('nothing here reaches the database')}};
+  const ask=(method,path,access)=>runtime.admin(new Request('https://test/api/admin/'+path,{method,headers:{'X-Test-Access':access},body:method==='POST'||method==='PUT'?'{}':undefined}),db);
+  const absent=[['GET','Nothing'],['GET','Nothing/1'],['GET','Protected/1/extra'],['POST','Nothing'],['POST','Protected/1'],
+    ['PUT','Nothing/1'],['PUT','Protected'],['DELETE','Nothing/1'],['DELETE','Protected']];
+  for(const [method,path] of absent) {
+    const label=method+' '+path;
+    const owner=await ask(method,path,'owner');assert.equal(owner.status,404,label);assert.deepEqual(await owner.json(),{error:'Not found'},label);
+    const reader=await ask(method,path,'reader');assert.equal(reader.status,404,label);assert.equal(reader.headers.get('set-cookie'),'renewed-cookie',label);
+    assert.equal((await ask(method,path,'anonymous')).status,401,label);
+  }
+});
 test('the events route does not exist on an app that binds no event hub',async()=>{
   const upgrade=()=>new Request('https://test/api/events?itemId=x',{headers:{Upgrade:'websocket'}});
   assert.equal((await runtime.bare(upgrade(),{})).status,404);
