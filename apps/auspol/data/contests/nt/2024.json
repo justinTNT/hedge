@@ -170,8 +170,8 @@
       "outcome": "", "swing": "", "finalCount": "",
       "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2026-mulka-by-election/results",
       "candidates": [
-        { "name": "Andrew Blamey", "party": "Independent", "votes": 574, "pct": "22.7", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
-        { "name": "Yiwarr McGrath", "party": "Labor", "votes": 1960, "pct": "77.3", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
+        { "name": "Andrew Blamey", "party": "Independent", "votes": 574, "pct": "22.65", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Yiwarr McGrath", "party": "Labor", "votes": 1960, "pct": "77.35", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" }
       ] },
     { "electorate": "Namatjira", "heldOn": "2024-08-24", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 6510, "formal": 3441, "informal": 154, "turnout": 3595, "quota": null,
@@ -207,10 +207,10 @@
       "outcome": "", "swing": "", "finalCount": "tcp",
       "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2026-nightcliff-by-election/results",
       "candidates": [
-        { "name": "Ed Smelt", "party": "Labor", "votes": 1095, "pct": "28.6", "swing": "", "elected": true, "order": null, "finalVotes": 1973, "finalPct": "51.6" },
-        { "name": "Suki Dorras-Walker", "party": "Greens", "votes": 1298, "pct": "33.9", "swing": "", "elected": false, "order": null, "finalVotes": 1853, "finalPct": "48.4" },
-        { "name": "Anjan Paudel", "party": "Country Liberal", "votes": 765, "pct": "20.0", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
-        { "name": "Phil Scott", "party": "Independent", "votes": 668, "pct": "17.5", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+        { "name": "Ed Smelt", "party": "Labor", "votes": 1095, "pct": "28.62", "swing": "", "elected": true, "order": null, "finalVotes": 1973, "finalPct": "51.57" },
+        { "name": "Suki Dorras-Walker", "party": "Greens", "votes": 1298, "pct": "33.93", "swing": "", "elected": false, "order": null, "finalVotes": 1853, "finalPct": "48.43" },
+        { "name": "Anjan Paudel", "party": "Country Liberal", "votes": 765, "pct": "19.99", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Phil Scott", "party": "Independent", "votes": 668, "pct": "17.46", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
       ] },
     { "electorate": "Port Darwin", "heldOn": "2024-08-24", "kind": "general", "cause": "", "replaces": "", "seats": 1,
       "enrolled": 5730, "formal": 4119, "informal": 121, "turnout": 4240, "quota": null,

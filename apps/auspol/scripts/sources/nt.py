@@ -8,13 +8,18 @@ The commission's site turns automated readers away, so it is read from pages som
 from it by hand (common.Saved): nothing is fetched. A page is told by the address it gives for
 itself, not by what it was saved as, and a page of anything else in the folder is passed over.
 
-What the commission publishes, under ntec.nt.gov.au/elections/past-elections/legislative-assembly:
+What the commission publishes, under ntec.nt.gov.au/elections/past-elections/legislative-assembly
+(and, while an election is the latest, under ntec.nt.gov.au/elections/current-elections):
 
     /<year>-territory-election/results/<division>
         a division's page: its "Electorate summary" (each candidate's first preferences, the
         two-candidate-preferred count where one was made, the formal and informal votes, the
         votes counted and the enrolment), its distribution of preferences, and what each party's
         initials stand for. An election's file is written from these
+    /<year>-territory-election/results
+        every division on one page: its candidates' first preferences and its
+        two-candidate-preferred count, and nothing else. Where it is saved, what is read of each
+        candidate is held against it
     /<year>-territory-election/results/nt-summary-of-first-preference-votes-by-division
     /<year>-territory-election/results/nt-summary-of-two-candidate-preferred-votes-by-division
         a row to a division: each party's votes there (every independent's together). They name
@@ -25,7 +30,9 @@ What the commission publishes, under ntec.nt.gov.au/elections/past-elections/leg
         by-election was held, and a by-election with no day there cannot be placed
 
 A by-election goes in the file of the parliament it was held in. One the file already holds whose
-page is not in the folder stays as it is.
+page is not in the folder stays as it is; and where none of an election's divisions is in the
+folder, the general election stays as the file has it, so that a by-election is added by saving
+its one page.
 
 A contest's final count is where the page's distribution of preferences ends: that is the count
 that decides the seat. The two-candidate-preferred count beside it is a separate count, and is
@@ -46,6 +53,7 @@ import common  # noqa: E402
 
 SITE = "https://ntec.nt.gov.au"
 ASSEMBLY = SITE + "/elections/past-elections/legislative-assembly"
+CURRENT = SITE + "/elections/current-elections"
 RESULTS = ASSEMBLY + "/%s-territory-election/results"
 FIRSTS = "nt-summary-of-first-preference-votes-by-division"
 PAIRS = "nt-summary-of-two-candidate-preferred-votes-by-division"
@@ -53,6 +61,7 @@ SUMMARIES = (("firsts", FIRSTS, "summary of first preferences"), ("pairs", PAIRS
 BY_ELECTION = re.compile(r"/(\d{4})-(?:division-of-)?([a-z0-9-]+)-by-election/results$")
 TALLIES = ("Formal", "Informal", "Total", "Roll", "% Turnout")  # the columns of a summary that are not a party's
 LINES = {"Formal": "formal", "Informal": "informal", "Total counted": "turnout", "Enrolment": "enrolled"}
+SUMMARY = ["Candidate", "Party", "Primary", "TCP", "%TCP"]  # how a page's "Electorate summary" is headed
 
 
 def text_of(cell):
@@ -81,7 +90,8 @@ def heading(page):
 
 
 def sort_pages(saved, year):
-    """What the folder holds: ({"firsts" | "pairs": (file, page)} for the election's summaries,
+    """What the folder holds: ({"firsts" | "pairs" | "overview": (file, page)} for the election's
+    summaries and its page of every division,
     {the end of a division's address: (file, page, address)} for its divisions,
     [(file, page, address, year, the division in the address)] for every by-election there,
     how many pages of anything else). Of two copies of a page, the first by file name is read."""
@@ -89,10 +99,13 @@ def sort_pages(saved, year):
     summaries, divisions, later, others = {}, {}, [], 0
     for name, page, address in saved.pages():
         where = re.sub(r"^https?://(www\.)?", "https://", (address or "").split("?")[0].split("#")[0].rstrip("/"))
+        where = where.replace(CURRENT + "/", ASSEMBLY + "/")  # where an election is until the commission files it away
         tail = where[len(base) + 1:] if where.startswith(base + "/") else ""
         found = BY_ELECTION.search(where) if where.startswith(ASSEMBLY + "/") else None
         if found:
             later.append((name, page, where, found.group(1), found.group(2)))
+        elif where == base:
+            summaries.setdefault("overview", (name, page))
         elif tail == FIRSTS:
             summaries.setdefault("firsts", (name, page))
         elif tail == PAIRS:
@@ -134,25 +147,37 @@ def results(page, where, problems):
     initials, first preferences, two-candidate-preferred votes or None, their share as printed)]
     in the order of the ballot paper, "formal", "informal", "turnout", "enrolled", "parties":
     {initials: the party as the commission spells it}, "last": {name as printed: votes} for whoever
-    is left at the end of the distribution of preferences}. None where the page has no summary."""
+    is left at the end of the distribution of preferences}. None where the page has no summary.
+
+    The formal and informal votes and the votes counted are lines of the electorate summary, or
+    (since 2026) of a table of their own under "Vote Type"; the enrolment is a line of the summary
+    or of the table by voting centre."""
     electorate = parties = distribution = None
+    read = {"standing": [], "last": {}}
+    read.update((key, None) for key in LINES.values())
     for table in tables(page):
         head = table[0] if table else []
-        if head[:5] == ["Candidate", "Party", "Primary", "TCP", "%TCP"]:
+        if head[:5] == SUMMARY:
             electorate = electorate or table
         elif head[:2] == ["Abbreviation", "Name"]:
             parties = parties or table
         elif head[:2] == ["Count", "Comments"]:
             distribution = distribution or table
+        totals = head[:5] == SUMMARY or head[:1] == ["Vote Type"]
+        for row in table[1:]:
+            if len(row) > 1 and row[0] in LINES and (totals or row[0] == "Enrolment") and count(row[1]) is not None:
+                key = LINES[row[0]]
+                if read[key] not in (None, count(row[1])):
+                    problems.append("%s: its %s is given as %d and as %d" % (where, row[0].lower(), read[key], count(row[1])))
+                read[key] = count(row[1]) if read[key] is None else read[key]
     if electorate is None:
         problems.append("%s: no \"Electorate summary\" (a table under Candidate, Party, Primary, TCP, %%TCP)" % where)
         return None
-    read = {"standing": [], "last": {}, "parties": {row[0]: row[1] for row in (parties or [])[1:] if len(row) == 2}}
-    read.update((key, None) for key in LINES.values())
+    read["parties"] = {row[0]: row[1] for row in (parties or [])[1:] if len(row) == 2}
     for row in electorate[1:]:
         if len(row) > 1 and row[0] in LINES:
-            read[LINES[row[0]]] = count(row[1])
-        elif len(row) >= 5 and row[0] and count(row[2]) is not None:
+            continue
+        if len(row) >= 5 and row[0] and count(row[2]) is not None:
             read["standing"].append((row[0], row[1], count(row[2]), count(row[3]), row[4].rstrip("%").strip()))
         elif any(row):
             problems.append("%s: a line of the electorate summary is neither a candidate nor a total: %s" % (where, " | ".join(row)))
@@ -162,6 +187,61 @@ def results(page, where, problems):
         if progress:
             read["last"] = {name: count(cell) for name, cell in zip(names, progress[-1][2:]) if count(cell)}
     return read
+
+
+def overview(page, notes):
+    """{division: {"firsts": {(candidate, party): votes}, "pair": {(candidate, party): votes}}}
+    from the election's page of every division: under each division's name, its candidates' first
+    preferences and, where one was made, its two-candidate-preferred count."""
+    spelt = {}
+    for table in tables(page):
+        if table and table[0][:2] == ["Abbreviation", "Name"]:
+            spelt.update((row[0], row[1]) for row in table[1:] if len(row) == 2)
+    found = {}
+    for section in re.split(r"<h2\b", page, flags=re.I)[1:]:
+        division = text_of(section.partition(">")[2].partition("</h2>")[0])
+        counts = {}
+        for part in re.split(r"<h3\b", section, flags=re.I)[1:]:
+            title = text_of(part.partition(">")[2].partition("</h3>")[0]).lower()
+            kind = "firsts" if title.startswith("primary votes") else "pair" if title.startswith("two candidate preferred") else None
+            listed = [table for table in tables(part) if table and table[0][:2] == ["Candidate", "Votes"]]
+            for row in listed[0][1:] if kind and listed else []:
+                who = re.fullmatch(r"(.*?)\s*\(([^)]*)\)", row[0]) if len(row) == 2 else None
+                if who and count(row[1]) is not None:
+                    counts.setdefault(kind, {})[(notes.person(who.group(1)), notes.party(spelt.get(who.group(2), who.group(2))))] = count(row[1])
+        if "firsts" in counts:
+            found[division] = counts
+    return found
+
+
+def overview_differences(contests, seen):
+    """(everything in which an election's general contests differ, candidate by candidate, from
+    its page of every division as overview() reads it, what there is to remark on). A final count
+    that is not the page's two-candidate-preferred count is remarked on, as in differences()."""
+    def said(votes):
+        return ", ".join("%s (%s) %s" % (name, party, votes[(name, party)]) for name, party in sorted(votes)) or "none"
+
+    problems, remarks = [], []
+    contests = {one["electorate"]: one for one in contests if one["kind"] == "general"}
+    for division in sorted(set(seen) | set(contests)):
+        if division not in seen or division not in contests:
+            problems.append("%s: %s" % (division, "on the results page and not read" if division in seen else "not on the results page"))
+            continue
+        standing = contests[division]["candidates"]
+        firsts = {(one["name"], one["party"]): one["votes"] for one in standing}
+        theirs = seen[division]["firsts"]
+        if firsts != theirs:
+            apart = set(key for key in set(firsts) | set(theirs) if firsts.get(key) != theirs.get(key))
+            problems.append("%s: first preferences are %s; the results page has %s" % (
+                division, said({key: firsts[key] for key in apart if key in firsts}),
+                said({key: theirs[key] for key in apart if key in theirs})))
+        final = {(one["name"], one["party"]): one["finalVotes"] for one in standing if one["finalVotes"] is not None}
+        counted = seen[division].get("pair", {})
+        if final and counted and set(final) != set(counted):
+            problems.append("%s: the final count is %s; the results page's two-candidate-preferred count, %s" % (division, said(final), said(counted)))
+        elif final != counted:
+            remarks.append("%s: the final count is %s; the results page's two-candidate-preferred count, %s" % (division, said(final), said(counted)))
+    return problems, remarks
 
 
 def contest(electorate, held_on, kind, address, read, notes, problems, remarks):
@@ -309,6 +389,13 @@ def load(saved, year, election, until, notes):
     problems, remarks = [], []
     found, divisions, later, _ = sort_pages(saved, year)
     contests, preferred = [], {}
+    held = held_file(year) or []
+    if not divisions and any(one["kind"] == "general" for one in held):
+        # None of its divisions' pages is saved: the general election is as the file has it,
+        # and it is --check, not this, that holds the file against the summaries.
+        contests = [one for one in held if one["kind"] == "general"]
+        preferred = None
+        remarks.append("the general election is as the file has it: none of its divisions' pages is saved")
     for tail in sorted(divisions):
         name, page, address = divisions[tail]
         electorate = heading(page)
@@ -333,10 +420,13 @@ def load(saved, year, election, until, notes):
     if len(names) != election.get("electorates", election["seats"]):
         problems.append("%d divisions' pages are saved; the election was held in %d" % (
             len(names), election.get("electorates", election["seats"])))
-    problems.extend(differences(contests, firsts, pairs, preferred)[0])
-    for what, tail, label in SUMMARIES:
-        if what not in found:
-            remarks.append("not held against the commission's %s: %s/%s is not saved" % (label, RESULTS % year, tail))
+    if preferred is not None:
+        problems.extend(differences(contests, firsts, pairs, preferred)[0])
+        if "overview" in found:
+            problems.extend(overview_differences(contests, overview(found["overview"][1], notes))[0])
+        for what, tail, label in SUMMARIES:
+            if what not in found:
+                remarks.append("not held against the commission's %s: %s/%s is not saved" % (label, RESULTS % year, tail))
 
     # The by-elections of the parliament: those whose pages are saved, then those the file holds.
     placed, listed = by_elections(later, election, until, notes, problems)
@@ -347,7 +437,7 @@ def load(saved, year, election, until, notes):
         if one and (electorate, day) not in read_days:
             contests.append(one)
             read_days.add((electorate, day))
-    for one in held_file(year) or []:
+    for one in held:
         if one["kind"] != "general" and (one["electorate"], one["heldOn"]) not in read_days:
             contests.append(one)
             read_days.add((one["electorate"], one["heldOn"]))
@@ -366,6 +456,8 @@ def listing(saved, year, election, until, notes):
     for what, tail, label in SUMMARIES:
         wanted += what not in found
         print("  %-36s %s" % (label, found[what][0] if what in found else "WANTED  %s/%s" % (RESULTS % year, tail)))
+    if "overview" in found:
+        print("  %-36s %s" % ("every division on one page", found["overview"][0]))
     problems = []
     firsts, _ = summaries_of(found, notes, problems)
     names = common.layer_names(election) or set(firsts or {})
@@ -415,8 +507,14 @@ def main(argv):
         problems = []
         differing, remarks = differences(contests, *summaries_of(found, notes, problems))
         problems.extend(differing)
-        print("nt-%s: %d divisions held against the commission's summaries; %s" % (
-            year, sum(one["kind"] == "general" for one in contests), "they agree" if not problems else "%d differences" % len(problems)))
+        if "overview" in found:
+            differing, more = overview_differences(contests, overview(found["overview"][1], notes))
+            problems.extend(differing)
+            remarks.extend(more)
+        print("nt-%s: %d divisions held against the commission's summaries%s; %s" % (
+            year, sum(one["kind"] == "general" for one in contests),
+            " and, candidate by candidate, its page of every division" if "overview" in found else "",
+            "they agree" if not problems else "%d differences" % len(problems)))
         for problem in problems:
             print("  " + problem)
         if remarks:

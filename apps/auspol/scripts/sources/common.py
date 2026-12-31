@@ -108,23 +108,28 @@ class Saved:
 
     Nothing is fetched. A loader reads every page in the folder and tells each by what is in it,
     not by what it was saved as, so a page can be saved under any name; and it says which pages
-    it still wants. Only the folder's own .html and .htm files are read: the folder a browser
-    puts beside a page (its pictures and scripts) is passed over."""
+    it still wants. The .html and .htm files of the folder and of the folders in it are read, so
+    the pages can be sorted into folders by whoever saves them; the folder a browser puts beside
+    a page for its pictures and scripts ("... _files") is passed over."""
 
     def __init__(self, directory):
         self.directory = directory
 
     def pages(self):
-        """[(file name, the page's text, the address it was saved from or None)], by file name.
+        """[(file name, the page's text, the address it was saved from or None)], by file name:
+        a file in a folder of the folder is named with it ("2020/Arafura.html").
         Chrome and Edge write the address into what they save; where they have not, it is the
         address the page gives for itself, if it gives one."""
         if not os.path.isdir(self.directory):
             sys.exit("%s is not a folder: save the commission's pages into one, outside the repository" % self.directory)
+        names = []
+        for folder, inside, files in os.walk(self.directory):
+            inside[:] = [name for name in inside if not name.startswith(".") and not name.endswith(("_files", ".files"))]
+            names.extend(os.path.relpath(os.path.join(folder, name), self.directory)
+                         for name in files if name.lower().endswith((".html", ".htm")) and not name.startswith("."))
         found = []
-        for name in sorted(os.listdir(self.directory)):
+        for name in sorted(names):
             path = os.path.join(self.directory, name)
-            if not os.path.isfile(path) or not name.lower().endswith((".html", ".htm")):
-                continue
             with open(path, "rb") as handle:
                 text = handle.read().decode("utf-8-sig", "replace")
             # What the browser wrote of where it saved the page from, or what the page says its
