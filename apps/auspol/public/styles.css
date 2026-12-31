@@ -105,6 +105,12 @@ h2 { font-size: 19px; line-height: 1.2; }
 .index-count { color: var(--ink-soft); font-size: 13px; }
 .index-count { justify-self: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .index-row .seatbar { grid-column: 1 / -1; margin-top: 8px; }
+/* The election in progress, under the parliament it will replace. */
+.index-upcoming {
+  grid-column: 1 / -1; margin-top: 8px;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
+  font-size: 13px;
+}
 
 /* ------------------------------------------------------------
    One parliament
@@ -165,6 +171,20 @@ h2 { font-size: 19px; line-height: 1.2; }
 .elections a:hover { background: var(--wash); }
 .elections a:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 .elections .is-current { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+/* The election in progress: not a result yet, so its year is outlined in dashes. */
+.elections .is-upcoming { border-style: dashed; border-color: var(--ink-soft); }
+
+/* An election in progress, said on the page of the parliament (or the electorate) it is for. */
+.upcoming {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  margin-top: 18px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--wash);
+  font-size: 14px;
+}
+.upcoming a { font-weight: 600; white-space: nowrap; }
+.upcoming .tag,
+.index-upcoming .tag { border-color: var(--ink-soft); color: var(--ink); background: var(--surface); }
+.everyone-title.is-first { margin-top: 0; }
 
 /* The seats filled since the general election. */
 .changes { margin-top: 36px; padding-top: 26px; border-top: 1px solid var(--line); }
@@ -293,6 +313,18 @@ h2 { font-size: 19px; line-height: 1.2; }
 .contest { margin-top: 40px; padding-top: 26px; border-top: 1px solid var(--line); }
 .contest h3,
 .earlier-contest h3 { margin: 22px 0 6px; font-size: 14px; font-weight: 600; }
+/* The election in progress in an electorate: its candidates lead the page, and what follows
+   (who sits for it now, the results before) starts under a heading of its own. */
+.contest.is-upcoming { margin-top: 24px; }
+.contest.is-upcoming .contest-body { margin-top: 12px; }
+.contest.is-upcoming .tallies { margin-top: 0; }
+.cands .before { font-variant-numeric: tabular-nums; }
+/* Where a candidate stood before stays on one line where there is room; on a phone it wraps. */
+@media (min-width: 561px) {
+  .cands .before { white-space: nowrap; }
+}
+.after-upcoming { margin-top: 40px; padding-top: 26px; border-top: 1px solid var(--line); }
+.after-upcoming + .result { margin-top: 14px; }
 
 /* The elections of earlier parliaments: a line each (when, who won, by how much), opening to the
    whole result. */
