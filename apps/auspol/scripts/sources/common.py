@@ -7,6 +7,9 @@ them as data/contests/<jurisdiction>/<year>.json (see scripts/contests.py for th
 commission twice: a directory of its own, outside the repository. A loader only ever parses what
 is in it.
 
+A commission whose site turns automated readers away is read from pages someone has saved from
+it by hand (`--saved <directory>`, see Saved below): nothing is fetched at all.
+
 What a count does not say is kept by hand in data/sources/<jurisdiction>.json:
 
     { "parties": { "Labor": ["Australian Labor Party", "WA Labor", "ALP"] },
@@ -95,6 +98,64 @@ class Raw:
     def json(self, url):
         body = self.get(url)
         return None if body is None else json.loads(body.decode("utf-8-sig"))
+
+
+class Saved:
+    """A folder of pages someone has saved from a commission's site by hand: in a browser, "Save
+    Page As", as "Webpage, HTML Only" or "Webpage, Complete", into a folder of its own outside the
+    repository. For a commission that turns automated readers away, and for an election in
+    progress, when what it publishes is days old and nobody else has a copy.
+
+    Nothing is fetched. A loader reads every page in the folder and tells each by what is in it,
+    not by what it was saved as, so a page can be saved under any name; and it says which pages
+    it still wants. Only the folder's own .html and .htm files are read: the folder a browser
+    puts beside a page (its pictures and scripts) is passed over."""
+
+    def __init__(self, directory):
+        self.directory = directory
+
+    def pages(self):
+        """[(file name, the page's text, the address it was saved from or None)], by file name.
+        Chrome and Edge write the address into what they save; Firefox does not."""
+        if not os.path.isdir(self.directory):
+            sys.exit("%s is not a folder: save the commission's pages into one, outside the repository" % self.directory)
+        found = []
+        for name in sorted(os.listdir(self.directory)):
+            path = os.path.join(self.directory, name)
+            if not os.path.isfile(path) or not name.lower().endswith((".html", ".htm")):
+                continue
+            with open(path, "rb") as handle:
+                text = handle.read().decode("utf-8-sig", "replace")
+            address = re.search(r"<!--\s*saved from url=\(\d+\)(\S+)\s*-->", text[:2000])
+            found.append((name, text, address.group(1) if address else None))
+        return found
+
+
+def saved_arguments(argv):
+    """(the elections asked for, the folder of saved pages, whether only to say what is saved and
+    what is wanted) from the command line of a loader that reads saved pages."""
+    wanted, folder, listing = [], None, False
+    rest = list(argv)
+    while rest:
+        argument = rest.pop(0)
+        if argument == "--saved":
+            folder = rest.pop(0) if rest else None
+        elif argument == "--list":
+            listing = True
+        else:
+            wanted.append(argument)
+    if not folder:
+        sys.exit("say where the saved pages are: --saved <a folder of its own, outside the repository>")
+    return wanted, Saved(folder), listing
+
+
+def layer_names(election):
+    """The electorates of an election's boundary layer, as scripts/contests.py reads them, or None
+    where it has no layer."""
+    if not election.get("boundaries"):
+        return None
+    with open(os.path.join(APP, "public", "geo", election["boundaries"] + ".json"), encoding="utf-8") as handle:
+        return set(feature["name"] for feature in json.load(handle)["features"])
 
 
 def arguments(argv):
