@@ -25,6 +25,7 @@ CREATE TABLE elections (
     next_due TEXT NOT NULL,
     source_url TEXT NOT NULL,
     boundaries TEXT NOT NULL,
+    stage TEXT NOT NULL,
     FOREIGN KEY (jurisdiction_id) REFERENCES jurisdictions(id)
 );
 

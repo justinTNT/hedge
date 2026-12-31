@@ -21,8 +21,15 @@ a layer has been built for it), and refuses to write a seed unless, for every el
     member is counted by exactly one line.
 
 An election in the register with no contests file is not in the seed: it has not been loaded yet.
-A jurisdiction's latest election has to be. Where an election's party lines are not stated they are
-worked out from its contests: a line for every party that won a seat or a hundredth of the vote.
+A jurisdiction's latest election whose result is in has to be. Where an election's party lines are
+not stated they are worked out from its contests: a line for every party that won a seat or a
+hundredth of the vote.
+
+An election in progress (the register's first entry, at "stage": "nominations") is checked as far
+as it can be (contests.check_nominations: every electorate, its candidates, no figures) and its
+rows are worked out, for scripts/push.py to send to a running site. It is no part of the seed: an
+empty database starts from results, and the seed is written for the tables as the first migration
+made them.
 
 Who sits for a seat is the winner of the last election held in it, so a by-election changes the
 seat's row, and a party line's "seats now" with it; its seats at the general election stay as they
@@ -137,9 +144,13 @@ class Seed(list):
         self.rows = []
         self.portraits = []
 
-    def row(self, table, columns, values):
-        self.rows.append((table, dict(zip(columns, values))))
-        (self.portraits if table == "portraits" else self).append(insert(table, columns, values))
+    def row(self, table, columns, values, beside=None, seeded=True):
+        """Add a row. `beside` is the columns a later migration added to its table: they go with
+        the row to whoever wants the rows, and stay out of the seed's line, which is written for
+        the table as the first migration made it. A row not `seeded` is no line of the seed."""
+        self.rows.append((table, dict(zip(columns, values), **(beside or {}))))
+        if seeded:
+            (self.portraits if table == "portraits" else self).append(insert(table, columns, values))
 
 
 PORTRAIT_KEYS = ("electorate", "member", "thumb", "image", "credit", "licence", "licenceUrl", "publisher", "source")
@@ -155,10 +166,10 @@ def portraits_of(jurisdiction):
 
 
 def build_portraits(jurisdiction, sql, problems, totals):
-    """Add the portraits of a jurisdiction's sitting members to the seed, once its latest
-    election's rows are in it."""
+    """Add the portraits of a jurisdiction's sitting members to the seed, once the rows of the
+    election its parliament came from are in it."""
     identifier = jurisdiction["id"]
-    latest = jurisdiction["elections"][0]["id"]
+    latest = (contest_data.parliament(jurisdiction["elections"]) or {}).get("id")
     sitting = {(row["electorate"], row["member"]) for table, row in sql.rows
                if table == "seat_results" and row["election_id"] == latest}
     seen = set()
@@ -244,6 +255,43 @@ def worked_lines(elected, now, shares, keys):
     return lines, {}
 
 
+ELECTION_COLUMNS = ["id", "jurisdiction_id", "held_on", "seats", "government", "government_key", "status", "head",
+                    "summary", "two_party_preferred", "next_due", "source_url", "boundaries"]
+CONTEST_COLUMNS = ["id", "election_id", "electorate", "slug", "held_on", "kind", "cause", "replaces", "seats",
+                   "enrolled", "formal", "informal", "turnout", "quota", "outcome", "swing", "final_count", "source_url"]
+CANDIDATE_COLUMNS = ["id", "contest_id", "name", "party", "party_key", "votes", "share", "swing", "elected",
+                     "final_votes", "final_share", "sort_order"]
+
+
+def build_nominations(jurisdiction, election, contests, keys, sql, totals):
+    """The rows of an election whose result is not in: itself, and the general election in each
+    electorate with its candidates in the commission's order. No party lines and no members; no
+    line of the seed either (see the top of this file). A contest and a candidate have the ids
+    the result will give them."""
+    sql.row(
+        "elections", ELECTION_COLUMNS,
+        [election["id"], jurisdiction["id"], epoch(election["heldOn"]), election["seats"], "", "", "", "", "", "", "",
+         election.get("sourceUrl", ""), election.get("boundaries", "")],
+        beside={"stage": "nominations"}, seeded=False)
+    for contest in sorted(contests, key=lambda c: c["electorate"]):
+        identifier = "%s-%s" % (election["id"], slug(contest["electorate"]))
+        sql.row(
+            "contests", CONTEST_COLUMNS,
+            [identifier, election["id"], contest["electorate"], slug(contest["electorate"]), epoch(contest["heldOn"]),
+             contest["kind"], "", "", contest["seats"], contest["enrolled"], None, None, None, None, "", "", "",
+             contest["source"]],
+            seeded=False)
+        for index, candidate in enumerate(contest["candidates"]):
+            sql.row(
+                "candidates", CANDIDATE_COLUMNS,
+                ["%s-%d" % (identifier, index + 1), identifier, candidate["name"], candidate["party"],
+                 keys.get(candidate["party"]) or "oth", 0, "", "", 0, None, "", index],
+                seeded=False)
+        totals["standing"] += len(contest["candidates"])
+    totals["in progress"] += 1
+    return 0
+
+
 def build_election(jurisdiction, election, contests, until, sql, problems, totals, next_loaded=True):
     """Check one election against its contests and add its rows to the seed. Returns the number
     of members sitting at the end of its parliament, or None if it did not pass. `next_loaded` is
@@ -269,6 +317,8 @@ def build_election(jurisdiction, election, contests, until, sql, problems, total
     held_in = electorates if electorates is not None else set(c["electorate"] for c in contests)
     slugs = Counter(slug(electorate) for electorate in held_in)
     problems.extend("%s: %d electorates share the address %s" % (name, n, s) for s, n in slugs.items() if n > 1)
+    if not contest_data.decided(election):
+        return build_nominations(jurisdiction, election, contests, keys, sql, totals)
 
     # The chamber, the party lines and the members elected must agree: as elected, and now.
     at_election = contest_data.holders([c for c in contests if contest_data.first(c)])
@@ -302,9 +352,7 @@ def build_election(jurisdiction, election, contests, until, sql, problems, total
 
     sql.append("-- %s: %s, %s" % (jurisdiction["name"], jurisdiction["chamber"], election["heldOn"]))
     sql.row(
-        "elections",
-        ["id", "jurisdiction_id", "held_on", "seats", "government", "government_key", "status", "head",
-         "summary", "two_party_preferred", "next_due", "source_url", "boundaries"],
+        "elections", ELECTION_COLUMNS,
         [election["id"], jurisdiction["id"], epoch(election["heldOn"]), election["seats"],
          election.get("government", ""), election.get("governmentKey", ""), election.get("status", ""),
          election.get("head", ""),
@@ -315,6 +363,7 @@ def build_election(jurisdiction, election, contests, until, sql, problems, total
              "The general election that followed, on %s, is not in this index." % long_date(until)) if part),
          election.get("twoPartyPreferred", ""),
          election.get("nextDue", ""), election.get("sourceUrl", ""), boundaries],
+        beside={"stage": "final"},
     )
     for index, (party, key, seats, seats_now, vote_share, note) in enumerate(lines):
         sql.row(
@@ -337,9 +386,7 @@ def build_election(jurisdiction, election, contests, until, sql, problems, total
             identifier += "-%d" % taken[identifier]
         contest_ids[id(contest)] = identifier
         sql.row(
-            "contests",
-            ["id", "election_id", "electorate", "slug", "held_on", "kind", "cause", "replaces", "seats",
-             "enrolled", "formal", "informal", "turnout", "quota", "outcome", "swing", "final_count", "source_url"],
+            "contests", CONTEST_COLUMNS,
             [identifier, election["id"], contest["electorate"], slug(contest["electorate"]), epoch(contest["heldOn"]),
              contest["kind"], contest["cause"], contest["replaces"], contest["seats"], contest["enrolled"],
              contest["formal"], contest["informal"], contest["turnout"], contest["quota"], outcomes[id(contest)],
@@ -347,9 +394,7 @@ def build_election(jurisdiction, election, contests, until, sql, problems, total
         )
         for index, candidate in enumerate(contest["candidates"]):
             sql.row(
-                "candidates",
-                ["id", "contest_id", "name", "party", "party_key", "votes", "share", "swing", "elected",
-                 "final_votes", "final_share", "sort_order"],
+                "candidates", CANDIDATE_COLUMNS,
                 ["%s-%d" % (identifier, index + 1), identifier, candidate["name"], candidate["party"],
                  key_of(candidate["party"]), candidate["votes"], candidate["pct"], candidate["swing"],
                  (candidate["order"] or 1) if candidate["elected"] else 0,
@@ -380,9 +425,11 @@ def build_election(jurisdiction, election, contests, until, sql, problems, total
     return index
 
 
-def build(jurisdictions, portraits=True):
+def build(jurisdictions, portraits=True, load=None):
     """(the seed's lines, what is wrong with the data, counts of what was written) for these
-    jurisdictions, each with its register."""
+    jurisdictions, each with its register. `load` reads an election's contests, as contests.load
+    does and in its place: a rehearsal's way in."""
+    load = load or contest_data.load
     problems = []
     sql = Seed([
         "-- AUTO-GENERATED by scripts/build_seed.py from data/ -- do not edit by hand.",
@@ -402,23 +449,29 @@ def build(jurisdictions, portraits=True):
         days = [election["heldOn"] for election in jurisdiction["elections"]]
         if days != sorted(days, reverse=True) or len(set(days)) != len(days):
             problems.append("%s: its elections are not listed the latest first, each once" % jurisdiction["id"])
+        if any(not contest_data.decided(election) for election in jurisdiction["elections"][1:]):
+            problems.append("%s: an election still at nominations is not its latest" % jurisdiction["id"])
+        # The election the jurisdiction's parliament came from: its latest whose result is in.
+        sitting = contest_data.parliament(jurisdiction["elections"])
         following, loaded = None, True
-        for position, election in enumerate(jurisdiction["elections"]):
+        for election in jurisdiction["elections"]:
             until, following = following, election["heldOn"]
             next_loaded, loaded = loaded, False
-            totals["registered"] += 1
+            totals["registered"] += contest_data.decided(election)
             try:
-                contests = contest_data.load(jurisdiction["id"], election["id"])
+                contests = load(jurisdiction["id"], election["id"])
             except (OSError, KeyError, ValueError) as error:
                 problems.append("%s (%s): %s" % (jurisdiction["id"], election["id"], error))
                 continue
             if contests is None:
-                if position == 0:
+                if election is sitting:
                     problems.append("%s (%s): the latest election has no contests file" % (jurisdiction["id"], election["id"]))
+                elif not contest_data.decided(election):
+                    problems.append("%s (%s): an election in progress has no file of its candidates" % (jurisdiction["id"], election["id"]))
                 continue
             loaded = True
             members = build_election(jurisdiction, election, contests, until, sql, problems, totals, next_loaded)
-            if position == 0:
+            if election is sitting:
                 totals["members"] += members or 0
         if portraits:
             build_portraits(jurisdiction, sql, problems, totals)
@@ -446,8 +499,13 @@ def check_only(wanted):
             values = re.findall(r"'((?:[^']|'')*)'|(\d+)", found.group(3))
             flat = [text.replace("''", "'") if text or not digits else digits for text, digits in values]
             print("  %-34s %3s seats%s  %6s%%" % (flat[2], flat[4], "" if flat[4] == flat[5] else " (%s now)" % flat[5], flat[6]))
+    for table, row in sql.rows:
+        if table == "elections" and row["stage"] == "nominations":
+            print("%s: nominations, nothing counted" % row["id"])
     for problem in problems:
         print("  PROBLEM " + problem)
+    if totals["in progress"]:
+        print("%d in progress, %d candidates standing; and" % (totals["in progress"], totals["standing"]))
     print("%d elections, %d contests, %d candidates; %s" % (
         totals["elections"], totals["contests"], totals["candidates"],
         "%d problems" % len(problems) if problems else "every check passed"))
@@ -472,6 +530,9 @@ def main():
     print("%s: %d jurisdictions, %d of their %d general elections, %d members sitting, %d contests (%d of them by-elections and countbacks), %d candidates; every check passed" % (
         os.path.relpath(out, APP), len(jurisdictions), totals["elections"], totals["registered"], totals["members"],
         totals["contests"], totals["by-elections"], totals["candidates"]))
+    if totals["in progress"]:
+        print("  not in it: %d in progress (%d candidates standing), which scripts/push.py sends" % (
+            totals["in progress"], totals["standing"]))
 
     out = os.path.join(APP, "migrations", "0004_portraits.sql")
     with open(out, "w", encoding="utf-8") as handle:

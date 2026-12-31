@@ -38,6 +38,15 @@ let dispatch (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)
                 return! Server.Handlers.importPortraits req request env ctx
         })
 
+    | POST path when matchPath "/api/import/withdraw" path = Some (Exact "/api/import/withdraw") ->
+        Some (promise {
+            let! bodyText = request.text()
+            match Decode.fromString Decode.withdrawElectionReq bodyText with
+            | Error err -> return badRequest err
+            | Ok req ->
+                return! Server.Handlers.withdrawElection req request env ctx
+        })
+
     | POST path when matchPath "/api/import/election" path = Some (Exact "/api/import/election") ->
         Some (promise {
             let! bodyText = request.text()

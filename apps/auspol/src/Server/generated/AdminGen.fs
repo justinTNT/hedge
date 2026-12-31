@@ -48,16 +48,17 @@ let election : AdminTable =
             fieldWith "NextDue" FString []
             fieldWith "SourceUrl" FString []
             fieldWith "Boundaries" FString []
+            fieldWith "Stage" FString []
         ]
-      SelectAll = "SELECT id, jurisdiction_id, held_on, seats, government, government_key, status, head, summary, two_party_preferred, next_due, source_url, boundaries FROM elections LIMIT 100"
-      SelectOne = "SELECT id, jurisdiction_id, held_on, seats, government, government_key, status, head, summary, two_party_preferred, next_due, source_url, boundaries FROM elections WHERE id = ?"
-      Insert = "INSERT INTO elections (id, jurisdiction_id, held_on, seats, government, government_key, status, head, summary, two_party_preferred, next_due, source_url, boundaries) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      SelectAll = "SELECT id, jurisdiction_id, held_on, seats, government, government_key, status, head, summary, two_party_preferred, next_due, source_url, boundaries, stage FROM elections LIMIT 100"
+      SelectOne = "SELECT id, jurisdiction_id, held_on, seats, government, government_key, status, head, summary, two_party_preferred, next_due, source_url, boundaries, stage FROM elections WHERE id = ?"
+      Insert = "INSERT INTO elections (id, jurisdiction_id, held_on, seats, government, government_key, status, head, summary, two_party_preferred, next_due, source_url, boundaries, stage) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
       HasCreateTs = false
       HasUpdateTs = false
-      Update = "UPDATE elections SET jurisdiction_id = ?, held_on = ?, seats = ?, government = ?, government_key = ?, status = ?, head = ?, summary = ?, two_party_preferred = ?, next_due = ?, source_url = ?, boundaries = ? WHERE id = ?"
+      Update = "UPDATE elections SET jurisdiction_id = ?, held_on = ?, seats = ?, government = ?, government_key = ?, status = ?, head = ?, summary = ?, two_party_preferred = ?, next_due = ?, source_url = ?, boundaries = ?, stage = ? WHERE id = ?"
       Delete = "DELETE FROM elections WHERE id = ?"
       SupportedOps = [ OpList; OpRead; OpCreate; OpUpdate; OpDelete ]
-      MutableFields = ["JurisdictionId"; "HeldOn"; "Seats"; "Government"; "GovernmentKey"; "Status"; "Head"; "Summary"; "TwoPartyPreferred"; "NextDue"; "SourceUrl"; "Boundaries"] }
+      MutableFields = ["JurisdictionId"; "HeldOn"; "Seats"; "Government"; "GovernmentKey"; "Status"; "Head"; "Summary"; "TwoPartyPreferred"; "NextDue"; "SourceUrl"; "Boundaries"; "Stage"] }
 
 let partyResult : AdminTable =
     { Name = "PartyResult"

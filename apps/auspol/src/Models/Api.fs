@@ -14,7 +14,17 @@ module GetIndex =
         Note: string
     }
 
-    /// A jurisdiction and one of its general elections: on the index, its last.
+    /// An election in progress: its candidates are declared and its result is not in.
+    type Upcoming = {
+        /// The election's id, "nsw-2027".
+        Election: string
+        /// Polling day, as seconds since the epoch at UTC midnight.
+        HeldOn: int
+        Electorates: int
+        Candidates: int
+    }
+
+    /// A jurisdiction and one of its general elections: on the index, the last whose result is in.
     type Entry = {
         Id: string
         /// The election's id: the jurisdiction's and the year, "nsw-2023".
@@ -36,7 +46,12 @@ module GetIndex =
         NextDue: string
         SourceUrl: string
         Boundaries: string
+        /// "final", or "nominations" for an election whose result is not in: it has candidates
+        /// and no figures, no party lines and no members.
+        Stage: string
         Parties: PartyLine list
+        /// The jurisdiction's election in progress, where it has one (which may be this one).
+        Upcoming: Upcoming option
     }
 
     /// Every jurisdiction, in index order (the Commonwealth first).
@@ -82,6 +97,17 @@ module GetJurisdiction =
     type ElectionRef = {
         Id: string
         HeldOn: int
+        /// "final" or "nominations".
+        Stage: string
+    }
+
+    /// A candidate at an election whose result is not in.
+    type Nominee = {
+        Electorate: string
+        Slug: string
+        Name: string
+        Party: string
+        Key: string
     }
 
     /// A party that stood at a general election, by the name its candidates stood under. A line
@@ -110,12 +136,15 @@ module GetJurisdiction =
         Seats: Seat list
         /// By-elections and countbacks of that parliament, the latest first.
         Changes: Change list
+        /// For an election whose result is not in: everyone standing, electorate by electorate,
+        /// each electorate's in the commission's order. [] for any other.
+        Nominees: Nominee list
         /// Every general election held for the jurisdiction that the index has, the latest first.
         Elections: ElectionRef list
     }
 
-    // Path param is the jurisdiction's id ("nsw") for its latest election, or an election's id
-    // ("nsw-2019") for that one.
+    // Path param is the jurisdiction's id ("nsw") for the latest election whose result is in, or
+    // an election's id ("nsw-2019") for that one.
     let endpoint : GetBy<Response> = GetBy (sprintf "/api/jurisdiction/%s")
 
 module GetElectorate =
@@ -136,6 +165,9 @@ module GetElectorate =
     type Contest = {
         /// The general election whose parliament it belongs to: that election's id.
         Election: string
+        /// That election's stage: "final", or "nominations" where nothing is counted yet and the
+        /// candidates carry no figures.
+        Stage: string
         HeldOn: int
         Kind: string
         Cause: string
@@ -172,7 +204,8 @@ module GetElectorate =
         Jurisdiction: string
         Electorate: string
         Slug: string
-        /// Every election held in an electorate of this name that the index has, the latest first.
+        /// Every election held in an electorate of this name that the index has, the latest first:
+        /// an election in progress is the first of them.
         Contests: Contest list
         /// The photographs the index has of the members sitting for it now.
         Photographs: Photograph list
@@ -248,6 +281,9 @@ module GetParty =
     type Showing = {
         Election: string
         HeldOn: int
+        /// "final", or "nominations" for an election whose result is not in: its candidates,
+        /// and no votes or seats.
+        Stage: string
         /// What its candidates stood as then, and its address under that election.
         Party: string
         Slug: string
@@ -319,6 +355,8 @@ module ImportElection =
         NextDue: string
         SourceUrl: string
         Boundaries: string
+        /// "final" or "nominations".
+        Stage: string
     }
 
     type PutParty = {
@@ -396,6 +434,26 @@ module ImportElection =
     // The handler needs the request for its admin key.
     let requestContext = true
     let endpoint : Post<Request, Response> = Post "/api/import/election"
+
+module WithdrawElection =
+    // Take one general election, and everything under it, off the site. The way back from an
+    // election sent by mistake (the import puts one on), and how a rehearsal sets a site to the
+    // day before an election. Portraits stay: they are matched to a member when read.
+
+    type Request = {
+        /// The election's id, "nsw-2027".
+        Election: string
+    }
+
+    type Response = {
+        Election: string
+        /// How many contests went with it: 0 if the site did not hold the election.
+        Contests: int
+    }
+
+    // The handler needs the request for its admin key.
+    let requestContext = true
+    let endpoint : Post<Request, Response> = Post "/api/import/withdraw"
 
 module ImportPortraits =
     // One jurisdiction's portraits, as data/portraits/<jurisdiction>.json has them. What an earlier
