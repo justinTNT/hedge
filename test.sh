@@ -386,6 +386,11 @@ ls "$ROOT/apps/_test-app/_site/assets"/main-*.js  >/dev/null 2>&1 || { echo "!!!
 ls "$ROOT/apps/_test-app/_site/assets"/admin-*.js >/dev/null 2>&1 || { echo "!!! FAIL: no admin bundle in _site/assets"; exit 1; }
 echo "--- Scaffold OK (prod build assembles a shippable _site) ---"
 
+# The build above proves the files exist. This sends requests through the built Worker, in
+# workerd: the shell rendered per request by Hedge.Site.createWorker, at the root and under a
+# base path, from the one build.
+bash "$ROOT/test/site-requests/run.sh" "$ROOT/apps/_test-app" || { rm -rf "$ROOT/apps/_test-app"; exit 1; }
+
 echo ""
 echo "=== Cleanup ==="
 rm -rf "$ROOT/apps/_test-app"
