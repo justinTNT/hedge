@@ -108,12 +108,6 @@ let owner (decide: WorkerRequest -> Hedge.Assertion.Decision) : Rule<unit> =
             | Hedge.Assertion.Forbidden -> Refused (forbidden ())
             | Hedge.Assertion.Unauthorized -> Refused (unauthorized ()))
 
-/// A handler that has not yet said who may call it or how much they may send: anyone, any
-/// amount, as before this module. It is here only while handlers are moved over one module at a
-/// time, and goes when the last of them states its rule.
-let unguarded (handle: 'req -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>) : Bound<'req> =
-    bind anyone System.Int32.MaxValue (fun () -> handle)
-
 /// How a standalone site knows its owner: the request carries the admin key (X-Admin-Key). A site
 /// with no key set admits nobody. Pair with `owner`: `Access.owner (Access.holdsKey services.AdminKey)`.
 let holdsKey (key: string) (request: WorkerRequest) : Hedge.Assertion.Decision =

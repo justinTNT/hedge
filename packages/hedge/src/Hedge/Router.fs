@@ -123,11 +123,11 @@ let payloadTooLarge () = jsonResponse """{"error":"Request body too large"}""" 4
 [<Emit("(function(r,c){ var h = new Headers(r.headers); if (!h.has('Set-Cookie')) { h.append('Set-Cookie', c); return new Response(r.body, { status: r.status, headers: h }); } return r; })($0,$1)")>]
 let private attachCookieIfAbsent (resp: WorkerResponse) (cookie: string) : WorkerResponse = jsNative
 
-/// Ensure an accepted guest's renewal/rotation cookie still rides a response that bypassed the handler —
-/// the bounded-body preflight's 413 (oversize) and the generated dispatch's 400 (malformed JSON) — so a
-/// session needing renewal or key rotation isn't left on its old credential. Adds the replacement as a
-/// Set-Cookie only when one is present AND the response doesn't already carry one (handler successes already
-/// do), so it is idempotent and safe to wrap any preflight outcome with.
+/// Send a renewed or rotated session back with a response, whoever made it: the handler's own answer,
+/// or one made before the handler ran (Hedge.Access's 413 for a body over its limit, its 400 for one
+/// that does not decode), so a session needing renewal isn't left on its old credential. Adds the
+/// replacement as a Set-Cookie only when there is one AND the response doesn't already carry a cookie,
+/// so it is safe to wrap any response with.
 let withReplacementCookie (replacement: string option) (resp: WorkerResponse) : WorkerResponse =
     match replacement with
     | Some c -> attachCookieIfAbsent resp c
@@ -138,36 +138,6 @@ let badRequest msg =
 let serverError msg =
     let body = Encode.object [ "error", Encode.string msg ] |> Encode.toString 0
     jsonResponse body 500
-
-/// Bounded-JSON-body preflight for an UNAUTHENTICATED POST: read at most `cap` bytes (413 on excess),
-/// then hand the reconstructed request to `dispatch` — a generated RouteContract dispatch, whose own
-/// 400 covers malformed JSON. `None` from dispatch is a 404. Pair with a route match so the body is
-/// only ever buffered for the paths that carry one.
-let boundedPost (cap: int) (dispatch: WorkerRequest -> JS.Promise<WorkerResponse> option)
-    (request: WorkerRequest) : JS.Promise<WorkerResponse> =
-    promise {
-        let! bounded = readBodyCapped request cap
-        if isNull (box bounded) then return payloadTooLarge ()
-        else
-            match dispatch (rebuildRequest request bounded) with
-            | Some p -> return! p
-            | None -> return notFound ()
-    }
-
-/// The same preflight for a GUEST-AUTHORIZED POST: the host's guest-write authorizer runs FIRST, so an
-/// unauthenticated mutation is denied before any body is consumed; then bound + dispatch as above. Any
-/// renewal/rotation cookie the authorizer issued rides every outcome (the 413, the 400, the handler's
-/// own response) via withReplacementCookie.
-let guestBoundedPost (require: WorkerRequest -> JS.Promise<RequireResult>) (cap: int)
-    (dispatch: WorkerRequest -> JS.Promise<WorkerResponse> option) (request: WorkerRequest) : JS.Promise<WorkerResponse> =
-    promise {
-        let! authz = require request
-        match authz with
-        | Rejected -> return unauthorized ()
-        | Accepted guest ->
-            let! resp = boundedPost cap dispatch request
-            return withReplacementCookie guest.Replacement resp
-    }
 
 /// GET /admin/logout — clears the browser's stored admin key, then returns to
 /// the key prompt. The admin SPA is a static asset and the key lives in
