@@ -62,5 +62,15 @@
       "cause": "Resignation of Kat McNamara",
       "replaces": "Kat McNamara"
     }
+  ],
+  "differences": [
+    {
+      "election": "nt-2024",
+      "electorate": "Barkly",
+      "of": "enrolled",
+      "page": 6113,
+      "summary": 6112,
+      "why": "NTEC's own pages are an elector apart: Barkly's page (last updated 10 September 2024) has 6,113, both summaries (6 and 9 September 2024) 6,112. The division's page is kept."
+    }
   ]
 }

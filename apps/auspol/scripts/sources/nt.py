@@ -34,6 +34,13 @@ page is not in the folder stays as it is; and where none of an election's divisi
 folder, the general election stays as the file has it, so that a by-election is added by saving
 its one page.
 
+Where the commission's own pages differ on a total (in 2024 a division's page and the summaries
+are an elector apart on Barkly's roll), nothing is written until someone has looked: what they
+found goes in data/sources/nt.json under "differences", with both figures, and the division's
+page is then kept:
+
+    { "election": "nt-2024", "electorate": "Barkly", "of": "enrolled", "page": 6113, "summary": 6112, "why": "..." }
+
 A contest's final count is where the page's distribution of preferences ends: that is the count
 that decides the seat. The two-candidate-preferred count beside it is a separate count, and is
 often some votes off (in eleven divisions of the twenty-five in 2020, by 31 votes in Gwoja); it
@@ -147,7 +154,8 @@ def results(page, where, problems):
     initials, first preferences, two-candidate-preferred votes or None, their share as printed)]
     in the order of the ballot paper, "formal", "informal", "turnout", "enrolled", "parties":
     {initials: the party as the commission spells it}, "last": {name as printed: votes} for whoever
-    is left at the end of the distribution of preferences}. None where the page has no summary.
+    is left at the end of the distribution of preferences, if anyone was excluded in it}. None
+    where the page has no summary.
 
     The formal and informal votes and the votes counted are lines of the electorate summary, or
     (since 2026) of a table of their own under "Vote Type"; the enrolment is a line of the summary
@@ -184,7 +192,7 @@ def results(page, where, problems):
     if distribution:
         names = [re.sub(r"\s*\([^)]*\)$", "", cell) for cell in distribution[0][2:-2]]
         progress = [row for row in distribution if len(row) > 2 and row[1] == "Progressive"]
-        if progress:
+        if len(progress) > 1:  # with two candidates the table is their first preferences and no more
             read["last"] = {name: count(cell) for name, cell in zip(names, progress[-1][2:]) if count(cell)}
     return read
 
@@ -305,13 +313,22 @@ def contest(electorate, held_on, kind, address, read, notes, problems, remarks):
         "candidates": candidates}, {parties[place]: votes for place, votes in preferred.items()}
 
 
-def differences(contests, firsts, pairs, preferred=None):
+def looked_at(election):
+    """The differences between the commission's own pages that data/sources/nt.json says someone
+    has looked at, for one election: {(division, which total, on its page, in the summary)}."""
+    with open(os.path.join(common.APP, "data", "sources", "nt.json"), encoding="utf-8") as handle:
+        listed = json.load(handle).get("differences", [])
+    return set((one["electorate"], one["of"], one["page"], one["summary"]) for one in listed if one["election"] == election)
+
+
+def differences(contests, firsts, pairs, preferred=None, known=()):
     """(everything in which an election's general contests differ from the commission's two
     summaries, what there is to remark on). `firsts` and `pairs` are the summaries as summary()
     reads them, either of them None if not saved. `preferred` is each division's
     two-candidate-preferred count as its own page has it, {division: {party: votes}}; without it
     (a file is being checked, which keeps only its final count) the final count stands in, and
-    where that is another count than the summary's it is remarked on, not held to be wrong."""
+    where that is another count than the summary's it is remarked on, not held to be wrong.
+    `known` is the differences someone has looked at (looked_at): they are remarked on too."""
     problems, remarks = [], []
     contests = {one["electorate"]: one for one in contests if one["kind"] == "general"}
     for division in sorted(set(firsts or {}) | set(contests)) if firsts is not None else []:
@@ -327,7 +344,9 @@ def differences(contests, firsts, pairs, preferred=None):
             problems.append("%s: first preferences by party are %s; the summary has %s" % (division, votes, theirs["votes"]))
         for key in ("formal", "informal", "turnout", "enrolled"):
             if ours[key] != theirs[key]:
-                problems.append("%s: %s is %s; the summary has %s" % (division, key, ours[key], theirs[key]))
+                seen = (division, key, ours[key], theirs[key]) in known
+                (remarks if seen else problems).append("%s: %s is %s; the summary has %s%s" % (
+                    division, key, ours[key], theirs[key], " (looked at: see data/sources/nt.json)" if seen else ""))
     for division in sorted(contests) if pairs is not None else []:
         counted = pairs.get(division, {}).get("votes", {})
         if preferred is not None:
@@ -421,7 +440,9 @@ def load(saved, year, election, until, notes):
         problems.append("%d divisions' pages are saved; the election was held in %d" % (
             len(names), election.get("electorates", election["seats"])))
     if preferred is not None:
-        problems.extend(differences(contests, firsts, pairs, preferred)[0])
+        differing, noted = differences(contests, firsts, pairs, preferred, looked_at(election["id"]))
+        problems.extend(differing)
+        remarks.extend(noted)
         if "overview" in found:
             problems.extend(overview_differences(contests, overview(found["overview"][1], notes))[0])
         for what, tail, label in SUMMARIES:
@@ -505,7 +526,7 @@ def main(argv):
         if missing:
             sys.exit("not saved: %s" % ", ".join(missing))
         problems = []
-        differing, remarks = differences(contests, *summaries_of(found, notes, problems))
+        differing, remarks = differences(contests, *summaries_of(found, notes, problems), known=looked_at(election["id"]))
         problems.extend(differing)
         if "overview" in found:
             differing, more = overview_differences(contests, overview(found["overview"][1], notes))
@@ -518,8 +539,8 @@ def main(argv):
         for problem in problems:
             print("  " + problem)
         if remarks:
-            print("  a final count that is not the summary's two-candidate-preferred count (it is where the distribution"
-                  " of preferences ends, if the division's page has one):")
+            print("  not held to be wrong (a final count is where the distribution of preferences ends, if the division's"
+                  " page has one, and not the two-candidate-preferred count):")
             for remark in remarks:
                 print("    " + remark)
         return 1 if problems else 0
