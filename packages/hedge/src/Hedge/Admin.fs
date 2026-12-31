@@ -175,10 +175,18 @@ let private mutableArgs (table: AdminTable) (pairMap: Map<string, JsonValue>) =
                     let s = Encode.toString 0 v
                     if s = "null" then jsNull else box s)
 
-let private genericCreate (db: D1Database) (table: AdminTable) (body: string) : JS.Promise<string> =
+/// What a write came to: the record as it now stands, or why there is none to show. A failure is
+/// a different case from a record, so it cannot be sent as one (it used to go out as
+/// `{"record":{"error":...}}` with status 200, which the admin client took for a saved record).
+type private Written =
+    | Saved of json: string
+    | Unreadable of reason: string
+    | Absent
+
+let private genericCreate (db: D1Database) (table: AdminTable) (body: string) : JS.Promise<Written> =
     promise {
         match Decode.fromString (Decode.keyValuePairs Decode.value) body with
-        | Error err -> return sprintf """{"error":"%s"}""" err
+        | Error err -> return Unreadable err
         | Ok pairs ->
             let id = newId ()
             let now = epochNow ()
@@ -190,13 +198,13 @@ let private genericCreate (db: D1Database) (table: AdminTable) (body: string) : 
             let stmt = bind (db.prepare(table.Insert)) allArgs
             let! _ = stmt.run()
             let! result = genericGet db table id
-            return result |> Option.defaultValue """{"error":"Not found after create"}"""
+            return (match result with Some json -> Saved json | None -> Absent)
     }
 
-let private genericUpdate (db: D1Database) (table: AdminTable) (id: string) (body: string) : JS.Promise<string> =
+let private genericUpdate (db: D1Database) (table: AdminTable) (id: string) (body: string) : JS.Promise<Written> =
     promise {
         match Decode.fromString (Decode.keyValuePairs Decode.value) body with
-        | Error err -> return sprintf """{"error":"%s"}""" err
+        | Error err -> return Unreadable err
         | Ok pairs ->
             let args = mutableArgs table (Map.ofList pairs)
             // Matches the generated SET clause: mutables, then updated_at
@@ -208,7 +216,7 @@ let private genericUpdate (db: D1Database) (table: AdminTable) (id: string) (bod
             let stmt = bind (db.prepare(table.Update)) allArgs
             let! _ = stmt.run()
             let! result = genericGet db table id
-            return result |> Option.defaultValue """{"error":"Not found after update"}"""
+            return (match result with Some json -> Saved json | None -> Absent)
     }
 
 let private genericDelete (db: D1Database) (table: AdminTable) (id: string) : JS.Promise<unit> =
@@ -283,15 +291,22 @@ let private createResponse (db: D1Database) (table: AdminTable) (request: Worker
             return badRequest (sprintf "%s cannot be created from the admin (no primary key)" table.Name)
         else
             let! bodyText = request.text()
-            let! json = genericCreate db table bodyText
-            return ok cookie (sprintf """{"record":%s}""" json)
+            let! written = genericCreate db table bodyText
+            match written with
+            | Saved json -> return ok cookie (sprintf """{"record":%s}""" json)
+            | Unreadable reason -> return badRequest reason
+            | Absent -> return serverError (sprintf "The new %s could not be read back" table.Name)
     }
 
 let private updateResponse (db: D1Database) (table: AdminTable) (id: string) (request: WorkerRequest) (cookie: string option) : JS.Promise<WorkerResponse> =
     promise {
         let! bodyText = request.text()
-        let! json = genericUpdate db table id bodyText
-        return ok cookie (sprintf """{"record":%s}""" json)
+        let! written = genericUpdate db table id bodyText
+        match written with
+        | Saved json -> return ok cookie (sprintf """{"record":%s}""" json)
+        | Unreadable reason -> return badRequest reason
+        // Nothing has that id: the UPDATE changed no row, and there is nothing to read back.
+        | Absent -> return notFound ()
     }
 
 let private deleteResponse (db: D1Database) (table: AdminTable) (id: string) (cookie: string option) : JS.Promise<WorkerResponse> =

@@ -51,7 +51,7 @@ test('resource operation ceiling bounds owner and subject in discovery and direc
   const call=(path,access,method='GET')=>runtime.admin(new Request('https://test/api/admin/'+path,{method,headers:{'X-Test-Access':access}}),db);
   for(const access of ['owner','reader']) {
     const response=await call('types',access);const types=(await response.json()).types;
-    assert.deepEqual(types.map(t=>t.name),['Protected']);
+    assert.deepEqual(types.map(t=>t.name),['Protected','Editable','Queue']);
     assert.deepEqual(types[0].ops,access==='owner'?['list','read']:['list']);
     for(const method of ['POST','PUT','DELETE']) assert.equal((await call(method==='POST'?'Protected':'Protected/x',access,method)).status,403);
   }
@@ -60,6 +60,30 @@ test('resource operation ceiling bounds owner and subject in discovery and direc
   assert.equal((await call('Hidden','owner')).status,403);
   assert.equal((await call('Protected','anonymous')).status,401);
   assert.equal((await call('Protected','reader')).headers.get('set-cookie'),'renewed-cookie');assert.equal(writes,0);
+});
+test('a failed admin write answers with an error status, never a 200 carrying an error as the record',async()=>{
+  let rows=[],writes=0;
+  const statement={bind(){return this},async all(){return {results:rows}},async run(){writes++;return {}}};
+  const db={prepare(){return statement}};
+  const call=(path,method,body)=>runtime.admin(new Request('https://test/api/admin/'+path,{method,body,headers:{'X-Test-Access':'owner'}}),db);
+  // A body that is not JSON: refused before anything is written, and the reason is itself valid JSON.
+  for(const [path,method] of [['Editable','POST'],['Editable/x','PUT']]) {
+    const response=await call(path,method,'{"title": "unterminated');
+    assert.equal(response.status,400);assert.equal(typeof (await response.json()).error,'string');
+  }
+  assert.equal(writes,0);
+  // An update of an id nothing has: the statement runs, changes no row, and there is nothing to read back.
+  const missing=await call('Editable/nothing','PUT','{"title":"t"}');
+  assert.equal(missing.status,404);assert.equal((await missing.json()).record,undefined);
+  // A create whose row cannot be read back is the server's failure, not a saved record.
+  const lost=await call('Editable','POST','{"title":"t"}');
+  assert.equal(lost.status,500);assert.equal((await lost.json()).record,undefined);
+  // And a write that worked still answers 200 with the record.
+  rows=[{id:'x',title:'t'}];
+  for(const [path,method] of [['Editable','POST'],['Editable/x','PUT']]) {
+    const response=await call(path,method,'{"title":"t"}');
+    assert.equal(response.status,200);assert.deepEqual((await response.json()).record,{id:'x',title:'t'});
+  }
 });
 test('the events route does not exist on an app that binds no event hub',async()=>{
   const upgrade=()=>new Request('https://test/api/events?itemId=x',{headers:{Upgrade:'websocket'}});

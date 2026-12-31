@@ -535,16 +535,19 @@ module View =
                     prop.text display
                 ]
 
-    let private recordRow (schema: TypeSchema) (ops: string list) dispatch (record: obj) =
+    // `resource` is the name the server lists the resource under and routes it by (AdminType.Name).
+    // It is not always the schema's: a resource layered over another's table (Calendar's approval
+    // queue over Entry, narrowed to the columns a decision changes) shares that table's schema and
+    // has its own name, so going by `schema.Name` opened the other resource's form.
+    let private recordRow (resource: string) (schema: TypeSchema) (ops: string list) dispatch (record: obj) =
         let pkField = idField schema
         let id =
             match pkField with
             | Some f -> let v = getField record (camelCase f) in if isNull v then "" else string v
             | None -> ""
-        let typeName = schema.Name
         Html.tr [
             prop.className "admin-row"
-            prop.onClick (fun _ -> Router.navigate (typeName, id))
+            prop.onClick (fun _ -> Router.navigate (resource, id))
             prop.children [
                 // Show a few key fields as columns
                 yield! schema.Fields |> List.choose (fun field ->
@@ -570,7 +573,7 @@ module View =
             ]
         ]
 
-    let private recordList (schema: TypeSchema) (ops: string list) (records: obj list) dispatch =
+    let private recordList (resource: string) (schema: TypeSchema) (ops: string list) (records: obj list) dispatch =
         let visibleFields =
             schema.Fields |> List.filter (fun field ->
                 match field.Type with
@@ -583,16 +586,16 @@ module View =
                 Html.div [
                     prop.className "admin-list-header"
                     prop.children [
-                        Html.h2 [ prop.text (sprintf "%ss" schema.Name) ]
+                        Html.h2 [ prop.text (sprintf "%ss" resource) ]
                         // Same primary-key rule as the home page, plus the caller must be permitted
                         // to create (a read-only delegate never sees it; the server also enforces).
                         if (schema.Fields |> List.exists (fun f -> f.Attrs |> List.contains PrimaryKey))
                            && (ops |> List.contains "create") then
                             Html.button [
                                 prop.className "admin-btn admin-btn-primary admin-btn-add"
-                                prop.title (sprintf "New %s" schema.Name)
+                                prop.title (sprintf "New %s" resource)
                                 prop.text "+"
-                                prop.onClick (fun _ -> Router.navigate (schema.Name, "new"))
+                                prop.onClick (fun _ -> Router.navigate (resource, "new"))
                             ]
                     ]
                 ]
@@ -609,7 +612,7 @@ module View =
                                         Html.th [ prop.className "admin-cell-actions"; prop.text "Actions" ]
                                     ]
                                 ]
-                                Html.tbody (records |> List.map (recordRow schema ops dispatch))
+                                Html.tbody (records |> List.map (recordRow resource schema ops dispatch))
                             ]
                         ]
                     ]
@@ -768,7 +771,7 @@ module View =
                 ]
             ]
 
-    let private editForm (model: Model) (schema: TypeSchema) (ops: string list) dispatch =
+    let private editForm (model: Model) (resource: string) (schema: TypeSchema) (ops: string list) dispatch =
         let isCreate = model.EditingId.IsNone
         // Save is offered only when the caller may perform the write this form does (create vs update).
         // A read-only delegate can open a record but not save it (the server also rejects the write).
@@ -788,7 +791,7 @@ module View =
         Html.div [
             prop.className "admin-edit-form"
             prop.children [
-                Html.h2 [ prop.text (sprintf "%s %s" (if isCreate then "New" else "Edit") schema.Name) ]
+                Html.h2 [ prop.text (sprintf "%s %s" (if isCreate then "New" else "Edit") resource) ]
                 yield! fields |> List.map (renderSchemaField dispatch model.FormSeq model.EditFields)
                 Html.div [
                     prop.className "admin-form-actions"
@@ -869,13 +872,13 @@ module View =
                         match model.Route with
                         | [typeName; _] ->
                             match findSchema model.Types typeName with
-                            | Some schema -> editForm model schema (opsOf model.Types typeName) dispatch
+                            | Some schema -> editForm model typeName schema (opsOf model.Types typeName) dispatch
                             | None -> Html.p [ prop.text "Unknown type." ]
                         | [typeName] ->
                             match findSchema model.Types typeName with
                             | Some schema ->
                                 match model.Records with
-                                | Some records -> recordList schema (opsOf model.Types typeName) records dispatch
+                                | Some records -> recordList typeName schema (opsOf model.Types typeName) records dispatch
                                 | None -> Html.p [ prop.text "No records loaded." ]
                             | None -> Html.p [ prop.text "Unknown type." ]
                         | _ ->

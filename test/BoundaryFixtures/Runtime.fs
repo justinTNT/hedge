@@ -23,6 +23,15 @@ let private table = {
     Insert="";HasCreateTs=false;HasUpdateTs=false;Update="";Delete=""
     MutableFields=[];SupportedOps=[OpList;OpRead]
 }
+/// A resource the admin may write, for what a failed write answers.
+let private editable = {
+    Name="Editable";Table="editable"
+    Schema=schema "Editable" [fieldWith "Id" FString [PrimaryKey]; field "Title" FString]
+    SelectAll="SELECT id, title FROM editable";SelectOne="SELECT id, title FROM editable WHERE id=?"
+    Insert="INSERT INTO editable (id, title) VALUES (?, ?)";HasCreateTs=false;HasUpdateTs=false
+    Update="UPDATE editable SET title=? WHERE id=?";Delete="DELETE FROM editable WHERE id=?"
+    MutableFields=["Title"];SupportedOps=[OpList;OpRead;OpCreate;OpUpdate;OpDelete]
+}
 let admin request db =
     let access =
         match getHeader request "X-Test-Access" with
@@ -30,7 +39,10 @@ let admin request db =
         | "reader" -> AdminSubject ((fun _ op -> op=OpList),Some "renewed-cookie")
         | _ -> AdminAnonymous None
     let config:AdminConfig<D1Database> = {
-        Tables=[table;{table with Name="Hidden";SupportedOps=[]}];GetDb=id
+        // "Queue" is a second resource over Editable's table and schema, under its own name and with
+        // a narrower ceiling: the shape of Calendar's approval queue over Entry.
+        Tables=[table;{table with Name="Hidden";SupportedOps=[]};editable
+                {editable with Name="Queue";SupportedOps=[OpList;OpRead;OpUpdate]}];GetDb=id
         Authorize=fun _ _ -> promise {return access}
     }
     handleRequest config request db (parseRoute request) |> Option.get
