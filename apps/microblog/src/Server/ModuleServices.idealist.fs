@@ -130,5 +130,9 @@ let mobileHttp (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.
 
 /// The alerts cron — poll enabled feeds, promote approved drafts. Fires on the [env.idealist]
 /// [triggers] crons schedule; inert without it.
+/// Pages of this site's own beyond the ones every site has: the curator's, a document of its own
+/// (not the SPA) so that the OAuth return lands on it by a full navigation.
+let mounts : Mount list = [ { On = OnPath "/curator"; Shell = "/curator.html"; When = fun _ -> true } ]
+
 let scheduled : (ScheduledController -> obj -> ExecutionContext -> JS.Promise<unit>) option =
     Some (fun _controller env ctx -> Alerts.Cron.run (alertsServices (env :?> Env)) ctx)

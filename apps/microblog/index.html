@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>__SITE_TITLE__</title>
-    <!-- Theme CSS (base + selected tenant) is injected and bundled by vite; see vite.config.js.
+    <!-- The shared styles, bundled by vite. A site's own stylesheet (styles/tenants/<slug>.css)
+         is not here: the Worker links the one the site names, after this, when it serves the page.
          The nonukes archive banner/modal below ship on every deployment but are hidden by
          base.css and only revealed + styled by tenants/nonukes.css (+ the gating script below). -->
+    <link rel="stylesheet" href="./styles/base.css">
     <script src="__BASE__/lib/guest-session.js"></script>
 </head>
 <body>
