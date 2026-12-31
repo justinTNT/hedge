@@ -507,7 +507,9 @@ let createWorker (config: WorkerConfig) =
             | POST path, Some oauth when matchPath "/api/auth/email" path = Some (Exact "/api/auth/email") ->
                 match oauth.SendEmail, config.GuestSession with
                 | Some sendEmail, Some guestOf ->
-                    let! bodyText = request.text()
+                    // Anyone may ask, so what they may send is small: an address and a path to return to.
+                    let! bodyText = readBodyCapped request 4096
+                    if isNull (box bodyText) then return payloadTooLarge () else
                     // Guard the parse: a malformed body is a 400, not a 500.
                     let parsed = try Some (JS.JSON.parse bodyText) with _ -> None
                     match parsed with

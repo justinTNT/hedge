@@ -56,6 +56,41 @@ let bare (request: WorkerRequest) (env: obj) : JS.Promise<WorkerResponse> = bare
 
 let subscribeCredentials changed = Client.AdminCredential.subscribe changed
 
+// --- Access: who may call a POST, and how much they may send ---
+// One handler, bound under whichever rule the test names (X-Test-Rule), with a limit of 32 bytes.
+// It answers with who it was handed, the note it was sent, and the body read again from the
+// request it was given.
+let private noteOf (text: string) : Result<string, string> =
+    Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "note" Thoth.Json.Decode.string) text
+let private told (who: string) (note: string) (request: WorkerRequest) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
+    promise {
+        let! again = request.text()
+        return okJson (Thoth.Json.Encode.toString 0 (Thoth.Json.Encode.object [
+            "who", Thoth.Json.Encode.string who; "note", Thoth.Json.Encode.string note; "again", Thoth.Json.Encode.string again ]))
+    }
+let access (request: WorkerRequest) : JS.Promise<WorkerResponse> =
+    let says = getHeader request "X-Test-Says"
+    let bound : Hedge.Access.Bound<string> =
+        match getHeader request "X-Test-Rule" with
+        | "anyone" -> Hedge.Access.bind Hedge.Access.anyone 32 (fun () -> told "anyone")
+        | "guest" ->
+            let require _ = promise {
+                return (match says with
+                        | "accepted" -> Hedge.GuestSession.Accepted { GuestId = "g1"; Replacement = None }
+                        | "renewed" -> Hedge.GuestSession.Accepted { GuestId = "g1"; Replacement = Some "session=renewed" }
+                        | _ -> Hedge.GuestSession.Rejected) }
+            Hedge.Access.bind (Hedge.Access.guest require) 32 (fun guest -> told ("guest " + guest.GuestId))
+        | "role" ->
+            let subject : Hedge.AccessControl.Subject = { Provider = "google"; ProviderUserId = "u1" }
+            let authorize (name: string) _ = promise {
+                return (match says with
+                        | "holds" -> Hedge.AccessControl.Authorized (subject, Some "session=renewed")
+                        | "lacks" -> Hedge.AccessControl.Forbidden (subject, Some "session=renewed")
+                        | _ -> Hedge.AccessControl.AuthRequired (Some ("asked=" + name))) }
+            Hedge.Access.bind (Hedge.Access.role authorize "curator") 32 (fun who -> told ("curator " + who.ProviderUserId))
+        | _ -> Hedge.Access.bind (Hedge.Access.owner (Hedge.Access.holdsKey says)) 32 (fun () -> told "owner")
+    Hedge.Access.run noteOf bound request (unbox null)
+
 // --- Mobile bearer-session resolution (Capacitor POC) ---
 // A fake hash lookup that resolves ONLY the hash of `validToken` to `guestId` (unknown/expired -> None).
 let private mobileDeps (validHash: string) (guestId: string) : Hedge.MobileSession.Deps =
