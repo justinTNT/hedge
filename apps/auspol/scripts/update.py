@@ -13,6 +13,11 @@ through the site's import (scripts/push.py). Nothing is sent if the loader or a 
 or if the file came out as it was. --force sends it anyway. One parliament's trouble does not stop
 the others: each is reported, and the run ends with a failure if any had one.
 
+The file is this tool's only record of what the site holds, so it is changed only when the site
+has taken the change: if the site refuses it, or cannot be reached, the file is put back as it
+was and the next run finds the change again and sends it again. With no --to the changed file is
+kept and nothing is sent; send it with scripts/push.py.
+
 This is the whole of keeping a site current, and is meant to be run on a schedule. Committing the
 changed file is left to whoever runs it.
 """
@@ -61,10 +66,17 @@ def update(jurisdiction, raw, site, force):
         print("%s: changed; no site named (--to), so nothing was sent" % election)
         return 0
     try:
-        return push.main([site, election])
+        sent = push.main([site, election])
     except SystemExit as stopped:  # push refuses by exiting: keep going with the other parliaments
         print("%s: not sent (%s)" % (election, stopped.code))
-        return 1
+        sent = 1
+    if sent != 0 and after != before:
+        # Left changed, the file would tell the next run that nothing is new, and what the site
+        # refused would never be sent again.
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(before)
+        print("%s: the file is as it was, so the next run sends it again" % election)
+    return sent
 
 
 def main(arguments):
