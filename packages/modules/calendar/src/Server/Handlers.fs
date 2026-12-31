@@ -1,8 +1,9 @@
 module Calendar.Handlers
 
 // The calendar module's handlers: the windowed stream, and the signed-in user's own entries. Content
-// only — the host resolves identity into Services.Viewer and runs the bounded-body preflight in front
-// of the POSTs. Table names come via Calendar.Sql (Tables-driven), so the module never hardcodes one.
+// only — the host resolves identity into Services.Viewer. The two writes are handed the signed-in
+// identity their binding's rule admitted (Calendar.Composition), which asks before a body is read.
+// Table names come via Calendar.Sql (Tables-driven), so the module never hardcodes one.
 
 open Fable.Core
 open Thoth.Json
@@ -90,60 +91,52 @@ let private validateSave (facets: Facets) (req: SaveEntry.Request) : Result<Save
                 Requested = (match req.Requested with Some f when f <> "" -> Some f | _ -> None) }
 
 /// Re-read a live own entry after a write (ownership-checked), as the response shape.
-let private ownEntryResponse (services: Services) (v: Viewer) (owner: string) (id: string) : JS.Promise<WorkerResponse> =
+let private ownEntryResponse (services: Services) (owner: string) (id: string) : JS.Promise<WorkerResponse> =
     promise {
         let! row = (bind (services.DB.prepare Sql.ownEntry) [| box id; box owner |]).first()
-        if isNull (box row) then return respond v (notFound ())
+        if isNull (box row) then return notFound ()
         else
             let resp : SaveEntry.Response = { Entry = toItem (Some owner) (parseEntryRow row) }
-            return respond v (okJson (encode resp |> Encode.toString 0))
+            return okJson (encode resp |> Encode.toString 0)
     }
 
-/// POST /api/calendar/entry — create or update one of the signed-in identity's entries. Always lands
+/// POST /api/calendar/entry — create or update one of `owner`'s entries (the signed-in identity). Always lands
 /// as personal; `Requested` asks an admin to publish it under community | art.
-let saveEntry (req: SaveEntry.Request) (request: WorkerRequest) (services: Services)
+let saveEntry (owner: string) (req: SaveEntry.Request) (services: Services)
     : JS.Promise<WorkerResponse> =
     promise {
-        let! v = services.Viewer request
-        match v.IdentityId with
-        | None -> return respond v (unauthorized ())
-        | Some owner ->
-            match validateSave services.Facets req with
-            | Error msg -> return respond v (badRequest msg)
-            | Ok req ->
-                let now = services.Now ()
-                let until = optIntToDb req.RepeatUntil
-                let requested = optToDb req.Requested
-                match req.Id with
-                | Some id ->
-                    // Ownership first: an update of someone else's (or a deleted) entry is a 404, never a write.
-                    let! existing = (bind (services.DB.prepare Sql.ownEntry) [| box id; box owner |]).first()
-                    if isNull (box existing) then return respond v (notFound ())
-                    else
-                        let! _ =
-                            (bind (services.DB.prepare Sql.updateOwn)
-                                  [| box req.Date; box req.Summary; box req.Body; box req.Repeat; until; requested; box now; box id; box owner |]).run()
-                        return! ownEntryResponse services v owner id
-                | None ->
-                    let id = services.NewId ()
+        match validateSave services.Facets req with
+        | Error msg -> return badRequest msg
+        | Ok req ->
+            let now = services.Now ()
+            let until = optIntToDb req.RepeatUntil
+            let requested = optToDb req.Requested
+            match req.Id with
+            | Some id ->
+                // Ownership first: an update of someone else's (or a deleted) entry is a 404, never a write.
+                let! existing = (bind (services.DB.prepare Sql.ownEntry) [| box id; box owner |]).first()
+                if isNull (box existing) then return notFound ()
+                else
                     let! _ =
-                        (bind (services.DB.prepare Sql.insertPersonal)
-                              [| box id; box req.Date; box req.Summary; box req.Body; box req.Repeat; until; requested; box owner; box now |]).run()
-                    return! ownEntryResponse services v owner id
+                        (bind (services.DB.prepare Sql.updateOwn)
+                              [| box req.Date; box req.Summary; box req.Body; box req.Repeat; until; requested; box now; box id; box owner |]).run()
+                    return! ownEntryResponse services owner id
+            | None ->
+                let id = services.NewId ()
+                let! _ =
+                    (bind (services.DB.prepare Sql.insertPersonal)
+                          [| box id; box req.Date; box req.Summary; box req.Body; box req.Repeat; until; requested; box owner; box now |]).run()
+                return! ownEntryResponse services owner id
     }
 
-/// POST /api/calendar/entry/delete — soft-delete one of the signed-in identity's own entries.
-let deleteEntry (req: DeleteEntry.Request) (request: WorkerRequest) (services: Services)
+/// POST /api/calendar/entry/delete — soft-delete one of `owner`'s own entries (the signed-in identity).
+let deleteEntry (owner: string) (req: DeleteEntry.Request) (services: Services)
     : JS.Promise<WorkerResponse> =
     promise {
-        let! v = services.Viewer request
-        match v.IdentityId with
-        | None -> return respond v (unauthorized ())
-        | Some owner ->
-            let! existing = (bind (services.DB.prepare Sql.ownEntry) [| box req.Id; box owner |]).first()
-            if isNull (box existing) then return respond v (notFound ())
-            else
-                let! _ = (bind (services.DB.prepare Sql.deleteOwn) [| box (services.Now ()); box req.Id; box owner |]).run()
-                let resp : DeleteEntry.Response = { Ok = true }
-                return respond v (okJson (encode resp |> Encode.toString 0))
+        let! existing = (bind (services.DB.prepare Sql.ownEntry) [| box req.Id; box owner |]).first()
+        if isNull (box existing) then return notFound ()
+        else
+            let! _ = (bind (services.DB.prepare Sql.deleteOwn) [| box (services.Now ()); box req.Id; box owner |]).run()
+            let resp : DeleteEntry.Response = { Ok = true }
+            return okJson (encode resp |> Encode.toString 0)
     }
