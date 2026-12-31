@@ -9,5 +9,5 @@ open Calendar.Services
 
 let bind (services: Services) : Handlers =
     { getEntries = fun query request _ctx -> Calendar.Handlers.getEntries query request services
-      saveEntry = fun req request _ctx -> Calendar.Handlers.saveEntry req request services
-      deleteEntry = fun req request _ctx -> Calendar.Handlers.deleteEntry req request services }
+      saveEntry = Hedge.Access.unguarded (fun req request _ctx -> Calendar.Handlers.saveEntry req request services)
+      deleteEntry = Hedge.Access.unguarded (fun req request _ctx -> Calendar.Handlers.deleteEntry req request services) }

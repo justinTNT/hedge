@@ -426,7 +426,7 @@ let private orNull (value: int option) : obj =
 /// POST /api/import/election — replace one general election and everything under it with the rows
 /// given. For whoever holds the admin key. The whole replacement is one batch: it happens or it
 /// does not.
-let importElection (body: ImportElection.Request) (request: WorkerRequest) (env: Env) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
+let private importElectionOf (body: ImportElection.Request) (request: WorkerRequest) (env: Env) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
     promise {
         if not (Server.Access.holdsAdminKey request env) then
             return unauthorized ()
@@ -486,7 +486,7 @@ let importElection (body: ImportElection.Request) (request: WorkerRequest) (env:
 /// POST /api/import/withdraw — take one general election, and everything under it, off the site.
 /// For whoever holds the admin key. Refused where it would leave the election's jurisdiction with
 /// no result at all: the site has a parliament for each of the nine.
-let withdrawElection (body: WithdrawElection.Request) (request: WorkerRequest) (env: Env) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
+let private withdrawElectionOf (body: WithdrawElection.Request) (request: WorkerRequest) (env: Env) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
     promise {
         if not (Server.Access.holdsAdminKey request env) then
             return unauthorized ()
@@ -510,7 +510,7 @@ let withdrawElection (body: WithdrawElection.Request) (request: WorkerRequest) (
 /// POST /api/import/portraits — replace the portraits an earlier import wrote for one jurisdiction
 /// with those given. One the admin made or changed stays, and none is brought for its member. For
 /// whoever holds the admin key; one batch, as an election's import is.
-let importPortraits (body: ImportPortraits.Request) (request: WorkerRequest) (env: Env) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
+let private importPortraitsOf (body: ImportPortraits.Request) (request: WorkerRequest) (env: Env) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
     promise {
         if not (Server.Access.holdsAdminKey request env) then
             return unauthorized ()
@@ -534,3 +534,11 @@ let importPortraits (body: ImportPortraits.Request) (request: WorkerRequest) (en
                   Kept = if kept.results.Length > 0 then rowInt kept.results.[0] "kept" else 0 }
             return okJson (encode resp |> Encode.toString 0)
     }
+
+// Each POST as the generated routes take it: bound from `env`. Not yet under a rule.
+let importElection (env: Env) : Hedge.Access.Bound<ImportElection.Request> =
+    Hedge.Access.unguarded (fun body request ctx -> importElectionOf body request env ctx)
+let withdrawElection (env: Env) : Hedge.Access.Bound<WithdrawElection.Request> =
+    Hedge.Access.unguarded (fun body request ctx -> withdrawElectionOf body request env ctx)
+let importPortraits (env: Env) : Hedge.Access.Bound<ImportPortraits.Request> =
+    Hedge.Access.unguarded (fun body request ctx -> importPortraitsOf body request env ctx)

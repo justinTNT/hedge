@@ -51,53 +51,73 @@ let getReview (query:GetReview.Query) request (env:Env) _ctx =
         return privateResponse cookie ({Review=ContributionApi.reviewSnapshot data}:GetReview.Response)
     })
 
-let saveNote (body:SaveNote.Request) request (env:Env) _ctx =
+let private saveNoteOf (body: SaveNote.Request) request (env:Env) _ctx =
     ContributionApi.withOwner request env body.PlantId (fun who ->
         Contributions.mutateCommand env body.PlantId who (Models.Contributions.SaveNote(body.Id,body.Revision,body.Text,body.Correction))
             (fun data -> privateResponse who.Cookie ({Personal=ContributionApi.personalSnapshot data}:SaveNote.Response)))
 
-let deleteNote (body:DeleteNote.Request) request (env:Env) _ctx =
+let private deleteNoteOf (body: DeleteNote.Request) request (env:Env) _ctx =
     ContributionApi.withOwner request env body.PlantId (fun who ->
         Contributions.mutateCommand env body.PlantId who (Models.Contributions.DeleteNote(body.Id,body.Revision))
             (fun data -> privateResponse who.Cookie ({Personal=ContributionApi.personalSnapshot data}:DeleteNote.Response)))
 
-let updatePhoto (body:UpdatePhoto.Request) request (env:Env) _ctx =
+let private updatePhotoOf (body: UpdatePhoto.Request) request (env:Env) _ctx =
     ContributionApi.withOwner request env body.PlantId (fun who ->
         Contributions.mutateCommand env body.PlantId who (Models.Contributions.UpdatePhoto(body.Id,body.Revision,body.Caption,body.Photographer,body.Offered))
             (fun data -> privateResponse who.Cookie ({Personal=ContributionApi.personalSnapshot data}:UpdatePhoto.Response)))
 
-let deletePhoto (body:DeletePhoto.Request) request (env:Env) _ctx =
+let private deletePhotoOf (body: DeletePhoto.Request) request (env:Env) _ctx =
     ContributionApi.withOwner request env body.PlantId (fun who ->
         Contributions.mutateCommand env body.PlantId who (Models.Contributions.DeletePhoto(body.Id,body.Revision))
             (fun data -> privateResponse who.Cookie ({Personal=ContributionApi.personalSnapshot data}:DeletePhoto.Response)))
 
-let selectHero (body:SelectHero.Request) request (env:Env) _ctx =
+let private selectHeroOf (body: SelectHero.Request) request (env:Env) _ctx =
     ContributionApi.withOwner request env body.PlantId (fun who ->
         Contributions.mutateCommand env body.PlantId who (Models.Contributions.SelectHero body.Id)
             (fun data -> privateResponse who.Cookie ({Personal=ContributionApi.personalSnapshot data}:SelectHero.Response)))
 
-let reviewCorrection (body:ReviewCorrection.Request) request (env:Env) ctx =
+let private reviewCorrectionOf (body: ReviewCorrection.Request) request (env:Env) ctx =
     ContributionApi.withReviewer request env (fun cookie -> promise {
         let! changed=Contributions.applyCuratorCommand env (Models.Contributions.CorrectionRead(body.Id,body.Revision,body.Read))
         if changed then return! getReview {Page=Some(string body.Page)} request env ctx
         else return Contributions.conflict cookie
     })
 
-let promotePhoto (body:PromotePhoto.Request) request (env:Env) ctx =
+let private promotePhotoOf (body: PromotePhoto.Request) request (env:Env) ctx =
     ContributionApi.withReviewer request env (fun cookie -> promise {
         let! changed=Contributions.applyCuratorCommand env (Models.Contributions.PromotePhoto(body.Id,body.Revision))
         if changed then return! getReview {Page=Some(string body.Page)} request env ctx
         else return Contributions.conflict cookie
     })
 
-let saveFieldNote (body:SaveFieldNote.Request) request (env:Env) _ctx =
+let private saveFieldNoteOf (body: SaveFieldNote.Request) request (env:Env) _ctx =
     ContributionApi.withOwner request env body.PlantId (fun who ->
         Contributions.mutateCommand env body.PlantId who (Models.Contributions.SaveEntry(body.Id,body.Revision,body.Text,body.Purpose,body.PhotoIds))
             (fun data -> privateResponse who.Cookie ({Personal=ContributionApi.personalSnapshot data}:SaveFieldNote.Response)))
 
-let identifyNote (body:IdentifyNote.Request) request (env:Env) ctx =
+let private identifyNoteOf (body: IdentifyNote.Request) request (env:Env) ctx =
     ContributionApi.withIdentifier request env (fun cookie -> promise {
         let! changed=FieldNotes.identify env request body
         if changed then return! getReview {Page=Some(string body.Page)} request env ctx
         else return Contributions.conflict cookie
     })
+
+// Each POST as the generated routes take it: bound from `env`. Not yet under a rule.
+let saveNote (env: Env) : Hedge.Access.Bound<SaveNote.Request> =
+    Hedge.Access.unguarded (fun body request ctx -> saveNoteOf body request env ctx)
+let deleteNote (env: Env) : Hedge.Access.Bound<DeleteNote.Request> =
+    Hedge.Access.unguarded (fun body request ctx -> deleteNoteOf body request env ctx)
+let updatePhoto (env: Env) : Hedge.Access.Bound<UpdatePhoto.Request> =
+    Hedge.Access.unguarded (fun body request ctx -> updatePhotoOf body request env ctx)
+let deletePhoto (env: Env) : Hedge.Access.Bound<DeletePhoto.Request> =
+    Hedge.Access.unguarded (fun body request ctx -> deletePhotoOf body request env ctx)
+let selectHero (env: Env) : Hedge.Access.Bound<SelectHero.Request> =
+    Hedge.Access.unguarded (fun body request ctx -> selectHeroOf body request env ctx)
+let reviewCorrection (env: Env) : Hedge.Access.Bound<ReviewCorrection.Request> =
+    Hedge.Access.unguarded (fun body request ctx -> reviewCorrectionOf body request env ctx)
+let promotePhoto (env: Env) : Hedge.Access.Bound<PromotePhoto.Request> =
+    Hedge.Access.unguarded (fun body request ctx -> promotePhotoOf body request env ctx)
+let saveFieldNote (env: Env) : Hedge.Access.Bound<SaveFieldNote.Request> =
+    Hedge.Access.unguarded (fun body request ctx -> saveFieldNoteOf body request env ctx)
+let identifyNote (env: Env) : Hedge.Access.Bound<IdentifyNote.Request> =
+    Hedge.Access.unguarded (fun body request ctx -> identifyNoteOf body request env ctx)

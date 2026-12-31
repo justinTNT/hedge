@@ -8,7 +8,7 @@ open Alerts.RouteContract
 open Alerts.Services
 
 let bind (services: Services) : Handlers =
-    { queue = fun _req request _ctx -> Alerts.Curator.queue services request
-      approve = fun req request _ctx -> Alerts.Curator.approve req services request
-      dismiss = fun req request _ctx -> Alerts.Curator.dismiss req services request
-      editFraming = fun req request _ctx -> Alerts.Curator.editFraming req services request }
+    { queue = Hedge.Access.unguarded (fun _req request _ctx -> Alerts.Curator.queue services request)
+      approve = Hedge.Access.unguarded (fun req request _ctx -> Alerts.Curator.approve req services request)
+      dismiss = Hedge.Access.unguarded (fun req request _ctx -> Alerts.Curator.dismiss req services request)
+      editFraming = Hedge.Access.unguarded (fun req request _ctx -> Alerts.Curator.editFraming req services request) }

@@ -17,9 +17,9 @@ open IdentityHttp.RouteContract
 let bind (deps: Identity.Handlers.WriteDeps) : Handlers =
     { getIdentities = fun () request _ctx -> Identity.Handlers.getIdentitiesDecoded deps request
       disconnect =
-        fun req request _ctx ->
+        Hedge.Access.unguarded (fun req request _ctx ->
             // Preserve the historical fallback: an absent or blank display name becomes "Anonymous".
             let fallbackName = match req.name with Some n when n <> "" -> n | _ -> "Anonymous"
-            Identity.Handlers.disconnectDecoded deps request req.identityId fallbackName
-      revert = fun req request _ctx -> Identity.Handlers.switchDecoded deps request req.identityId req.merge
-      activate = fun req request _ctx -> Identity.Handlers.switchDecoded deps request req.identityId req.merge }
+            Identity.Handlers.disconnectDecoded deps request req.identityId fallbackName)
+      revert = Hedge.Access.unguarded (fun req request _ctx -> Identity.Handlers.switchDecoded deps request req.identityId req.merge)
+      activate = Hedge.Access.unguarded (fun req request _ctx -> Identity.Handlers.switchDecoded deps request req.identityId req.merge) }

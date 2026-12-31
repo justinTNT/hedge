@@ -30,30 +30,12 @@ let dispatch (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)
         None
 
     | POST path when matchPath "/api/import/portraits" path = Some (Exact "/api/import/portraits") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.importPortraitsReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! Server.Handlers.importPortraits req request env ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.importPortraitsReq) (Server.Handlers.importPortraits env) request ctx)
 
     | POST path when matchPath "/api/import/withdraw" path = Some (Exact "/api/import/withdraw") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.withdrawElectionReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! Server.Handlers.withdrawElection req request env ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.withdrawElectionReq) (Server.Handlers.withdrawElection env) request ctx)
 
     | POST path when matchPath "/api/import/election" path = Some (Exact "/api/import/election") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.importElectionReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! Server.Handlers.importElection req request env ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.importElectionReq) (Server.Handlers.importElection env) request ctx)
 
     | _ -> None

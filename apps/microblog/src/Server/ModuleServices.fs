@@ -98,7 +98,7 @@ let mobileHttp (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.
     let handlers : MobileHttp.RouteContract.Handlers =
         { bootstrap = fun () _req _ctx -> Server.Handlers.mobileBootstrap env
           me = fun () req _ctx -> Server.Handlers.mobileMe req env
-          exchange = fun r req _ctx -> Server.Handlers.mobileExchange r.code r.verifier req env
+          exchange = Hedge.Access.unguarded (fun r req _ctx -> Server.Handlers.mobileExchange r.code r.verifier req env)
           signout = fun () req _ctx -> Server.Handlers.mobileSignout req env }
     match parseRoute request with
     | POST path when matchPath "/api/mobile/exchange" path = Some (Exact "/api/mobile/exchange") ->
