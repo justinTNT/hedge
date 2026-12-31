@@ -33,6 +33,24 @@
   },
   "vacancies": [
     {
+      "electorate": "Daly",
+      "heldOn": "2021-09-11",
+      "cause": "Resignation of Ian Sloan",
+      "replaces": "Ian Sloan"
+    },
+    {
+      "electorate": "Fannie Bay",
+      "heldOn": "2022-08-20",
+      "cause": "Resignation of Michael Gunner",
+      "replaces": "Michael Gunner"
+    },
+    {
+      "electorate": "Arafura",
+      "heldOn": "2023-03-18",
+      "cause": "Death of Lawrence Costa",
+      "replaces": "Lawrence Costa"
+    },
+    {
       "electorate": "Mulka",
       "heldOn": "2026-09-12",
       "cause": "Resignation of Yingiya Mark Guyula",

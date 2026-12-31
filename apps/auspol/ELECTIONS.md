@@ -97,4 +97,10 @@ python3 -I scripts/rehearse.py http://localhost:8787 nsw-2023 final         # th
 
 What it shows at `nominations` is the result's candidates with the figures left out, not the
 commission's list as declared; nothing is written to `data/`. The election before has to be in
-the index (so the Northern Territory's 2024 election waits for its 2020 one to be loaded).
+the index: the Northern Territory's 2024 election is replayed (`nt-2024` in place of `nsw-2023`)
+over its 2020 one, which was read from pages saved by hand as New South Wales' will be:
+
+```sh
+python3 -I scripts/sources/nt.py 2020 --saved <folder> --list   # which pages are saved, which are wanted
+python3 -I scripts/sources/nt.py 2020 --saved <folder>          # data/contests/nt/2020.json
+```
