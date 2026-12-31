@@ -60,6 +60,10 @@ type Model = {
     /// can't distinguish).
     FormSeq: int
     CredentialEpoch: int
+    /// Counts navigations. A list read, record read, save or delete answers the screen it was started
+    /// from; one that comes back after the screen has moved on is dropped — as CredentialEpoch drops
+    /// one started under another credential, and FormSeq an upload started in another form.
+    Nav: int
 }
 
 type Msg =
@@ -85,6 +89,7 @@ type Msg =
     | DismissError
     | CredentialChanged
     | CredentialResult of epoch: int * result: Msg
+    | ScreenResult of nav: int * result: Msg
 
 // ============================================================
 // TipTap editor lifecycle for rich content fields
@@ -193,6 +198,10 @@ let private idField (schema: TypeSchema) : string option =
 
 let mutable private stopCredentialSubscription : (unit -> unit) option = None
 let private scoped model constructor value = CredentialResult (model.CredentialEpoch, constructor value)
+/// As `scoped`, and for the screen now showing as well: dropped if either has moved on. Without it a
+/// slow read of record A, arriving after record B was opened, filled B's form with A's fields, and
+/// Save then wrote them over B.
+let private shown model constructor value = scoped model (fun v -> ScreenResult (model.Nav, constructor v)) value
 
 let init () : Model * Cmd<Msg> =
     let route = Router.currentUrl ()
@@ -210,7 +219,8 @@ let init () : Model * Cmd<Msg> =
           IsLoading = true   // discovery runs immediately (LoadTypes below); avoid a sign-in flash
           Error = None
           FormSeq = 0
-          CredentialEpoch = 0 }
+          CredentialEpoch = 0
+          Nav = 0 }
     model, Cmd.batch [
         Cmd.ofMsg LoadTypes
         Cmd.ofEffect (fun dispatch ->
@@ -230,6 +240,8 @@ let rec update (msg: Msg) (model: Model) : Model * Cmd<Msg> =
     | CredentialResult (epoch, result) when epoch=model.CredentialEpoch && model.Key=Client.AdminCredential.read () ->
         update result model
     | CredentialResult _ -> model, Cmd.none
+    | ScreenResult (nav, result) when nav = model.Nav -> update result model
+    | ScreenResult _ -> model, Cmd.none
     | UrlChanged route ->
         let cmd =
             match route with
@@ -241,7 +253,11 @@ let rec update (msg: Msg) (model: Model) : Model * Cmd<Msg> =
                 Cmd.batch [ destroyEditorsCmd; Cmd.ofMsg (SelectType typeName) ]
             | _ ->
                 destroyEditorsCmd
-        { model with Route = route; EditRecord = None; EditingId = None; EditFields = Map.empty }, cmd
+        // Whatever was in flight for the screen being left is now dropped, so its spinner must not
+        // outlive it; a route that loads re-arms IsLoading through its own message. Discovery is not
+        // tied to a screen and keeps its spinner.
+        { model with Route = route; EditRecord = None; EditingId = None; EditFields = Map.empty
+                     Nav = model.Nav + 1; IsLoading = model.IsLoading && model.Types.IsNone }, cmd
 
     | KeyChanged key ->
         // Accumulate keystrokes in the draft only — applying per keystroke would
@@ -284,7 +300,7 @@ let rec update (msg: Msg) (model: Model) : Model * Cmd<Msg> =
             destroyEditorsCmd
             Cmd.OfPromise.either
                 (fun () -> Api.listRecords model.Key typeName)
-                () (scoped model GotRecords) (fun ex -> scoped model GotRecords (Error ex.Message))
+                () (shown model GotRecords) (fun ex -> shown model GotRecords (Error ex.Message))
         ]
 
     | GotRecords (Ok records) ->
@@ -299,7 +315,7 @@ let rec update (msg: Msg) (model: Model) : Model * Cmd<Msg> =
             destroyEditorsCmd
             Cmd.OfPromise.either
                 (fun () -> Api.getRecord model.Key typeName id)
-                () (scoped model GotEditRecord) (fun ex -> scoped model GotEditRecord (Error ex.Message))
+                () (shown model GotEditRecord) (fun ex -> shown model GotEditRecord (Error ex.Message))
         ]
 
     | NewRecord typeName ->
@@ -355,7 +371,7 @@ let rec update (msg: Msg) (model: Model) : Model * Cmd<Msg> =
                     | Some id -> fun () -> Api.updateRecord model.Key typeName id body
                     | None -> fun () -> Api.createRecord model.Key typeName body
                 { model with IsLoading = true },
-                Cmd.OfPromise.either call () (scoped model GotSave) (fun ex -> scoped model GotSave (Error ex.Message))
+                Cmd.OfPromise.either call () (shown model GotSave) (fun ex -> shown model GotSave (Error ex.Message))
             | None ->
                 model, Cmd.none
         | None -> model, Cmd.none
@@ -383,7 +399,7 @@ let rec update (msg: Msg) (model: Model) : Model * Cmd<Msg> =
             { model with IsLoading = true },
             Cmd.OfPromise.either
                 (fun () -> Api.deleteRecord model.Key typeName id)
-                () (scoped model GotDelete) (fun ex -> scoped model GotDelete (Error ex.Message))
+                () (shown model GotDelete) (fun ex -> shown model GotDelete (Error ex.Message))
         | None -> model, Cmd.none
 
     | GotDelete (Ok _) ->

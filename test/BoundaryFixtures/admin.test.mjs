@@ -45,6 +45,25 @@ test('storage failures do not confirm access and invalidate in-flight results',(
     assert.equal(model.Types,undefined);assert.equal(model.EditRecord,undefined);assert.ok(model.Error.includes('could not be saved'));assert.ok(model.CredentialEpoch>epoch);
   }finally{localStorage.setItem=previous}
 });
+test('a read, save or delete that answers a screen since left is dropped',async()=>{
+  const {ofArray}=await import(new URL(compiled.match(/from "(\.\/fable_modules\/fable-library-js[^"]*\/List\.js)"/)[1],app).href);
+  storage.set('adminKey','owner');let [model]=init();
+  const open=id=>{[model]=update(msg('UrlChanged',ofArray(['Editable',id])),model);[model]=update(msg('EditRecord','Editable',id),model)};
+  const answer=(nav,inner)=>msg('CredentialResult',model.CredentialEpoch,msg('ScreenResult',nav,inner));
+  // Record a is opened, then record b before a's read has come back.
+  open('a');const left=model.Nav;open('b');
+  for(const completion of ['GotRecords','GotEditRecord','GotSave','GotDelete']) {
+    const [next,commands]=update(answer(left,msg(completion,result({id:'a',title:'A'}))),model);
+    assert.equal(next,model,completion);assert.equal([...commands].length,0,completion);
+  }
+  // The read that answers the record now open is taken.
+  const [taken]=update(answer(model.Nav,msg('GotEditRecord',result({id:'b',title:'B'}))),model);
+  assert.equal(taken.EditingId,'b');assert.deepEqual(taken.EditRecord,{id:'b',title:'B'});
+  // Leaving a screen drops its spinner along with its request; discovery's spinner is not a screen's.
+  assert.equal(model.IsLoading,true);
+  const [waiting]=update(msg('UrlChanged',ofArray([])),model);assert.equal(waiting.IsLoading,true);
+  model.Types=['confirmed'];const [home]=update(msg('UrlChanged',ofArray([])),model);assert.equal(home.IsLoading,false);
+});
 test('a resource layered over the schema of another is listed, opened and created under its own name',async()=>{
   // The real server's discovery, for a "Queue" resource that shares Editable's schema (see Runtime.fs).
   const runtime=await import('./dist/Runtime.js');
