@@ -8,7 +8,9 @@
 ///      answered before a byte of the body is read;
 ///   2. the body is read up to the limit: more than that is a 413;
 ///   3. the body is decoded: one that does not decode is a 400;
-///   4. the handler runs, and is handed who the rule admitted.
+///   4. the rule is asked once more: a body can be slow to arrive, and a caller who lost the right
+///      while it did is refused, not acted on;
+///   5. the handler runs, and is handed who the rule admitted.
 ///
 /// A session the rule renewed or rotated on the way in rides every answer from step 2 on.
 module Hedge.Access
@@ -24,7 +26,9 @@ type Admission<'who> =
     | Admitted of who: 'who * replacement: string option
     | Refused of WorkerResponse
 
-/// A rule is asked before any of the body is read, so it goes by the request's headers alone.
+/// A rule is asked before any of the body is read, so it goes by the request's headers alone. It is
+/// asked twice of a request that is acted on (before the body and after), so it only looks: it
+/// changes nothing.
 type Rule<'who> = WorkerRequest -> JS.Promise<Admission<'who>>
 
 /// A handler together with its rule and its limit. `bind` is the only way to make one, so a body
@@ -55,15 +59,27 @@ let run (decode: string -> Result<'req, string>) (bound: Bound<'req>)
     promise {
         match! bound.Enter request with
         | Error refused -> return refused
-        | Ok (handle, replacement) ->
-            let! body = readBodyCapped request bound.MaxBytes
-            let! response =
-                if isNull (box body) then Promise.lift (payloadTooLarge ())
-                else
-                    match decode body with
-                    | Error problem -> Promise.lift (badRequest problem)
-                    | Ok decoded -> handle decoded request ctx
-            return withReplacementCookie replacement response
+        | Ok (_, renewed) ->
+            // A body whose stream fails part way is answered like one that does not decode.
+            let! body =
+                readBodyCapped request bound.MaxBytes
+                |> Promise.map Ok
+                |> Promise.catch (fun _ -> Error ())
+            match body with
+            | Error () -> return withReplacementCookie renewed (badRequest "The request body could not be read")
+            | Ok text when isNull (box text) -> return withReplacementCookie renewed (payloadTooLarge ())
+            | Ok text ->
+                match decode text with
+                | Error problem -> return withReplacementCookie renewed (badRequest problem)
+                | Ok decoded ->
+                    // The sender decides how long the body takes to arrive. Whoever was admitted
+                    // before it is asked again now, so the handler acts for a caller who may
+                    // call it now, not one who could when the request began.
+                    match! bound.Enter request with
+                    | Error refused -> return refused
+                    | Ok (handle, again) ->
+                        let! response = handle decoded request ctx
+                        return withReplacementCookie (Option.orElse renewed again) response
     }
 
 // ============================================================

@@ -146,6 +146,22 @@ test('a session the rule renewed rides every answer: the handler\'s, the 413, th
   const plain=await runtime.access(posted({'X-Test-Rule':'guest','X-Test-Says':'accepted'},good).request);
   assert.equal(plain.headers.get('Set-Cookie'),null);
 });
+test('the rule is asked again once the body is in: a right that went while it arrived is not acted on',async()=>{
+  const lapsed=await runtime.access(posted({'X-Test-Rule':'lapsed'},good).request);
+  assert.equal(lapsed.status,401);assert.deepEqual(await lapsed.json(),{error:'Unauthorized'});
+  // Asked twice of a request that is acted on, once of one that is not (too large, not decodable).
+  for(const [text,status,asks] of [[good,200,2],[big,413,1],[bad,400,1]]) {
+    runtime.accessReset();
+    assert.equal((await runtime.access(posted({'X-Test-Rule':'counted'},text).request)).status,status);
+    assert.equal(runtime.accessAsked(),asks);
+  }
+});
+test('a body whose stream fails is a 400 that still carries the renewed session',async()=>{
+  const body=new ReadableStream({pull(c){c.error(new Error('gone'));}},{highWaterMark:0});
+  const r=await runtime.access(new Request('https://test/bound',{method:'POST',headers:{'X-Test-Rule':'guest','X-Test-Says':'renewed'},body,duplex:'half'}));
+  assert.equal(r.status,400);assert.equal(r.headers.get('Set-Cookie'),'session=renewed');
+  assert.deepEqual(await r.json(),{error:'The request body could not be read'});
+});
 test('the events route does not exist on an app that binds no event hub',async()=>{
   const upgrade=()=>new Request('https://test/api/events?itemId=x',{headers:{Upgrade:'websocket'}});
   assert.equal((await runtime.bare(upgrade(),{})).status,404);

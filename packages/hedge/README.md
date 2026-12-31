@@ -34,9 +34,13 @@ answered in the same order:
    it refuses gets a 401 or 403 before any of the body is read;
 2. the body is read up to `maxBytes`: more is a 413;
 3. the body is decoded: one that does not decode is a 400;
-4. the handler runs, and is handed whoever the rule admitted.
+4. the rule is asked once more, because the sender decides how long a body
+   takes to arrive: a caller who lost the right meanwhile is refused;
+5. the handler runs, and is handed whoever the rule admitted.
 
-A session the rule renewed goes back with every answer from step 2 on.
+A session the rule renewed goes back with every answer from step 2 on. A rule
+is asked twice of a request that is acted on, so it only looks: it reads the
+request and the database, and changes nothing.
 `Access.anyone`, `Access.guest`, `Access.role` and `Access.owner` are given. A
 rule is a function of the request, so a module or app writes its own where it
 needs one (Calendar: someone signed in; Alerts: a curator, as its host

@@ -68,11 +68,27 @@ let private told (who: string) (note: string) (request: WorkerRequest) (_ctx: Ex
             "who", Thoth.Json.Encode.string who; "note", Thoth.Json.Encode.string note
             "rule", Thoth.Json.Encode.string (getHeader request "X-Test-Rule") ]))
     }
+let mutable private asked = 0
+/// How often the "counted" rule has been asked since the last reset.
+let accessAsked () = asked
+let accessReset () = asked <- 0
 let access (request: WorkerRequest) : JS.Promise<WorkerResponse> =
     let says = getHeader request "X-Test-Says"
     let bound : Hedge.Access.Bound<string> =
         match getHeader request "X-Test-Rule" with
         | "anyone" -> Hedge.Access.bind Hedge.Access.anyone 32 (fun () -> told "anyone")
+        | "counted" ->
+            let rule : Hedge.Access.Rule<unit> =
+                fun _ -> promise { asked <- asked + 1; return Hedge.Access.Admitted ((), None) }
+            Hedge.Access.bind rule 32 (fun () -> told "counted")
+        | "lapsed" ->
+            // Admitted when the request began; the right has gone by the time the body is in.
+            let asks = ref 0
+            let rule : Hedge.Access.Rule<unit> =
+                fun _ -> promise {
+                    asks.Value <- asks.Value + 1
+                    return (if asks.Value = 1 then Hedge.Access.Admitted ((), None) else Hedge.Access.Refused (unauthorized ())) }
+            Hedge.Access.bind rule 32 (fun () -> told "lapsed")
         | "guest" ->
             let require _ = promise {
                 return (match says with
