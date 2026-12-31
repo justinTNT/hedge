@@ -71,34 +71,39 @@ let withReviewAccess request env action = promise {
 let [<Literal>] commandBytes = 24000
 
 let private noAccess cookie status = Hedge.Access.Refused(error cookie status "Contribution access is required.")
+/// Every v2 write is JSON. That is said by the request's headers, so each rule asks it, once it
+/// knows who is asking (a session renewed on the way goes back with the refusal).
+let private notJson cookie = Hedge.Access.Refused(error cookie 400 "Send a JSON request.")
 
 /// A person's own notebook: whoever the session resolves to. The handler is handed them.
 let ownerRule (env:Server.Env.Env) : Hedge.Access.Rule<Owner> = fun request -> promise {
     let! who,cookie=owner env request
     match who with
-    | Some who -> return Hedge.Access.Admitted(who,cookie)
     | None -> return noAccess cookie 401
+    | Some _ when not(jsonRequest request) -> return notJson cookie
+    | Some who -> return Hedge.Access.Admitted(who,cookie)
 }
 let private roleRule (check:Server.Env.Env->WorkerRequest->JS.Promise<bool*string option>) (env:Server.Env.Env) : Hedge.Access.Rule<string option> = fun request -> promise {
     let! allowed,cookie=check env request
-    return if allowed then Hedge.Access.Admitted(cookie,cookie) else noAccess cookie 403
+    return
+        if not allowed then noAccess cookie 403
+        elif not(jsonRequest request) then notJson cookie
+        else Hedge.Access.Admitted(cookie,cookie)
 }
 /// Review: a curator, or the site's admin key. The handler is handed the session the check renewed.
 let reviewerRule (env:Server.Env.Env) = roleRule reviewer env
 /// Identification: an identifier, or the site's admin key.
 let identifierRule (env:Server.Env.Env) = roleRule identifier env
 
-// What holds for every v2 write and goes by the request alone is checked here, ahead of the
-// generated routes: it comes from this site's own pages (or carries a bearer), and it is JSON.
-// Who may send each one, and how much, is said where it is bound (Server.Handlers).
+// What holds for every v2 write whoever sends it is checked here, ahead of the generated routes:
+// it comes from this site's own pages (or carries a bearer). Who may send each one, and how much,
+// is said where it is bound (Server.Handlers).
 let dispatch request env ctx routes =
     let bits=path request |> Array.toList
     match bits with
     | "api"::"plants"::"v2"::_ -> Some(promise {
         if request.method<>"GET" && (request.method<>"POST" || not(sameOrigin request)) then
             return error None 403 "Use this site to change your contributions."
-        elif request.method="POST" && not(jsonRequest request) then
-            return error None 400 "Send a JSON request."
         else
             match routes request env ctx with
             | Some result -> let! r=result in return decorate None r
