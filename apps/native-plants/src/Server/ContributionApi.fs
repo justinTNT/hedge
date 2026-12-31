@@ -7,8 +7,8 @@ open Models.Api
 open Models.Contributions
 open Server.Contributions
 
-[<Import("boundedJsonRequest", "./contribution-media.mjs")>]
-let private boundedJsonRequest (request:WorkerRequest) : JS.Promise<WorkerRequest> = jsNative
+[<Emit("(($0.headers.get('Content-Type') || '').startsWith('application/json'))")>]
+let private jsonRequest (request:WorkerRequest) : bool = jsNative
 
 let personalSnapshot (data:Personal) : PersonalSnapshot =
     { Anonymous=data.Anonymous; ViewerToken=data.ViewerToken; Notes=Array.toList data.Notes
@@ -23,29 +23,33 @@ let decorate cookie (result:WorkerResponse) =
     cookie |> Option.iter(fun c->result?headers?set("Set-Cookie",c) |> ignore)
     result
 
+/// What a notebook's owner may do to a plant, once they are known: the plant must be one the site
+/// shows, and a write must carry the token of the session it was composed under.
+let forOwner (request:WorkerRequest) env plantId (who:Owner) action = promise {
+    try
+        if not(validId plantId) then invalid "Invalid plant."
+        let! plant=first env ("SELECT 1 WHERE "+visiblePlant) [|box plantId|]
+        if plant.IsNone then return error who.Cookie 404 "This plant is unavailable."
+        else
+            let! token=viewerToken who.Provider who.Id
+            if request.method="POST" && getHeader request "X-Contribution-Viewer"<>token then
+                return error who.Cookie 409 "Your session changed. Refresh before saving this contribution."
+            else return! action who
+    with InvalidInput message -> return error who.Cookie 400 message
+}
+
 let withOwner request env plantId action = promise {
     let! who,cookie=owner env request
     match who with
     | None -> return error cookie 401 "Your session is unavailable. Refresh the page or log in to continue."
-    | Some who ->
-        try
-            if not(validId plantId) then invalid "Invalid plant."
-            let! plant=first env ("SELECT 1 WHERE "+visiblePlant) [|box plantId|]
-            if plant.IsNone then return error cookie 404 "This plant is unavailable."
-            else
-                let! token=viewerToken who.Provider who.Id
-                if request.method="POST" && getHeader request "X-Contribution-Viewer"<>token then
-                    return error cookie 409 "Your session changed. Refresh before saving this contribution."
-                else return! action who
-        with InvalidInput message -> return error cookie 400 message
+    | Some who -> return! forOwner request env plantId who action
 }
 
-let withReviewer request env action = promise {
-    let! allowed,cookie=reviewer env request
-    if not allowed then return error cookie 403 "Curator access or the site admin key is required."
-    else
-        try return! action cookie
-        with InvalidInput message -> return error cookie 400 message
+/// Run a command for a reviewer or an identifier the binding's rule admitted. `cookie` is their
+/// renewed session, if the check renewed it. What the command finds wrong with its input is a 400.
+let reviewing cookie action = promise {
+    try return! action cookie
+    with InvalidInput message -> return error cookie 400 message
 }
 
 let withReviewAccess request env action = promise {
@@ -58,52 +62,46 @@ let withReviewAccess request env action = promise {
         with InvalidInput message -> return error cookie 400 message
 }
 
-let withIdentifier request env action = promise {
-    let! allowed,cookie=identifier env request
-    if not allowed then return error cookie 403 "Identifier access or the site admin key is required."
-    else
-        try return! action cookie
-        with InvalidInput message -> return error cookie 400 message
-}
+// ---- Who may send a v2 write, and how much (Hedge.Access) ----
+// Server.Handlers binds each write under one of these. The generated route asks the rule of the
+// request before any of the body is read, reads at most `commandBytes`, and hands the handler
+// whom the rule admitted.
 
-// The generated POST decoder uses request.text(). Authorize before consuming the
-// untrusted stream, cap it at 24,000 bytes, and pass only that bounded request on.
-// Never clone/tee the original stream. The handlers recheck subject/plant ownership.
+/// The most a contribution command may carry.
+let [<Literal>] commandBytes = 24000
+
+let private noAccess cookie status = Hedge.Access.Refused(error cookie status "Contribution access is required.")
+
+/// A person's own notebook: whoever the session resolves to. The handler is handed them.
+let ownerRule (env:Server.Env.Env) : Hedge.Access.Rule<Owner> = fun request -> promise {
+    let! who,cookie=owner env request
+    match who with
+    | Some who -> return Hedge.Access.Admitted(who,cookie)
+    | None -> return noAccess cookie 401
+}
+let private roleRule (check:Server.Env.Env->WorkerRequest->JS.Promise<bool*string option>) (env:Server.Env.Env) : Hedge.Access.Rule<string option> = fun request -> promise {
+    let! allowed,cookie=check env request
+    return if allowed then Hedge.Access.Admitted(cookie,cookie) else noAccess cookie 403
+}
+/// Review: a curator, or the site's admin key. The handler is handed the session the check renewed.
+let reviewerRule (env:Server.Env.Env) = roleRule reviewer env
+/// Identification: an identifier, or the site's admin key.
+let identifierRule (env:Server.Env.Env) = roleRule identifier env
+
+// What holds for every v2 write and goes by the request alone is checked here, ahead of the
+// generated routes: it comes from this site's own pages (or carries a bearer), and it is JSON.
+// Who may send each one, and how much, is said where it is bound (Server.Handlers).
 let dispatch request env ctx routes =
     let bits=path request |> Array.toList
     match bits with
-    | "api"::"plants"::"v2"::rest -> Some(promise {
-        if request.method="GET" then
+    | "api"::"plants"::"v2"::_ -> Some(promise {
+        if request.method<>"GET" && (request.method<>"POST" || not(sameOrigin request)) then
+            return error None 403 "Use this site to change your contributions."
+        elif request.method="POST" && not(jsonRequest request) then
+            return error None 400 "Send a JSON request."
+        else
             match routes request env ctx with
             | Some result -> let! r=result in return decorate None r
             | None -> return error None 404 "Unknown contribution endpoint."
-        elif request.method<>"POST" || not(sameOrigin request) then
-            return error None 403 "Use this site to change your contributions."
-        else
-            let routeKind =
-                match rest with
-                | ["notes";"entry"] | ["notes";"save"] | ["notes";"delete"] | ["photos";"update"] | ["photos";"delete"] | ["hero"] -> 1
-                | ["review";"identify"] -> 3
-                | ["review";"correction"] | ["review";"promote"] -> 2
-                | _ -> 0
-            let! allowed,cookie,status=promise {
-                match routeKind with
-                | 1 ->
-                    let! who,cookie=owner env request
-                    return who.IsSome,cookie,401
-                | 2 -> let! allowed,cookie=reviewer env request in return allowed,cookie,403
-                | 3 -> let! allowed,cookie=identifier env request in return allowed,cookie,403
-                | _ -> return false,None,404 }
-            if not allowed then return error cookie status (if status=404 then "Unknown contribution endpoint." else "Contribution access is required.")
-            else
-                let! bounded=promise {
-                    try let! bounded=boundedJsonRequest request in return Ok bounded
-                    with ex -> return Error ex.Message }
-                match bounded with
-                | Error message -> return error cookie 400 message
-                | Ok bounded ->
-                    match routes bounded env ctx with
-                    | Some result -> let! r=result in return decorate cookie r
-                    | None -> return error cookie 404 "Unknown contribution endpoint."
     })
     | _ -> None
