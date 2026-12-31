@@ -24,6 +24,7 @@ import json
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 sys.dont_write_bytecode = True  # no __pycache__ beside the scripts
@@ -34,11 +35,17 @@ import contests as contest_data  # noqa: E402
 APP = build_seed.APP
 
 
+def local(site):
+    """Whether a site is on this machine: by the host its address names, not by how the address
+    begins (http://localhost.example.com is somewhere else)."""
+    parts = urllib.parse.urlsplit(site)
+    return parts.scheme in ("http", "https") and parts.hostname in ("localhost", "127.0.0.1", "::1")
+
+
 def admin_key(site):
     key = os.environ.get("AUSPOL_ADMIN_KEY", "")
-    local = site.startswith(("http://localhost", "http://127.0.0.1"))
     path = os.path.join(APP, ".dev.vars")
-    if not key and local and os.path.exists(path):
+    if not key and local(site) and os.path.exists(path):
         with open(path, encoding="utf-8") as handle:
             for line in handle:
                 name, _, value = line.strip().partition("=")

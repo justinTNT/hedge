@@ -26,7 +26,6 @@ Only a site on this machine is ever sent a rehearsal: it is not for a site peopl
 
 import os
 import sys
-import urllib.parse
 
 sys.dont_write_bytecode = True  # no __pycache__ beside the scripts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -35,12 +34,6 @@ import contests as contest_data  # noqa: E402
 import push  # noqa: E402
 
 STEPS = ("before", "nominations", "final")
-
-
-def local(site):
-    """Whether a site is on this machine."""
-    parts = urllib.parse.urlsplit(site)
-    return parts.scheme in ("http", "https") and parts.hostname in ("localhost", "127.0.0.1", "::1")
 
 
 def declared(election, contests):
@@ -70,7 +63,7 @@ def main(arguments):
     if len(arguments) != 3 or arguments[2] not in STEPS:
         sys.exit(__doc__)
     site, wanted, step = arguments
-    if not local(site):
+    if not push.local(site):
         sys.exit("%s is not a site on this machine: a rehearsal is sent nowhere else" % site)
     found = [j for j in contest_data.jurisdictions() if j["id"] == wanted.split("-", 1)[0]]
     if not found:
