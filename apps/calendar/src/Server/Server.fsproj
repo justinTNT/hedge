@@ -27,6 +27,10 @@
   <!-- Identity HTTP module dispatch (IdentityHttp.RouteContract + Composition.bind): AFTER identity.server.props
        and BEFORE ModuleServices.fs (which runs the preflight + hands it the bound handlers). -->
   <Import Project="../../../../packages/modules/identity/http/identity.http.server.props" />
+  <!-- The identity module adapted to the content-server contracts (Identity.Content: a comment's author,
+       a page's viewer). After identity.server.props; before ModuleServices.fs, which hands them to the
+       content modules' Services. -->
+  <Import Project="../../../../packages/modules/identity/identity.content.server.props" />
   <ItemGroup>
     <Compile Include="ModuleServices.fs" />
     <Compile Include="Worker.fs" />

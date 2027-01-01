@@ -11,25 +11,7 @@ open Fable.Core
 open Hedge.Workers
 open Hedge.Router
 open Hedge.GuestSession
-open Content.Server.Author
 open Server.Env
-
-/// Build the author resolver from the app's Server.Identity: ensure the guest + anonymous
-/// identity exist (one batch), then return the active (claimed) identity or the anon fallback —
-/// exactly the flow the module used to run inline against Identity.Server.
-let private authorResolver (db: D1Database) : AuthorResolver =
-    { ResolveAuthor = fun (req: AuthorRequest) ->
-        promise {
-            let! _ =
-                db.batch([|
-                    Identity.Server.ensureGuestStmt db req.GuestId req.Now
-                    Identity.Server.ensureAnonymousStmt db req.FallbackIdentityId req.GuestId req.AuthorName req.Now
-                |])
-            let! active = Identity.Server.activeFor db req.GuestId
-            return
-                { IdentityId = active |> Option.map (fun i -> i.Id) |> Option.defaultValue req.FallbackIdentityId
-                  Picture = active |> Option.map (fun i -> i.Picture) |> Option.defaultValue "" }
-        } }
 
 /// The blog module's Services, adapted from this app's Env + request (the request supplies the
 /// guest-session audience; the guest service is deferred so it costs nothing on a read).
@@ -38,7 +20,7 @@ let blog (env: Env) (request: WorkerRequest) : Blog.Services.Services =
       Blobs = env.BLOBS
       Events = env.EVENTS
       AdminKey = env.ADMIN_KEY
-      Author = authorResolver env.DB
+      Author = Identity.Content.authorResolver env.DB
       // Bearer-first (Capacitor POC), else the signed cookie. A web request carries no bearer, so this
       // is identical to the cookie-only service; a native client's Authorization: Bearer resolves here.
       Guest = Hedge.MobileSession.service (Server.GuestConfig.mobileDeps env) (fun () -> Server.GuestConfig.deps env request)

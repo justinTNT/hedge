@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    OPTIONAL: the identity module adapted to the content-server contracts (Identity.Content): the
+    author of a comment and the viewer of a page, over the identity tables. Import this in a host that
+    composes identity beside a content module (blog, articles, calendar); it needs the host to
+    reference packages/content-server, which the rest of the identity module does not. Import AFTER
+    identity.server.props (it reads Identity.Server) and BEFORE the app's ModuleServices (which hands
+    these to the content modules' Services).
+  -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)src/Server/Content.fs" />
+  </ItemGroup>
+</Project>

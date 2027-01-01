@@ -16,7 +16,7 @@ open Server.Env
 /// policy is bound, so a public read works on a deployment that has not configured GUEST_SECRET yet.
 let private viewer (env: Env) : Content.Server.Viewer.ViewerResolver =
     if env.Instance.Admission = Some Hedge.Manifest.OwnerOnly then Content.Server.Viewer.guestOnly
-    else Content.Server.Viewer.resolve (Server.GuestConfig.require env) (Identity.Server.signedIn env.DB)
+    else Identity.Content.viewer (Server.GuestConfig.require env) env.DB
 
 /// The calendar module's Services, adapted from this app's Env.
 let calendar (env: Env) : Calendar.Services.Services =
