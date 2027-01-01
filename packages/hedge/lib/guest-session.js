@@ -369,13 +369,20 @@
     return Array.from(a).map(function(x) { return x.toString(16).padStart(2, '0'); }).join('');
   }
   // Browser-OAuth sign-in: open the SYSTEM browser (Google blocks OAuth in embedded WebViews), catch the
-  // wtfail://auth?code deeplink, exchange the code (+ PKCE verifier + the current anon bearer) for a
-  // verified bearer, then refresh. The anon guest's content is merged into the verified identity server
-  // side (that's why the old bearer is presented). Rejects on cancel/failure.
+  // app's return address with ?code on it, exchange the code (+ PKCE verifier + the current anon bearer)
+  // for a verified bearer, then refresh. The anon guest's content is merged into the verified identity
+  // server side (that's why the old bearer is presented). Rejects on cancel/failure.
+  //
+  // The return address is the app's own (the custom scheme it registered, and the one its server sends
+  // the browser back to): the shell names it as window.HEDGE_MOBILE_RETURN_URL. There is no default, so
+  // an app that has not named one is told so here, before a browser opens that could never come back.
   function signIn(provider) {
     provider = provider || 'google';
     var caps = (typeof window !== 'undefined' && window.Capacitor && window.Capacitor.Plugins) || {};
     if (!caps.Browser || !caps.App) return Promise.reject(new Error('Sign-in needs the Capacitor Browser/App plugins'));
+    var expected;
+    try { expected = new URL(window.HEDGE_MOBILE_RETURN_URL); }
+    catch (_) { return Promise.reject(new Error('Sign-in needs the app\'s return address (HEDGE_MOBILE_RETURN_URL)')); }
     var startEpoch = generation;                 // #2 — a sign-out/invalidate during login makes this stale
     var verifier = randomVerifier();
     return sha256hex(verifier).then(function(challenge) {
@@ -387,7 +394,7 @@
           if (settled) return;
           var code = null;
           try {
-            var incoming = new URL(event.url), expected = new URL(window.HEDGE_MOBILE_RETURN_URL || 'wtfail://auth');
+            var incoming = new URL(event.url);
             if (incoming.protocol !== expected.protocol || incoming.host !== expected.host || incoming.pathname !== expected.pathname) return;
             if (incoming.searchParams.has('error')) { finish(); reject(new Error('Sign-in did not complete. Please try again.')); return; }
             code = incoming.searchParams.get('code');

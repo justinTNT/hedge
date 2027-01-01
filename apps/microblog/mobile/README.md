@@ -23,7 +23,7 @@ native provider SDK). Personal-device proof of concept — not published.
 - **C2 — CapacitorHttp transport (F#):** a `Hedge.Http.Transport` over `CapacitorHttp.request`,
   constrained to `https://wt.fail`, attaching `Authorization: Bearer`. Until this exists the bundled
   app (origin `capacitor://localhost` / `https://localhost`) **cannot reach the API** — the web build
-  resolves API calls relative to its own origin. `build:web` passes `API_ORIGIN=https://wt.fail MOBILE=1`
+  resolves API calls relative to its own origin. `build:web` passes `API_ORIGIN=https://wt.fail`
   for that transport to read.
 - **C4b — login:** the OAuth native-return + PKCE one-time-code exchange + anon→verified merge.
 - **C5 — app login flow:** open the system browser to the login URL, catch the `wtfail://auth`
@@ -92,6 +92,12 @@ The manifest is generated + gitignored, so this script (`scripts/register-deepli
 source of truth — a rebuild always re-applies it. If it ever can't find `.MainActivity` it prints the
 snippet to add by hand. (Custom scheme is fine for a personal-device POC; PKCE makes an intercepted
 deeplink useless. Android App Links backed by an `assetlinks.json` on wt.fail are the hardening upgrade.)
+
+The address is this app's, and this app names it in three places: the server, which sends the browser
+back to it (`MobileDeeplink` in `src/Server/Handlers.fs`); `scripts/register-deeplink.mjs`, which
+registers it; and `build:web`, which passes it as `MOBILE_RETURN_URL` so that it is written into the
+shell for the framework's session library to wait for. The framework has no default: a shell built
+without it refuses to start a sign-in.
 
 ## Loops
 
