@@ -102,6 +102,13 @@ let jsonResponse (body: string) (status: int) : WorkerResponse =
 
 let okJson body = jsonResponse body 200
 
+/// Answer 200 with an endpoint's declared Response. `encode` is that endpoint's generated encoder
+/// (Encode.<endpoint>Response), so the body is the type the client's generated decoder reads and
+/// a key cannot be misspelt or left out. A refusal, a redirect, a cookie or a stream is still a
+/// WorkerResponse the handler makes itself.
+let answer (encode: 'res -> JsonValue) (value: 'res) : WorkerResponse =
+    okJson (Encode.toString 0 (encode value))
+
 let jsonResponseWithCookie (body: string) (status: int) (cookie: string) : WorkerResponse =
     let options = createObj [
         "status" ==> status

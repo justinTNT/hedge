@@ -60,6 +60,15 @@ module Encode =
     let inline withdrawElectionReq (v: WithdrawElection.Request) = encode v
     let inline importElectionReq (v: ImportElection.Request) = encode v
 
+    // -- API response encoders --
+    let inline importPortraitsResponse (v: ImportPortraits.Response) = encode v
+    let inline withdrawElectionResponse (v: WithdrawElection.Response) = encode v
+    let inline importElectionResponse (v: ImportElection.Response) = encode v
+    let inline getPartyResponse (v: GetParty.Response) = encode v
+    let inline getElectorateResponse (v: GetElectorate.Response) = encode v
+    let inline getJurisdictionResponse (v: GetJurisdiction.Response) = encode v
+    let inline getIndexResponse (v: GetIndex.Response) = encode v
+
     // -- WebSocket event encoders --
 
 module Decode =

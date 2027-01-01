@@ -18,6 +18,11 @@ module Encode =
     let inline calendarDeleteEntryReq (v: Calendar.Api.DeleteEntry.Request) = encode v
     let inline calendarSaveEntryReq (v: Calendar.Api.SaveEntry.Request) = encode v
 
+    // -- API response encoders --
+    let inline calendarDeleteEntryResponse (v: Calendar.Api.DeleteEntry.Response) = encode v
+    let inline calendarSaveEntryResponse (v: Calendar.Api.SaveEntry.Response) = encode v
+    let inline calendarGetEntriesResponse (v: Calendar.Api.GetEntries.Response) = encode v
+
     // -- WebSocket event encoders --
 
 module Decode =

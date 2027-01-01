@@ -31,6 +31,10 @@ module Encode =
 
     // -- API request encoders --
 
+    // -- API response encoders --
+    let inline getPageResponse (v: GetPage.Response) = encode v
+    let inline getSiteResponse (v: GetSite.Response) = encode v
+
     // -- WebSocket event encoders --
 
 module Decode =

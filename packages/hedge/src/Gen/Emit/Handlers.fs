@@ -24,32 +24,37 @@ let generateHandlersFs (endpoints: ParsedEndpoint list) : string =
 
     for ep in endpoints do
         let handlerName = toCamelCase ep.ModuleName
+        // The stub's note on how to answer: the endpoint's declared Response, through its generated
+        // encoder (Hedge.Router.answer), not JSON spelt by hand.
+        let todo (indent: string) =
+            emit (indent + "// TODO: implement. Answer with the endpoint's declared Response:")
+            emit (sprintf "%s//   return answer Encode.%sResponse { ... }" indent handlerName)
         match ep.Method with
         | EGet ->
             emit (sprintf "let %s %s : JS.Promise<WorkerResponse> =" handlerName (if ep.RequestContext then "(request: WorkerRequest) (env: Env) (ctx: ExecutionContext)" else "(env: Env)"))
             emit "    promise {"
-            emit "        // TODO: implement"
+            todo "        "
             emit "        return notFound ()"
             emit "    }"
             emit ""
         | EGetBy ->
             emit (sprintf "let %s (id: string) %s : JS.Promise<WorkerResponse> =" handlerName (if ep.RequestContext then "(request: WorkerRequest) (env: Env) (ctx: ExecutionContext)" else "(env: Env)"))
             emit "    promise {"
-            emit "        // TODO: implement"
+            todo "        "
             emit "        return notFound ()"
             emit "    }"
             emit ""
         | EGetQuery ->
             emit (sprintf "let %s (query: %s.Query) %s : JS.Promise<WorkerResponse> =" handlerName ep.ModuleName (if ep.RequestContext then "(request: WorkerRequest) (env: Env) (ctx: ExecutionContext)" else "(env: Env)"))
             emit "    promise {"
-            emit "        // TODO: implement"
+            todo "        "
             emit "        return notFound ()"
             emit "    }"
             emit ""
         | EGetByQuery ->
             emit (sprintf "let %s (id: string) (query: %s.Query) %s : JS.Promise<WorkerResponse> =" handlerName ep.ModuleName (if ep.RequestContext then "(request: WorkerRequest) (env: Env) (ctx: ExecutionContext)" else "(env: Env)"))
             emit "    promise {"
-            emit "        // TODO: implement"
+            todo "        "
             emit "        return notFound ()"
             emit "    }"
             emit ""
@@ -60,7 +65,7 @@ let generateHandlersFs (endpoints: ParsedEndpoint list) : string =
             emit "    Hedge.Access.bind (Hedge.Access.owner (Hedge.Access.holdsKey env.ADMIN_KEY)) 64000"
             emit (sprintf "        (fun () (req: %s.Request) (request: WorkerRequest) (ctx: ExecutionContext) ->" ep.ModuleName)
             emit "            promise {"
-            emit "                // TODO: implement"
+            todo "                "
             emit "                return notFound ()"
             emit "            })"
             emit ""
@@ -68,7 +73,7 @@ let generateHandlersFs (endpoints: ParsedEndpoint list) : string =
             // Parameterless POST: no request DTO — env-shaped like GET (+ request/ctx when RequestContext).
             emit (sprintf "let %s %s : JS.Promise<WorkerResponse> =" handlerName (if ep.RequestContext then "(request: WorkerRequest) (env: Env) (ctx: ExecutionContext)" else "(env: Env)"))
             emit "    promise {"
-            emit "        // TODO: implement"
+            todo "        "
             emit "        return notFound ()"
             emit "    }"
             emit ""

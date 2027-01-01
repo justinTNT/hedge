@@ -49,6 +49,25 @@ module Encode =
     let inline deleteNoteReq (v: Models.Api.DeleteNote.Request) = encode v
     let inline saveNoteReq (v: Models.Api.SaveNote.Request) = encode v
 
+    // -- API response encoders --
+    let inline identifyNoteResponse (v: Models.Api.IdentifyNote.Response) = encode v
+    let inline saveFieldNoteResponse (v: Models.Api.SaveFieldNote.Response) = encode v
+    let inline promotePhotoResponse (v: Models.Api.PromotePhoto.Response) = encode v
+    let inline reviewCorrectionResponse (v: Models.Api.ReviewCorrection.Response) = encode v
+    let inline selectHeroResponse (v: Models.Api.SelectHero.Response) = encode v
+    let inline deletePhotoResponse (v: Models.Api.DeletePhoto.Response) = encode v
+    let inline updatePhotoResponse (v: Models.Api.UpdatePhoto.Response) = encode v
+    let inline deleteNoteResponse (v: Models.Api.DeleteNote.Response) = encode v
+    let inline saveNoteResponse (v: Models.Api.SaveNote.Response) = encode v
+    let inline getReviewResponse (v: Models.Api.GetReview.Response) = encode v
+    let inline getPersonalResponse (v: Models.Api.GetPersonal.Response) = encode v
+    let inline getAccessResponse (v: Models.Api.GetAccess.Response) = encode v
+    let inline searchPlantsResponse (v: Models.Api.SearchPlants.Response) = encode v
+    let inline getRevisionResponse (v: Models.Api.GetRevision.Response) = encode v
+    let inline getAccountsResponse (v: Models.Api.GetAccounts.Response) = encode v
+    let inline getPlantResponse (v: Models.Api.GetPlant.Response) = encode v
+    let inline getCatalogueResponse (v: Models.Api.GetCatalogue.Response) = encode v
+
     // -- WebSocket event encoders --
 
 module Decode =

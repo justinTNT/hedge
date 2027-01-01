@@ -30,6 +30,8 @@ module Encode =
 
     // -- API request encoders --
 
+    // -- API response encoders --
+
     // -- WebSocket event encoders --
 
 module Decode =

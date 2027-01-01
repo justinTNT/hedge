@@ -105,7 +105,7 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
     emit "module Encode ="
     // A read-only API module can have no domain, request or event encoders.
     // Keep its empty namespace valid F# without inventing a wire contract.
-    if domainTypes.IsEmpty && wsTypes.IsEmpty && (endpoints |> List.forall (fun ep -> ep.RequestType.IsNone && ep.ViewTypes.IsEmpty)) then
+    if domainTypes.IsEmpty && wsTypes.IsEmpty && (endpoints |> List.forall (fun ep -> ep.RequestType.IsNone && ep.ResponseType.IsNone && ep.ViewTypes.IsEmpty)) then
         emit "    do ()"
     emit ""
 
@@ -131,6 +131,17 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
         | Some _ ->
             let name = genName ep.NamePrefix ep.ModuleName + "Req"
             emit (sprintf "    let inline %s (v: %s) = encode v" name (apiTypeRef qualify ep "Request"))
+        | None -> ()
+    emit ""
+
+    // API response encoders: what a handler answers with (Hedge.Router.answer), so the body is the
+    // endpoint's declared Response, the type the client's decoder below reads.
+    emit "    // -- API response encoders --"
+    for ep in endpoints do
+        match ep.ResponseType with
+        | Some _ ->
+            let name = genName ep.NamePrefix ep.ModuleName + "Response"
+            emit (sprintf "    let inline %s (v: %s) = encode v" name (apiTypeRef qualify ep "Response"))
         | None -> ()
     emit ""
 

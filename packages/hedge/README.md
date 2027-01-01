@@ -20,7 +20,12 @@ this opt-in; POST already receives request/context.
 
 Define actual nested `Request`/`Response` records where the generator discovers
 them. Shared nested DTOs can be referenced by those records. Use lists for
-collection DTOs supported by the codec. No authentication policy is inferred
+collection DTOs supported by the codec. A handler answers with its declared
+`Response` through the endpoint's generated encoder:
+`return answer Encode.accessResponse { CanReview = true }`. That is the typed
+way, and what the client's generated decoder reads. A handler still returns a
+`WorkerResponse`, so a refusal, a redirect, a cookie or a stream is made
+directly; JSON spelt by hand for a 200 is not. No authentication policy is inferred
 from `requestContext`; the handler/host must enforce it.
 
 A POST that carries a body says who may send it, and how much, where its

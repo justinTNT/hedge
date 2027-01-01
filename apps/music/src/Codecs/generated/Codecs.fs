@@ -31,6 +31,10 @@ module Encode =
 
     // -- API request encoders --
 
+    // -- API response encoders --
+    let inline exportCatalogueResponse (v: ExportCatalogue.Response) = encode v
+    let inline getAlbumsResponse (v: GetAlbums.Response) = encode v
+
     // -- WebSocket event encoders --
 
 module Decode =
