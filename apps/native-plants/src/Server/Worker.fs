@@ -5,6 +5,9 @@ open Hedge.Workers
 open Hedge.Router
 open Server.Env
 
+/// The generated routes, with this app's handlers bound over its Env.
+let private routes request (env: Env) ctx = Server.Routes.dispatch (Server.Composition.bind env) request ctx
+
 [<ExportDefault>]
 let exports = createWorker {
     Routes = fun request env ctx ->
@@ -12,9 +15,9 @@ let exports = createWorker {
             match Server.Contributions.dispatch request (env :?> Env) with
             | Some action -> Some action
             | None ->
-                match Server.ContributionApi.dispatch request (env :?> Env) ctx Server.Routes.dispatch with
+                match Server.ContributionApi.dispatch request (env :?> Env) ctx routes with
                 | Some action -> Some action
-                | None -> Server.Routes.dispatch request (env :?> Env) ctx
+                | None -> routes request (env :?> Env) ctx
         let result =
             match Server.MobileHandlers.dispatch request (env :?> Env) with
             | Some action -> Some action

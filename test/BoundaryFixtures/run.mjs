@@ -9,8 +9,8 @@ const api=await import('./dist/packages/hedge/src/Client/Api.js');
 const sessions=await import('./dist/packages/hedge/src/Client/GuestSession.js');
 const {createClient}=await import('./dist/generated/ClientGen.js');
 
-test('generated standalone and module GET bindings preserve request, environment, context and parameters',async()=>{
-  for(const dispatch of [runtime.standalone,runtime.modular]) {
+test('a generated GET binding preserves request, environment, context and parameters, through the site dispatch and on the contract alone',async()=>{
+  for(const dispatch of [runtime.site,runtime.contract]) {
     for(const [path,value] of [['/public','fixture'],['/private','signed:fixture:ctx'],['/by/plant','plant:signed:fixture:ctx'],['/query?q=red%20flower','red flower:signed:fixture:ctx'],['/both/plant?q=red','plant:red:signed:fixture:ctx']]) {
       const result=await dispatch(new Request('https://test'+path,{headers:{Cookie:'signed'}}),{marker:'ctx'});
       assert.equal((await result.json()).value,value);
@@ -18,7 +18,7 @@ test('generated standalone and module GET bindings preserve request, environment
   }
 });
 test('generated POST decodes a body; parameterless POST dispatches with no body (absent and {})',async()=>{
-  for(const dispatch of [runtime.standalone,runtime.modular]) {
+  for(const dispatch of [runtime.site,runtime.contract]) {
     const sub=await dispatch(new Request('https://test/submit',{method:'POST',headers:{Cookie:'signed'},body:JSON.stringify({note:'hi'})}),{marker:'ctx'});
     assert.equal((await sub.json()).value,'hi:signed:fixture:ctx');
     // No body at all, and an empty {} — both must work (proves PostEmpty dispatch never requires/decodes a body).

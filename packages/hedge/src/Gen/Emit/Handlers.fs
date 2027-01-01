@@ -1,4 +1,5 @@
-/// Emits the Handlers.fs stubs a new app starts from.
+/// Emits the two authored files a new app starts from: Handlers.fs (a stub per endpoint) and
+/// Composition.fs (those handlers bound into the generated route contract).
 module Gen.Emit.Handlers
 
 open System
@@ -77,5 +78,48 @@ let generateHandlersFs (endpoints: ParsedEndpoint list) : string =
             emit "        return notFound ()"
             emit "    }"
             emit ""
+
+    lines |> String.concat "\n"
+
+// ============================================================
+// Composition.fs stub generation (Step 8 — init only)
+// ============================================================
+
+/// The app's own handlers bound into the generated Server.RouteContract.Handlers, over its Env:
+/// what a content module's Composition.bind is over its Services. The stubs above take `env` (and
+/// `request env ctx` when the endpoint asks for its request) after their decoded arguments, so
+/// each line here only closes one over `env`.
+let generateCompositionFs (endpoints: ParsedEndpoint list) : string =
+    let lines = ResizeArray<string>()
+    let emit s = lines.Add(s)
+
+    emit "module Server.Composition"
+    emit ""
+    emit "// This app's own routes, bound once. Each field of the generated Server.RouteContract.Handlers"
+    emit "// is the handler that answers that endpoint, closed over this Worker's Env; the Worker hands"
+    emit "// the record to Server.Routes.dispatch. An endpoint added to Models/Api.fs needs its line"
+    emit "// here: until it has one, this file does not compile."
+    emit ""
+    emit "open Server.Env"
+    emit ""
+    emit "let bind (env: Env) : Server.RouteContract.Handlers ="
+    let count = List.length endpoints
+    endpoints |> List.iteri (fun i ep ->
+        let name = toCamelCase ep.ModuleName
+        let handler = sprintf "%s.%s" ep.HandlerNs name
+        let bound =
+            match ep.Method, ep.RequestContext with
+            | (EGet | EPostEmpty), false -> sprintf "fun () -> %s env" handler
+            | (EGet | EPostEmpty), true -> sprintf "fun () request ctx -> %s request env ctx" handler
+            | EGetBy, false -> sprintf "fun id -> %s id env" handler
+            | EGetBy, true -> sprintf "fun id request ctx -> %s id request env ctx" handler
+            | EGetQuery, false -> sprintf "fun query -> %s query env" handler
+            | EGetQuery, true -> sprintf "fun query request ctx -> %s query request env ctx" handler
+            | EGetByQuery, false -> sprintf "fun id query -> %s id query env" handler
+            | EGetByQuery, true -> sprintf "fun id query request ctx -> %s id query request env ctx" handler
+            // A POST with a body is already a Hedge.Access.Bound made from `env`.
+            | EPost, _ -> sprintf "%s env" handler
+        emit (sprintf "    %s %s = %s%s" (if i = 0 then "{" else " ") name bound (if i = count - 1 then " }" else "")))
+    emit ""
 
     lines |> String.concat "\n"

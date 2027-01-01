@@ -2,20 +2,8 @@
 module Server.Routes
 
 open Fable.Core
-open Thoth.Json
 open Hedge.Workers
-open Hedge.Router
-open Codecs
-open Server.Env
 
-let dispatch (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)
+let dispatch (serverHandlers: Server.RouteContract.Handlers) (request: WorkerRequest) (ctx: ExecutionContext)
     : JS.Promise<WorkerResponse> option =
-    let route = parseRoute request
-    match route with
-    | GET path when matchPath "/api/catalogue" path = Some (Exact "/api/catalogue") ->
-        Some (Server.Handlers.exportCatalogue env)
-
-    | GET path when matchPath "/api/albums" path = Some (Exact "/api/albums") ->
-        Some (Server.Handlers.getAlbums env)
-
-    | _ -> None
+    Server.RouteContract.dispatch serverHandlers request ctx

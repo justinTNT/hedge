@@ -12,11 +12,19 @@ module GetAccess =
     let endpoint : Get<Response> = Get "/api/access"
 ```
 
-Standalone handlers receive `request env ctx` after any ID/query arguments.
-Module `RouteContract` delegates receive `request ctx` after their ordinary
-arguments, including the unit argument of a parameterless GET. The host still
-binds environment/services. `Get`, `GetBy`, `GetQuery` and `GetByQuery` support
-this opt-in; POST already receives request/context.
+A generated route has one shape, whoever owns the endpoint: a `RouteContract`
+(a `Handlers` record with a delegate per endpoint, and a `dispatch` over it)
+that an authored `Composition.bind` fills once. A module's is
+`Blog.RouteContract`, bound over its `Services`; an app's own endpoints are
+`Server.RouteContract`, bound over its `Env` in `Server.Composition`. The
+site's generated `Server.Routes.dispatch` takes one bound record for each and
+tries them in order.
+
+With `requestContext`, a delegate receives `request ctx` after its ordinary
+arguments, including the unit argument of a parameterless GET. An app's own
+handler in `Server.Handlers` takes `request env ctx` there, and its line in
+`Server.Composition` closes it over `env`. `Get`, `GetBy`, `GetQuery` and
+`GetByQuery` support this opt-in; POST already receives request/context.
 
 Define actual nested `Request`/`Response` records where the generator discovers
 them. Shared nested DTOs can be referenced by those records. Use lists for

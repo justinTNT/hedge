@@ -39,7 +39,7 @@ Each app is authored + generated + wiring:
 ```
 apps/<app>/
 ├── src/Models/       # Domain.fs, Api.fs, Ws.fs          ← you author
-├── src/Server/       # Handlers.fs (authored) + generated/ (Db, AdminGen, Routes)
+├── src/Server/       # Handlers.fs, Composition.fs (authored) + generated/ (Db, AdminGen, RouteContract, Routes)
 ├── src/Codecs/       # generated/Codecs.fs
 ├── src/Client/       # App.fs (authored) + generated/ClientGen.fs
 ├── gen-modules.json  # which modules this app composes

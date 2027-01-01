@@ -329,6 +329,8 @@ type Env = {
     <Compile Include="Handlers.fs" />
     <Compile Include="generated/AdminGen.fs" />
     <Compile Include="AdminConfig.fs" />
+    <Compile Include="generated/RouteContract.fs" />
+    <Compile Include="Composition.fs" />
     <Compile Include="generated/Routes.fs" />
     <Compile Include="Worker.fs" />
   </ItemGroup>
@@ -355,7 +357,7 @@ open Server.Env
 [<ExportDefault>]
 let exports = Hedge.Site.createWorker {
     Routes = fun request env ctx ->
-        Server.Routes.dispatch request (env :?> Env) ctx
+        Server.Routes.dispatch (Server.Composition.bind (env :?> Env)) request ctx
     Admin = Some (fun request env route ->
         Hedge.Admin.handleRequest Server.AdminConfig.adminConfig request (env :?> Env) route)
     OAuth = None

@@ -58,9 +58,9 @@ let emitModuleSurface (m: GenModule) =
         (generateClientGenFs endpoints wsTypes (ns + ".ClientGen") (ns + ".Codecs"))
     writeIfChanged (Path.Combine(dir, "generated/AdminGen.fs"))
         (generateAdminFs (ns + ".AdminGen") metas)
-    // C3: the module's route contract (Handlers record + dispatch), decoupled from Server.Env.
+    // The module's route contract (Handlers record + dispatch), decoupled from Server.Env.
     writeIfChanged (Path.Combine(dir, "generated/RouteContract.fs"))
-        (generateRouteContractFs ns endpoints)
+        (generateRouteContractFs (ns + ".RouteContract") (ns + ".Codecs") endpoints)
     printfn "Module surface: %s -> %s/generated (%d types, %d endpoints)" ns dir (List.length domainTypes) (List.length endpoints)
 
 // ============================================================
@@ -90,17 +90,16 @@ let private runSite (argv: string array) =
         failwithf "gen-modules: domain type short-name(s) collide across modules: %s. Rename so every module's domain types are globally unique (see notes/MODULES.md)." names
 
     // Split: an OWNED content module emits its own surface (compiled from
-    // packages/modules/<m>/generated), so the site emits Codecs/Db/ClientGen/AdminGen
-    // for the identity/root slice only. schema.sql + Routes stay COMBINED (cross-module
-    // FKs, one dispatch). One-off single-apps have no owned modules -> identity slice =
-    // the whole app.
+    // packages/modules/<m>/generated), so the site emits Codecs/Db/ClientGen/AdminGen and a
+    // RouteContract for the identity/root slice only. schema.sql + Routes stay COMBINED
+    // (cross-module FKs, one dispatch). One-off single-apps have no owned modules ->
+    // identity slice = the whole app.
     let ownedModules = modules |> List.filter (fun m -> m.Owned)
     let idPer = modules |> List.filter (fun m -> not m.Owned) |> List.map reflectModule
     let idDomainTypes = idPer |> List.collect (fun (d, _, _, _) -> d)
     let idWsTypes = idPer |> List.collect (fun (_, w, _, _) -> w)
     let idEndpoints = idPer |> List.collect (fun (_, _, e, _) -> e)
     let idMetas = idPer |> List.collect (fun (_, _, _, m) -> m)
-    let ownedCodecs = ownedModules |> List.map (fun m -> m.Namespace + ".Codecs")
 
     // Per-composition glue (Routes / AdminGen / schema.sql) differs by which
     // modules a site composes, so when a site-specific manifest (gen-modules.<site>.json)
@@ -140,16 +139,28 @@ let private runSite (argv: string array) =
     let clientGen = generateClientGenFs idEndpoints idWsTypes "Client.ClientGen" "Codecs"
     if siteSuffix = "" then writeIfChanged "src/Client/generated/ClientGen.fs" clientGen
 
-    // Routes — content apps: a thin composer over each owned module's RouteContract.dispatch
-    // (Server.Env-free); one-off apps: the pre-C3 env-based inline dispatch (empty owned list).
-    let routes = generateRoutesFs ownedCodecs (ownedModules |> List.map (fun m -> m.Namespace)) endpoints
-    writeIfChanged (sprintf "src/Server/generated/Routes%s.fs" siteSuffix) routes
+    // RouteContract — the site's own endpoints (the identity/root slice), in the shape a module's
+    // have: a Handlers record and a dispatch, bound by the app's Server.Composition. Shared and
+    // unsuffixed like Codecs above, so only the default composition writes it. A site with no
+    // endpoints of its own has none.
+    let hasOwnRoutes = not (List.isEmpty idEndpoints)
+    if hasOwnRoutes && siteSuffix = "" then
+        writeIfChanged "src/Server/generated/RouteContract.fs"
+            (generateRouteContractFs "Server.RouteContract" "Codecs" idEndpoints)
 
-    // Step 8: Generate Handlers.fs stubs (only if file doesn't exist)
+    // Routes — the composer over every route contract this site has: its own first, then each
+    // owned module's. Whatever the composition, the host binds one Handlers record for each.
+    let contracts = [ if hasOwnRoutes then "Server" ] @ (ownedModules |> List.map (fun m -> m.Namespace))
+    writeIfChanged (sprintf "src/Server/generated/Routes%s.fs" siteSuffix) (generateRoutesFs contracts)
+
+    // Step 8: the authored files an app's own endpoints need, written once (never over an existing
+    // file): a stub per handler, and those handlers bound into the contract above.
     if not (File.Exists "src/Server/Handlers.fs") then
-        let handlers = generateHandlersFs endpoints
-        writeIfChanged "src/Server/Handlers.fs" handlers
+        writeIfChanged "src/Server/Handlers.fs" (generateHandlersFs idEndpoints)
         printfn "  Created handler stubs: src/Server/Handlers.fs"
+    if hasOwnRoutes && not (File.Exists "src/Server/Composition.fs") then
+        writeIfChanged "src/Server/Composition.fs" (generateCompositionFs idEndpoints)
+        printfn "  Created the route binding: src/Server/Composition.fs"
 
     printfn "Generated %d domain types, %d endpoints, %d WS events" (List.length domainTypes) (List.length endpoints) (List.length wsTypes)
 
