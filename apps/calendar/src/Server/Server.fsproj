@@ -3,6 +3,7 @@
     <TargetFramework>netstandard2.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="PlatformConfig.fs" Condition="Exists('PlatformConfig.fs')" />
     <Compile Include="Env.fs" />
     <Compile Include="generated/Db.fs" />
   </ItemGroup>

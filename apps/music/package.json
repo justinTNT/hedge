@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "hedge": { "features": ["catalogueDownload"] },
   "imports": { "#hedge-package": "./package.json" },
   "scripts": {
     "dev:platform": "npm run build && node ../../packages/hedge/tools/preview.mjs",

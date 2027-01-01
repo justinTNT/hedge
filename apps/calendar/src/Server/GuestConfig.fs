@@ -48,8 +48,7 @@ let deps (env: Env) (request: WorkerRequest) : Hedge.GuestSession.Deps =
     let bridge, migrationStart = migrationMode env (epochNow ())
     { Config = Hedge.GuestSession.configFor (activeKeyId env) env.GUEST_SECRET (hostOf request) (Hedge.GuestSession.keyringFrom env.GUEST_KEYRING)
       Bridge = bridge
-      // Secure everywhere except an explicit local-HTTP development environment (work order).
-      Secure = (env.ENVIRONMENT <> "development")
+      Secure = if env.Instance.Managed then Hedge.Router.isHttps request else env.ENVIRONMENT <> "development"
       Now = epochNow
       NewGuestId = newId
       // migrationStart bounds eligibility to guests created before it; 0 (no bridge) means the query

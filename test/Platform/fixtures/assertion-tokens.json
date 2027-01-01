@@ -1,0 +1,202 @@
+{
+  "about": "Signed examples of the identity assertion. Made by contracts/tools/make-signed-examples.mjs with keys that were not kept. Do not edit by hand. Verify each token against assertion-keys.json at the time verifyAt, in seconds since 1970, as the instance instanceId that was told the issuer issuer. The third key of assertion-keys.json cannot be used, on purpose: its point is not on the curve. Only the example unusable-key names it.",
+  "issuer": "https://platform.example",
+  "instanceId": "music-7f3k2m",
+  "cases": [
+    {
+      "name": "owner",
+      "why": "The owner of the instance, signed with the newer of the two published keys that sign.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.0GCN2vwaLwXzWB2VNYPrODDe4EjO3gzXpt_8cF20WtzBLRSZF_zIQpJG3cqkWygaTA7mWBJdFMjtbf0hUjH1Rw",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "accepted"
+      }
+    },
+    {
+      "name": "signed-in",
+      "why": "Somebody the platform signed in who is not the owner. The admission setting of the instance is app-matched, so the platform signs in anyone who can prove an identity, and the app decides whether they belong.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfNDFiMDdjMzMiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJ2aXNpdG9yQGV4YW1wbGUub3JnIiwicm9sZSI6InNpZ25lZC1pbiIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.sCkwwWTRUE2rccZPVwy6RLUPqjnUWKrZqVpAry3KSp8A0dPdCAK1zcXfZo-Y4-ZOq1Vq7PPVg1drDneFo_BNZg",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "accepted"
+      }
+    },
+    {
+      "name": "older-key",
+      "why": "Signed with the older of the two published keys that sign. A verifier picks the key by kid, not \"the current key\".",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTExIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.Z0F3D-Xf7SRBo8by8cCigpudk6L0DhTQAUVH_gy8wansHqD52eiP0eTr_pbG64HZszUgfIrtcpBmKH88V-RtJg",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "accepted"
+      }
+    },
+    {
+      "name": "issuer-clock-ahead-inside-allowance",
+      "why": "The verifier reads its clock 30 seconds before iat. That is the whole allowance, and it is still accepted.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.0GCN2vwaLwXzWB2VNYPrODDe4EjO3gzXpt_8cF20WtzBLRSZF_zIQpJG3cqkWygaTA7mWBJdFMjtbf0hUjH1Rw",
+      "verifyAt": 1798259370,
+      "expect": {
+        "kind": "accepted"
+      }
+    },
+    {
+      "name": "just-inside-allowance-after-expiry",
+      "why": "The verifier reads its clock 29 seconds after exp. One second later it would be refused.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.0GCN2vwaLwXzWB2VNYPrODDe4EjO3gzXpt_8cF20WtzBLRSZF_zIQpJG3cqkWygaTA7mWBJdFMjtbf0hUjH1Rw",
+      "verifyAt": 1798259489,
+      "expect": {
+        "kind": "accepted"
+      }
+    },
+    {
+      "name": "not-compact",
+      "why": "The signature part carries base64 padding. The compact form has none.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.0GCN2vwaLwXzWB2VNYPrODDe4EjO3gzXpt_8cF20WtzBLRSZF_zIQpJG3cqkWygaTA7mWBJdFMjtbf0hUjH1Rw==",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "refused",
+        "reason": "not-compact"
+      }
+    },
+    {
+      "name": "wrong-alg",
+      "why": "The header says HS256 and the token is signed with a shared secret. Only ES256 is accepted, and the header is refused before any key is looked at.",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.DA9n_pZ1oK6ZMc7J6WDJ424uewOGywr_GWOLtIPiwxw",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "refused",
+        "reason": "wrong-alg"
+      }
+    },
+    {
+      "name": "wrong-typ",
+      "why": "The header says JWT, as many libraries do when left alone. The signature is good.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.AbE2g4LjA9DL9oxHgL9kQIraoaWa5jKGJZ74vdMbPl5HHMM-DHed2tVbkOuf8Rdn0Y-XNyXVO2Pyeo_GZ6v6Ig",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "refused",
+        "reason": "wrong-typ"
+      }
+    },
+    {
+      "name": "typ-of-a-call-token",
+      "why": "The header carries the typ of a provisioning call token. One kind of token is never accepted as the other.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtY2FsbCtqd3QiLCJraWQiOiJhc3NlcnRpb24tMjAyNi0xMiJ9.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.cpQSgTd2SAKpWLv8R4tre1k0ATTwKJteUvgWkVhm_yZguwXdiSDXL13qX2cQAdnHTpDiYlUjYXGcCh-wQOeQ5g",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "refused",
+        "reason": "wrong-typ"
+      }
+    },
+    {
+      "name": "no-kid",
+      "why": "The header names no key. The signature is good, and a verifier does not try the keys one by one.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCJ9.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.AWEGmK90Xuul50wVG38mOCIU4p13lqMfq3ZINqVi5RKJ40b1eGPqtpoCg-EcHmuSUqPrAYTUYi54zhYaD2FtgA",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "refused",
+        "reason": "no-kid"
+      }
+    },
+    {
+      "name": "critical-extension",
+      "why": "The header marks a field named example as critical, in crit. The profile has no critical extensions, so a verifier cannot do what the field asks and refuses the token. The rest of the header is good, and so is the signature.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIiwiY3JpdCI6WyJleGFtcGxlIl0sImV4YW1wbGUiOnRydWV9.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.n2bqmY7aQcyQO7ZbLgIk9xI-GQUpKneyMpkK7sK75iCfzUHux2aKbTxtssSEkiLJDz1Y3Juv8XwMtr93vRAHSg",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "refused",
+        "reason": "critical-extension"
+      }
+    },
+    {
+      "name": "unknown-kid",
+      "why": "Signed with a key that is not in the published set.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi1ub3QtcHVibGlzaGVkIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.PamTWz8sCqnbnsyAnkMYtgb7p8xqZc5JTEBXWMzSH5pmzQ1rKFcpUlu43xw0wco0h6GkqiA2SplMrnDTWONK1g",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "refused",
+        "reason": "unknown-kid"
+      }
+    },
+    {
+      "name": "unusable-key",
+      "why": "The header names the third published key. That key passes the schema, and its point is not on the curve P-256, so no signature can be checked against it. A verifier refuses the token by this name. It does not fail, and it does not try another key.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI3LTAxIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.3FZ6lAfjABfxKj6ZXDjut-Le0xSIUUAUUdqSvg63QF46FNScHW9tNxN-nudhRfs_93xDB3BNcqXywer0elHUgQ",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "refused",
+        "reason": "unusable-key"
+      }
+    },
+    {
+      "name": "bad-signature",
+      "why": "The claims were altered after signing: the role signed-in became owner.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfNDFiMDdjMzMiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJ2aXNpdG9yQGV4YW1wbGUub3JnIiwicm9sZSI6Im93bmVyIiwicGxhbiI6ImZyZWUiLCJjYXBhYmlsaXRpZXMiOltdfQ.7bbTTpkpqzY44KmAO8e29COepI4V9ouW32kalSWIyjOEzmksLyNcl2OmDTqn3LDanm2XnZ3vLhKCCOaufI-ciA",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "refused",
+        "reason": "bad-signature"
+      }
+    },
+    {
+      "name": "bad-claims",
+      "why": "The email address is not in canonical form: it has capital letters. The signature is good.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJPd25lckBFeGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.uS-WRW43QrbNq7gEIvDblT3kvQTrgGRkCuw6t2DpBibMJgPNgdJi-wSTEq4rMC_lwJV5sk0dDh7A0df74011Sg",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "refused",
+        "reason": "bad-claims"
+      }
+    },
+    {
+      "name": "wrong-issuer",
+      "why": "Issued by another address than the one the instance was told.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmludmFsaWQiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.GDBJ3HnpT7IP58UZn0L_9pPlPu8Gwl6z_MH3Xv42vvElqyasz2B4YUjJ2_QQixhWz7M5jCapZyTTqgOTR0T04Q",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "refused",
+        "reason": "wrong-issuer"
+      }
+    },
+    {
+      "name": "wrong-audience",
+      "why": "Made for another instance. The signature is good.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy05eDh5N3oiLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.GJfVALMpMdsWfir8aUGThBnnkPdNJEdLUKtPFdndEeHkFtHimn9TWPo5ybZXVIYyBOsyveDVF70u2QuVuj2JiQ",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "refused",
+        "reason": "wrong-audience"
+      }
+    },
+    {
+      "name": "issued-in-the-future",
+      "why": "The verifier reads its clock 31 seconds before iat: one second beyond the allowance.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.0GCN2vwaLwXzWB2VNYPrODDe4EjO3gzXpt_8cF20WtzBLRSZF_zIQpJG3cqkWygaTA7mWBJdFMjtbf0hUjH1Rw",
+      "verifyAt": 1798259369,
+      "expect": {
+        "kind": "refused",
+        "reason": "issued-in-the-future"
+      }
+    },
+    {
+      "name": "expired",
+      "why": "The verifier reads its clock 30 seconds after exp: the allowance is used up.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MCwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.0GCN2vwaLwXzWB2VNYPrODDe4EjO3gzXpt_8cF20WtzBLRSZF_zIQpJG3cqkWygaTA7mWBJdFMjtbf0hUjH1Rw",
+      "verifyAt": 1798259490,
+      "expect": {
+        "kind": "refused",
+        "reason": "expired"
+      }
+    },
+    {
+      "name": "lifetime-too-long",
+      "why": "exp is 61 seconds after iat. The longest lifetime is 60 seconds, and the allowance does not stretch it.",
+      "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6InNhYXNhYXMtYXNzZXJ0aW9uK2p3dCIsImtpZCI6ImFzc2VydGlvbi0yMDI2LTEyIn0.eyJpc3MiOiJodHRwczovL3BsYXRmb3JtLmV4YW1wbGUiLCJhdWQiOiJtdXNpYy03ZjNrMm0iLCJzdWIiOiJ1c3JfOGMxZDJlOWEiLCJpYXQiOjE3OTgyNTk0MDAsImV4cCI6MTc5ODI1OTQ2MSwiZW1haWwiOiJvd25lckBleGFtcGxlLmNvbSIsInJvbGUiOiJvd25lciIsInBsYW4iOiJmcmVlIiwiY2FwYWJpbGl0aWVzIjpbXX0.9nTflE0cbMWgj1oCYH2_RfH1OC941wsvthQHYPh-pdD3MbShlma1J84X4bE2PVUzIRzmsKjOpJE36F9S2312uQ",
+      "verifyAt": 1798259410,
+      "expect": {
+        "kind": "refused",
+        "reason": "lifetime-too-long"
+      }
+    }
+  ]
+}

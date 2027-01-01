@@ -271,6 +271,42 @@ type WorkerConfig = {
     Scheduled: (ScheduledController -> obj -> ExecutionContext -> JS.Promise<unit>) option
 }
 
+/// A host with a per-request upload switch leaves AllowGuestUploads false
+/// and calls this from Routes after its guard. Keep the same cookie, size,
+/// MIME, renewal and ownership policy as the always-enabled route.
+let guestUpload (require: WorkerRequest -> JS.Promise<RequireResult>) (blobs: R2Bucket) request =
+    promise {
+        let! required = require request
+        match required with
+        | Rejected -> return unauthorized ()
+        | Accepted a -> return! handleGuestBlobUpload request blobs a.GuestId a.Replacement
+    }
+
+let isHttps (request: WorkerRequest) = ((createUrl request.url)?protocol |> unbox<string>) = "https:"
+
+// Site has already stripped its validated mount for routing. Preserve it
+// for outbound auth URLs. Plain Router workers have no such mount.
+let private publicBase (env: obj) (request: WorkerRequest) =
+    let origin: string = (createUrl request.url)?origin
+    origin + (Option.ofObj (env?HedgeMount: string) |> Option.defaultValue "")
+
+let private callback env request provider =
+    sprintf "%s/api/auth/%s/callback" (publicBase env request) provider
+
+let private completionPath (env: obj) (path: string) =
+    let prefix = Option.ofObj (env?HedgeMount: string) |> Option.defaultValue ""
+    if path.StartsWith("/") && not (path.StartsWith("//")) && path <> prefix
+       && not (path.StartsWith(prefix + "/")) && not (path.StartsWith(prefix + "?"))
+       && not (path.StartsWith(prefix + "#")) then prefix + path
+    else path
+
+/// Includes identity lifecycle routes dispatched by the host.
+let internal isGuestRoute request =
+    match parseRoute request with
+    | GET path | POST path | PUT path | DELETE path ->
+        path.StartsWith("/api/auth/") || path = "/api/blobs/guest"
+    | OPTIONS _ -> false
+
 let createWorker (config: WorkerConfig) =
     {| fetch = fun (request: WorkerRequest) (env: obj) (ctx: ExecutionContext) ->
         promise {
@@ -339,7 +375,7 @@ let createWorker (config: WorkerConfig) =
                 if getHeader request "Origin" <> origin then
                     return jsonResponse "{\"error\":\"Same-origin request required\"}" 403
                 else
-                    let secure = (url?protocol |> unbox<string>) = "https:"
+                    let secure = isHttps request
                     let response = okJsonWithCookie "{\"ok\":true}" (expiredCookie secure)
                     response?headers?set("Cache-Control", "no-store") |> ignore
                     return response
@@ -394,10 +430,7 @@ let createWorker (config: WorkerConfig) =
                         let returnTo = getQueryParam request.url "returnTo"
                         let returnTo = OAuth.safeReturnPath returnTo
                         let! state = OAuth.generateState oauth.Secret boot.GuestId returnTo
-                        let redirectUri =
-                            let url = createUrl request.url
-                            let origin : string = url?origin
-                            sprintf "%s/api/auth/%s/callback" origin providerName
+                        let redirectUri = callback env request providerName
                         let authUrl = OAuth.generateAuthUrl providerCfg creds.ClientId redirectUri state
                         return redirectResponseOpt authUrl boot.Replacement
                 | _ ->
@@ -443,10 +476,7 @@ let createWorker (config: WorkerConfig) =
                                     if stateGuestId <> a.GuestId then
                                         return badRequest "State mismatch"
                                     else
-                                        let redirectUri =
-                                            let url = createUrl request.url
-                                            let origin : string = url?origin
-                                            sprintf "%s/api/auth/%s/callback" origin providerName
+                                        let redirectUri = callback env request providerName
                                         let! accessToken = OAuth.exchangeCode providerCfg code redirectUri creds.ClientId creds.ClientSecret
                                         let! userInfo = OAuth.fetchUserinfo providerCfg accessToken
                                         // OIDC requires a subject; reject a missing/empty provider_user_id
@@ -464,7 +494,7 @@ let createWorker (config: WorkerConfig) =
                                                 match completion.AdoptGuestId with
                                                 | Some adopted -> promise { let! c = adopt deps adopted in return Some c }
                                                 | None -> promise { return a.Replacement }
-                                            return redirectResponseOpt completion.RedirectUrl cookie
+                                            return redirectResponseOpt (completionPath env completion.RedirectUrl) cookie
                 | _ ->
                     return badRequest (sprintf "Unknown provider: %s" providerName)
 
@@ -501,8 +531,7 @@ let createWorker (config: WorkerConfig) =
                                 // can require the same guest — the CSRF/adoption protection the OAuth state gives.
                                 let! boot = resolveOrBootstrap (guestOf env request) (readCookie request)
                                 let! token = Hedge.Email.generateEmailToken oauth.Secret boot.GuestId email returnTo 900
-                                let origin : string = (createUrl request.url)?origin
-                                let link = sprintf "%s/api/auth/email/verify?token=%s" origin (JS.encodeURIComponent token)
+                                let link = sprintf "%s/api/auth/email/verify?token=%s" (publicBase env request) (JS.encodeURIComponent token)
                                 let msg : Hedge.Email.EmailMessage =
                                     {| To = email
                                        Subject = "Your sign-in link"
@@ -551,7 +580,7 @@ let createWorker (config: WorkerConfig) =
                                         match completion.AdoptGuestId with
                                         | Some adopted -> promise { let! c = adopt deps adopted in return Some c }
                                         | None -> promise { return a.Replacement }
-                                    return redirectResponseOpt completion.RedirectUrl cookie
+                                    return redirectResponseOpt (completionPath env completion.RedirectUrl) cookie
                 | _ -> return notFound ()
 
             | _ ->
@@ -585,23 +614,11 @@ let createWorker (config: WorkerConfig) =
                     return! handleBlobUpload request blobs
                 | Assertion.Forbidden -> return forbidden ()
                 | Assertion.Unauthorized -> return unauthorized ()
-            | POST path when matchPath "/api/blobs/guest" path = Some (Exact "/api/blobs/guest") ->
-                if not config.AllowGuestUploads then return notFound ()
-                else
-                // Guest comment-image upload — NOT admin-gated. A WRITE: require an ACCEPTED signed
-                // (or bridge-upgraded) guest via the shared policy, never create one on this path,
-                // and reject before touching storage otherwise. handleGuestBlobUpload enforces
-                // raster-only (no SVG) + a size cap, keys the object WITHOUT the guest id, and stores
-                // the subject only in private R2 metadata. Any renewal/upgrade cookie is attached.
+            | POST "/api/blobs/guest" when config.AllowGuestUploads ->
                 match config.GuestSession with
                 | None -> return unauthorized ()
                 | Some guestOf ->
-                    let! required = requireGuest (guestOf env request) (readCookie request)
-                    match required with
-                    | Rejected -> return unauthorized ()
-                    | Accepted a ->
-                        let blobs : R2Bucket = env?BLOBS
-                        return! handleGuestBlobUpload request blobs a.GuestId a.Replacement
+                    return! guestUpload (fun r -> requireGuest (guestOf env r) (readCookie r)) env?BLOBS request
             | GET path when path.StartsWith("/blobs/") ->
                 let blobs : R2Bucket = env?BLOBS
                 let key = decodeUri (path.Substring(7))

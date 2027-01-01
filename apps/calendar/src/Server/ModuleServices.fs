@@ -15,7 +15,8 @@ open Server.Env
 /// identity is a provider account, not the anonymous fallback). No cookie → guest before the signing
 /// policy is bound, so a public read works on a deployment that has not configured GUEST_SECRET yet.
 let private viewer (env: Env) : Content.Server.Viewer.ViewerResolver =
-    Content.Server.Viewer.resolve (Server.GuestConfig.require env) (Identity.Server.signedIn env.DB)
+    if env.Instance.Admission = Some Hedge.Manifest.OwnerOnly then Content.Server.Viewer.guestOnly
+    else Content.Server.Viewer.resolve (Server.GuestConfig.require env) (Identity.Server.signedIn env.DB)
 
 /// The calendar module's Services, adapted from this app's Env.
 let calendar (env: Env) : Calendar.Services.Services =
@@ -28,9 +29,17 @@ let calendar (env: Env) : Calendar.Services.Services =
 
 /// The site dispatch: the composed calendar module over Services bound from `env`. Who may write
 /// an entry, and how much one may carry, is said where the module binds its handlers
-/// (Calendar.Composition), so nothing is guarded here.
+/// (Calendar.Composition), so none of the module's paths is guarded here. On a site whose admission
+/// is owner-only the viewer is always a guest (`viewer` above), so that rule refuses every write.
+///
+/// The one route answered here is the framework's guest upload, which this app turns on per site:
+/// images in entries are the site feature "entryImages".
 let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
-    Server.Routes.dispatch (Calendar.Composition.bind (calendar env)) request ctx
+    match parseRoute request with
+    | POST "/api/blobs/guest" ->
+        Some (Hedge.Platform.requireFeature "entryImages" env.Instance (fun () ->
+            guestUpload (Server.GuestConfig.require env) env.BLOBS request))
+    | _ -> Server.Routes.dispatch (Calendar.Composition.bind (calendar env)) request ctx
 
 /// Identity lifecycle HTTP (/api/auth/{identities,disconnect,revert,activate}), through the composed
 /// IdentityHttp module's generated routes. Who may call each write, and how much they may send, is said

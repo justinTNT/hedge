@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { bootstrap, mount, stylesheet } from '../lib/tenant.mjs';
+import { bootstrap, defaults, mount, siteFeatures, stylesheet } from '../lib/tenant.mjs';
 
 // The stock Gen/Scaffold.fs hash-to-localStorage bootstrap is for owner-key sites only.
 const keyScript = /<script data-hedge-owner-key>[\s\S]*?<\/script>/g;
@@ -41,7 +41,7 @@ function joined(body) {
   return true;
 }
 
-async function readManifest(root, parse) {
+async function readDeclaration(root, parse) {
   const worker = join(root, 'dist/server/Worker.js');
   if (!existsSync(worker)) {
     // An ordinary site can be bundled before its server.
@@ -57,15 +57,17 @@ async function readManifest(root, parse) {
       contents: `
         import { platform } from './PlatformConfig.js';
         import { compile } from './packages/hedge/src/Hedge/Manifest.js';
-        export default compile(platform).manifest;
+        import { previewFeatures } from './packages/hedge/src/Hedge/Instance.js';
+        const { manifest, plans } = compile(platform);
+        export default { manifest, features: env => previewFeatures(platform, plans, env) };
       `,
     },
     bundle: true, write: false, format: 'esm', logLevel: 'silent',
   });
   const url = 'data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].contents).toString('base64');
-  const manifest = (await import(/* @vite-ignore */ url)).default;
-  if (!manifest) throw new Error('PlatformConfig.platform produced no manifest.');
-  return manifest;
+  const declaration = (await import(/* @vite-ignore */ url)).default;
+  if (!declaration?.manifest) throw new Error('PlatformConfig.platform produced no manifest.');
+  return declaration;
 }
 
 // A site's settings reach its pages when the Worker serves them (lib/tenant.mjs). Two places have
@@ -86,19 +88,17 @@ function siteVars(root) {
 }
 
 export function hedgeSite() {
-  let root, defaults;
+  let root, settings, parse;
   return [{
     name: 'hedge-platform',
     configResolved(config) {
       root = config.root;
       if (config.command === 'build' && !baked) return;
       const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-      const name = pkg.displayName ?? pkg.name[0].toUpperCase() + pkg.name.slice(1);
-      defaults = {
-        SITE_TITLE: name, ADMIN_TITLE: name + ' Admin', SITE_SLUG: pkg.name,
-        SITE_LOGO: '/public/logo.png', BASE_PATH: '',
-        ...siteVars(root),
-      };
+      settings = { ...defaults(pkg), ...siteVars(root) };
+    },
+    buildStart() {
+      parse = source => this.parse(source);
     },
     transformIndexHtml: {
       order: 'pre',
@@ -111,7 +111,7 @@ export function hedgeSite() {
       const file = join(root, 'dist/manifest.json');
       rmSync(file, { force: true });
       try {
-        const manifest = await readManifest(root, source => this.parse(source));
+        const manifest = (await readDeclaration(root, parse))?.manifest;
         if (manifest) writeFileSync(file, JSON.stringify(manifest, null, 2) + '\n');
       } catch (error) {
         this.error('Cannot build dist/manifest.json from PlatformConfig.fs. ' + error.message);
@@ -137,10 +137,11 @@ export function hedgeSite() {
       return { base: base + '/', server: { proxy } };
     },
     // Inject after Vite's own HTML substitutions. Settings are data, never templates.
-    transformIndexHtml(html, ctx) {
-      const env = { ...defaults, ...process.env };
-      const managed = 'SAASAAS_ASSERTION_KEYS' in env;
-      const features = managed ? [] : (env.SITE_FEATURES ?? '').split(',');
+    async transformIndexHtml(html, ctx) {
+      const env = { ...settings, ...process.env };
+      const declaration = 'SAASAAS_INSTANCE_ID' in env && await readDeclaration(root, parse);
+      const managed = Boolean(declaration);
+      const features = declaration ? declaration.features(env) : siteFeatures(env);
       // The same three kinds of page as the Worker's render: the two shells are dressed, and any
       // other HTML file is the app's own page and is only handed the settings.
       const admin = ctx.filename.endsWith('admin.html');

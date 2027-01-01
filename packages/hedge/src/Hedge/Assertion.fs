@@ -6,14 +6,12 @@ open Fable.Core.JsInterop
 open Thoth.Json
 open Hedge.Workers
 
-type Role = Owner | Member
+type Role = Owner | SignedIn
 
-type Caller<'plan, 'cap when 'cap: comparison> = {
+type Caller = {
     UserId: string
     Email: string option
     Role: Role
-    Plan: 'plan option
-    Capabilities: Set<'cap>
 }
 
 // Keep the wire representation separate from the app's union. Seconds must
@@ -37,20 +35,24 @@ let private decoder =
 
 let internal slug = Regex(@"^[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 let private token = Regex(@"^[A-Za-z0-9._~-]{1,128}$")
-let private email = Regex(@"^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$")
-let private https = Regex(@"^https://[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*(?::[0-9]{1,5})?(?:[/?#]\S*)?$")
+let private email = Regex(@"^(?=[^@]{1,64}@)[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$")
+let private https = Regex(@"^https://[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*(?::[0-9]{1,5})?(?:[/?#][\x21-\x7E]*)?$")
 
 [<Emit("URL.canParse($0)")>]
 let private urlValid (s: string) : bool = jsNative
-[<Emit("Number.isSafeInteger($0) && $0 >= 0")>]
+// Whole seconds, up to the last one of the year 9999.
+[<Emit("Number.isSafeInteger($0) && $0 >= 0 && $0 <= 253402300799")>]
 let private seconds (s: float) : bool = jsNative
+[<Emit("Number.isFinite($0)")>]
+let private finite (s: float) : bool = jsNative
 
 let decodeClaims value =
     match Decode.fromValue "" decoder value with
     | Ok c when c.iss.Length <= 2048 && https.IsMatch c.iss && urlValid c.iss
-                && slug.IsMatch c.aud && token.IsMatch c.sub && email.IsMatch c.email
-                && seconds c.iat && seconds c.exp && c.exp > c.iat && c.exp - c.iat <= 60.
-                && (c.role = "owner" || c.role = "member") && slug.IsMatch c.plan
+                && not (c.iss.EndsWith("/") || c.iss.Contains("?") || c.iss.Contains("#"))
+                && c.email.Length <= 254 && slug.IsMatch c.aud && token.IsMatch c.sub && email.IsMatch c.email
+                && seconds c.iat && seconds c.exp && c.exp > c.iat
+                && (c.role = "owner" || c.role = "signed-in") && slug.IsMatch c.plan
                 && Array.forall (fun (name: string) -> slug.IsMatch name) c.capabilities -> Some c
     | _ -> None
 
@@ -66,68 +68,106 @@ let private verifySignature (key: obj) (signature: obj) (input: string) : JS.Pro
 let private has (value: obj) (name: string) : bool = jsNative
 
 let private part = Regex("^[A-Za-z0-9_-]+$")
-let private binary (s: string) =
-    let raw = base64urlDecode s
-    if base64urlEncode raw <> s then None else Some raw
+let private coordinate = Regex("^[A-Za-z0-9_-]{43}$")
 
-let private signingKey (header: obj) (env: obj) =
-    let kid: obj = header?kid
-    if header?alg <> "ES256" || not (kid :? string) || kid = box ""
-       || has header "crit" || has header "b64" then None
-    else
-        let keys: obj array = (JS.JSON.parse env?SAASAAS_ASSERTION_KEYS)?keys
-        match keys |> Array.filter (fun k -> k?kid = kid) with
-        | [| k |] when k?kty = "EC" && k?crv = "P-256" && not (has k "d")
-                       && (not (has k "alg") || k?alg = "ES256")
-                       && (not (has k "use") || k?``use`` = "sig") -> Some k
+let private matches (pattern: Regex) (value: obj) =
+    match value with
+    | :? string as s -> pattern.IsMatch s
+    | _ -> false
+
+let private compact (assertion: string) =
+    let json = base64urlDecode >> bytes >> utf8 >> JS.JSON.parse
+    try
+        match assertion.Split('.') with
+        | [| h; p; s |] when part.IsMatch h && part.IsMatch p && part.IsMatch s ->
+            Some (json h, json p, base64urlDecode s, h + "." + p)
         | _ -> None
+    with _ -> None
 
-let verify (assertion: string) (env: obj) =
+let private checkHeader (header: obj) =
+    if isNull header || header?alg <> "ES256" then Error "wrong-alg"
+    elif header?typ <> "saasaas-assertion+jwt" then Error "wrong-typ"
+    elif not (matches token header?kid) then Error "no-kid"
+    elif has header "crit" then Error "critical-extension"
+    else Ok (header?kid : string)
+
+// Validate the whole set, but import only the named point. Ignore extra JWK
+// fields as the v1 schema does. A bad future point mustn't break today's key.
+let private signingKey (env: obj) (kid: string) =
+    let valid (k: obj) =
+        k?kty = "EC" && k?crv = "P-256" && not (has k "d")
+        && k?alg = "ES256" && k?``use`` = "sig" && matches token k?kid
+        && matches coordinate k?x && matches coordinate k?y
+    try
+        let keys: obj array =
+            match (env?SAASAAS_ASSERTION_KEYS : obj) with
+            | :? string as text -> (JS.JSON.parse text)?keys
+            | _ -> [||]
+        if JS.Constructors.Array.isArray keys && Array.forall valid keys
+           && (Array.distinctBy (fun k -> k?kid : string) keys).Length = keys.Length then
+            keys |> Array.tryFind (fun k -> k?kid = kid)
+                 |> Option.map (fun k -> box {| kty = "EC"; crv = "P-256"; x = k?x; y = k?y |})
+        else None
+    with _ -> None
+
+let private checkClaims now (env: obj) payload =
+    match decodeClaims payload with
+    | None -> Error "bad-claims"
+    | Some c when c.iss <> env?SAASAAS_ISSUER -> Error "wrong-issuer"
+    | Some c when c.aud <> env?SAASAAS_INSTANCE_ID -> Error "wrong-audience"
+    // Every comparison with NaN is false, so an unreadable clock is refused by name.
+    | Some c when not (finite now) || c.iat > now + 30. -> Error "issued-in-the-future"
+    | Some c when now >= c.exp + 30. -> Error "expired"
+    | Some c when c.exp - c.iat > 60. -> Error "lifetime-too-long"
+    | Some c -> Ok c
+
+let private tryImport jwk =
+    importKey jwk |> Promise.map Some |> Promise.catch (fun _ -> None)
+
+let verifyAt now assertion env =
     promise {
-        try
-            match assertion.Split('.') with
-            | [| h; p; s |] when part.IsMatch h && part.IsMatch p && part.IsMatch s ->
-                match binary h, binary s with
-                | Some header, Some signature when signature.Length = 64 ->
-                    match signingKey (JS.JSON.parse (utf8 (bytes header))) env with
-                    | Some jwk ->
-                        let! key = importKey jwk
-                        let! valid = verifySignature key (bytes signature) (h + "." + p)
-                        if not valid then return None
-                        else
-                            let now = float (epochNow ())
-                            return binary p
-                                   |> Option.bind (bytes >> utf8 >> JS.JSON.parse >> decodeClaims)
-                                   |> Option.filter (fun c ->
-                                       c.iss = env?SAASAAS_ISSUER && c.aud = env?SAASAAS_INSTANCE_ID
-                                       && c.iat <= now + 5. && now < c.exp + 5.)
-                    | None -> return None
-                | _ -> return None
-            | _ -> return None
-        with _ ->
-            // Invalid wire values and unusable bindings fail closed. Never log a bearer token.
-            return None
+        match compact assertion with
+        | None -> return Error "not-compact"
+        | Some (header, payload, signature, input) ->
+            match checkHeader header with
+            | Error reason -> return Error reason
+            | Ok kid ->
+                match signingKey env kid with
+                | None -> return Error "unknown-kid"
+                | Some jwk ->
+                    let! key = tryImport jwk
+                    match key with
+                    | None -> return Error "unusable-key"
+                    | Some _ when signature.Length <> 64 -> return Error "bad-signature"
+                    | Some key ->
+                        let! valid = verifySignature key (bytes signature) input |> Promise.catch (fun _ -> false)
+                        if valid then return checkClaims now env payload
+                        else return Error "bad-signature"
     }
 
-let caller plan (capabilities: Set<'cap>) (claims: Claims) =
+let verify assertion env =
+    promise {
+        let! result = verifyAt (float (epochNow ())) assertion env
+        return Result.toOption result
+    }
+
+let caller (claims: Claims) =
     { UserId = claims.sub; Email = Some claims.email
-      Role = if claims.role = "owner" then Owner else Member
-      Plan = plan; Capabilities = capabilities }
+      Role = if claims.role = "owner" then Owner else SignedIn }
 
 type Decision = Granted | Forbidden | Unauthorized
 
-let internal configured env = has env "SAASAAS_ASSERTION_KEYS"
+let internal configured env = has env "SAASAAS_INSTANCE_ID"
 
-// Cache the admin decision on the fresh bindings. Standalone uploads
-// still use the key check in Router.
+// Only Platform registers scoped bindings. Ordinary Router and Site workers
+// retain their own key policy even if their bindings include platform names.
+let internal managed: obj = emitJsExpr () "new WeakSet()"
 let internal standaloneAccess: obj = emitJsExpr () "new WeakMap()"
 
 let requireOwner (env: obj) (legacy: unit -> bool) =
-    if configured env then
-        // Authorization is independent of the app's capability type.
-        let role: Role option = env?Caller |> Option.map (fun caller -> caller?Role)
-        match role with
-        | Some Owner -> Granted
+    if managed?has(env) then
+        match (env?Caller : Caller option) with
+        | Some c when c.Role = Owner -> Granted
         | Some _ -> Forbidden
         | None -> Unauthorized
     elif legacy () then Granted

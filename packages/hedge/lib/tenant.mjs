@@ -1,3 +1,19 @@
+// The package's defaults for a site's settings. The manifest, Worker and Vite
+// all start with these, even before an app has built its server.
+export function defaults(pkg) {
+  const title = pkg.displayName ?? pkg.name[0].toUpperCase() + pkg.name.slice(1);
+  const { slug = pkg.name, logo = '/public/logo.png', features = [] } = pkg.hedge ?? {};
+  return {
+    BASE_PATH: '', SITE_TITLE: title, ADMIN_TITLE: title + ' Admin',
+    SITE_SLUG: slug, SITE_LOGO: logo, SITE_LOCALE: '',
+    SITE_FEATURES: features.join(','), SITE_INFO_URL: '', SITE_INFO_LABEL: '',
+  };
+}
+
+export function siteFeatures(env) {
+  return (env.SITE_FEATURES ?? '').split(',').map(name => name.trim()).filter(Boolean);
+}
+
 // Only allow local, unambiguous mount points in asset and API URLs.
 export function mount(value) {
   return /^(?:\/[A-Za-z0-9_-]+)*\/?$/.test(value) ? value.replace(/\/$/, '') : '';
@@ -33,10 +49,13 @@ export function stylesheet(value) {
 export function bootstrap(env, features, managed) {
   const values = { BASE_PATH: mount(env.BASE_PATH) };
   for (const name of Object.keys(env).filter(name => name.startsWith('SITE_')).sort()) {
-    if (typeof env[name] === 'string') values[name] = env[name];
+    // A setting the package declares with no default is in the environment as ''. A site names
+    // a setting by giving it a value, so an empty one is not handed over.
+    if (typeof env[name] === 'string' && env[name]) values[name] = env[name];
   }
   values.SITE_FEATURES = features.join(',');
   values.HEDGE_MANAGED_SIGN_IN = managed;
+  if (managed && env.SAASAAS_ADMISSION) values.HEDGE_ADMISSION = env.SAASAAS_ADMISSION;
   // Only a shell bundled into a phone app names the API's origin; a browser's is the page's own.
   if (typeof env.API_ORIGIN === 'string' && env.API_ORIGIN) values.API_ORIGIN = env.API_ORIGIN.replace(/\/$/, '');
   // JSON quoting protects the JS string. Escape every '<' for the HTML script tokenizer.

@@ -33,8 +33,9 @@ bucket_name = "calendar-blobs"
 [assets]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+run_worker_first = ["/", "/index.html", "/admin", "/admin/", "/admin.html"]
+html_handling = "none"
+not_found_handling = "none"
 
 # ADMIN_KEY, GUEST_SECRET, OAUTH_SECRET and the provider credentials are secrets: local dev reads them
 # from .dev.vars; a deployment sets them with `wrangler secret put`. A plain var here would shadow them.

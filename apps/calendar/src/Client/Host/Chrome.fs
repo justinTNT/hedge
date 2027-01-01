@@ -52,7 +52,7 @@ let frame (idModel: Identity.Model) (dispatchId: Identity.Msg -> unit) (content:
                     Html.a [
                         prop.className "brand"; prop.href (basePath + "/"); prop.text title
                         onPlainClick (fun () -> navigateTo []) ]
-                    Content.IdentityView.identityView idModel dispatchId
+                    if not Hedge.Tenant.ownerOnly then Content.IdentityView.identityView idModel dispatchId
                 ]
             ]
             Html.main [ content ]

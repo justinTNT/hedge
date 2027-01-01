@@ -7,6 +7,10 @@ module Hedge.Tenant
 
 open Fable.Core
 
+/// Public-page hint only. The router and host enforce admission server-side.
+[<Emit("window.HEDGE_ADMISSION === 'owner-only'")>]
+let ownerOnly : bool = jsNative
+
 type TenantConfig = {
     Slug: string
     Title: string
