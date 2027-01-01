@@ -1,9 +1,9 @@
 module IdentityHttp.Composition
 
-// Bind the identity module's HTTP handlers over the host's WriteDeps into the generated
+// Bind the identity module's HTTP handlers over the host's Identity.Services into the generated
 // IdentityHttp.RouteContract.Handlers record: the one authored place that closes each typed, decoded
-// endpoint over the shared Identity.Handlers cores. The host (Server.ModuleServices) builds the WriteDeps
-// (app DB + guest-write authorizer + attribution policy) and hands bind's result to the generated dispatch.
+// endpoint over the shared Identity.Handlers cores. The host fills the Services (Server.IdentityConfig)
+// and hands bind's result to the generated dispatch, as it does for every module it composes.
 //
 // Who may call each write, and how much they may send, is said here (Hedge.Access), so no host guards
 // these paths itself: an accepted guest, asked of the request before its body is read (a bearer that is
@@ -15,7 +15,8 @@ open IdentityHttp.RouteContract
 /// The most an identity write may carry: an identity id, a flag, a display name.
 let [<Literal>] private maxBytes = 24000
 
-let bind (deps: Identity.Handlers.WriteDeps) : Handlers =
+let bind (services: Identity.Services.Services) : Handlers =
+    let deps = Identity.Services.writeDeps services
     let guest = Hedge.Access.guest deps.RequireGuest
     { getIdentities = fun () request _ctx -> Identity.Handlers.getIdentitiesDecoded deps request
       disconnect =

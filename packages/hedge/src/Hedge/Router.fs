@@ -232,6 +232,36 @@ type OAuthConfig = {
     SendEmail: Hedge.Email.EmailSender option
 }
 
+/// The part of an OAuthConfig that a deployment sets and no host writes: the secret that signs
+/// sign-in state and email links, the providers it holds credentials for, and its email sender. The
+/// rest of the config is the two hooks, which an identity layer provides.
+type SignIn = {
+    Secret: string
+    Providers: Map<string, {| ClientId: string; ClientSecret: string |}>
+    OidcProviders: Map<string, Hedge.Oidc.OidcRegistration>
+    SendEmail: Hedge.Email.EmailSender option
+}
+
+/// A deployment's sign-in settings, read off the Worker env under the framework's names: OAUTH_SECRET;
+/// <NAME>_CLIENT_ID and <NAME>_CLIENT_SECRET for GITHUB (a bespoke provider) and for GOOGLE, MICROSOFT
+/// and LINKEDIN (OpenID Connect presets); the email sender as Hedge.Email.senderFromEnv reads it. A
+/// provider with no credentials is named here and offered nowhere: /api/auth/providers leaves it out
+/// and its login is refused. So which providers a site has is which secrets it holds, and dropping
+/// one is deleting a secret. A host that wants other providers, or other names, fills the record itself.
+let signInFromEnv (env: obj) : SignIn =
+    let preset (name: string) (clientId: string) (clientSecret: string) : string * Hedge.Oidc.OidcRegistration =
+        name, { Preset = Some name; Issuer = None; AuthorizeUrl = None; TokenUrl = None; UserinfoUrl = None; Scopes = None
+                ClientId = clientId; ClientSecret = clientSecret }
+    { Secret = env?OAUTH_SECRET
+      Providers = Map.ofList [ "github", {| ClientId = env?GITHUB_CLIENT_ID; ClientSecret = env?GITHUB_CLIENT_SECRET |} ]
+      OidcProviders =
+        Map.ofList [
+            preset "google" env?GOOGLE_CLIENT_ID env?GOOGLE_CLIENT_SECRET
+            preset "microsoft" env?MICROSOFT_CLIENT_ID env?MICROSOFT_CLIENT_SECRET
+            preset "linkedin" env?LINKEDIN_CLIENT_ID env?LINKEDIN_CLIENT_SECRET
+        ]
+      SendEmail = Hedge.Email.senderFromEnv env }
+
 /// Resolve a login provider name to its (config, creds) — bespoke first, then an OIDC registration
 /// (which discovers/builds its ProviderConfig). None when unknown or missing credentials.
 let internal resolveOAuthProvider (oauth: OAuthConfig) (name: string)

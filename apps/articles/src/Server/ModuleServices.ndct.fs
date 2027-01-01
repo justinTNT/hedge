@@ -24,4 +24,4 @@ let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Pr
 /// where the module binds its handlers (IdentityHttp.Composition), so nothing is guarded here. Every
 /// other path is None: the framework's own /api/auth routes fall through untouched.
 let identityHttp (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
-    IdentityHttp.RouteContract.dispatch (IdentityHttp.Composition.bind (Server.Handlers.writeDeps env)) request ctx
+    IdentityHttp.RouteContract.dispatch (IdentityHttp.Composition.bind (Server.IdentityConfig.identity env)) request ctx

@@ -10,13 +10,8 @@
   </ItemGroup>
   <!-- Shared identity persistence (Identity.Db / Identity.Sql / Identity.Server) — the module-owned
        replacement for this app's old Server.Identity + Server.Sql (which were entirely the shared
-       identity layer). Imported before IdentityConfig / Handlers / ModuleServices, which call it. -->
+       identity layer). Imported before IdentityConfig / ModuleServices, which call it. -->
   <Import Project="../../../../packages/modules/identity/identity.server.props" />
-  <ItemGroup>
-    <!-- This site's identity as the identity module asks for it (Identity.Services). After the identity
-         props (whose Services it fills); before Handlers, ModuleServices and Worker (all bound from it). -->
-    <Compile Include="IdentityConfig.fs" />
-  </ItemGroup>
   <!-- Content module server layers, composed via each module's own .props (it owns
        its file list). Imports sit between ItemGroups so the module files land here in
        compile order: after Db/Identity (which they use), before the app's identity
@@ -42,7 +37,10 @@
          (justat), .ndct = articles-only. -->
     <Compile Include="AttributionPolicy.fs" Condition="'$(HEDGE_SITE)' != 'ndct'" />
     <Compile Include="AttributionPolicy.ndct.fs" Condition="'$(HEDGE_SITE)' == 'ndct'" />
-    <Compile Include="Handlers.fs" />
+    <!-- This site's identity as the identity module asks for it (Identity.Services): after the identity
+         props (whose Services it fills) and the attribution policy (which it carries); before
+         ModuleServices and Worker (both bound from it). -->
+    <Compile Include="IdentityConfig.fs" />
     <!-- The per-composition glue (AdminGen descriptors + Routes dispatch) is committed
          per HEDGE_SITE: the default files are the superset (justat); ndct has its own
          .ndct files (articles-only, no Blog refs). schema.sql is suffixed the same way. -->
