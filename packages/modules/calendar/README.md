@@ -13,7 +13,8 @@ re-approved. `apps/calendar` is the reference host.
 
 1. `gen-modules.json`: add `{ "module": "../../packages/modules/calendar" }` (`"primary": true` if it
    answers the naked URL). `npm run gen` emits the site glue (`calendar_entries` in schema.sql,
-   `Calendar.RouteContract.dispatch` in Routes, `Calendar.AdminGen.tables` in the admin registry).
+   `Calendar.RouteContract.dispatch` in Routes). Nothing of Calendar's is in admin until the host's
+   `AdminConfig` names it (`Calendar.AdminGen.entry`, `Calendar.Admin.approvalQueue`).
 2. Gen/Models/Codecs/Server/Client projects: reference `src/Models/CalendarModels.fsproj`; import
    `calendar.codecs.props` (Codecs), `calendar.server.props` (Server, after generated Db, before the
    app's AdminGen/Routes) and `calendar.client.props` (Client, after the shared client libraries).

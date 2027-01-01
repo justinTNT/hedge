@@ -58,7 +58,7 @@ let emitModuleSurface (m: GenModule) =
     writeIfChanged (Path.Combine(dir, "generated/ClientGen.fs"))
         (generateClientGenFs endpoints wsTypes true ns (ns + ".ClientGen") (ns + ".Codecs"))
     writeIfChanged (Path.Combine(dir, "generated/AdminGen.fs"))
-        (generateAdminFs (ns + ".AdminGen") [] metas)
+        (generateAdminFs (ns + ".AdminGen") metas)
     // C3: the module's route contract (Handlers record + dispatch), decoupled from Server.Env.
     writeIfChanged (Path.Combine(dir, "generated/RouteContract.fs"))
         (generateRouteContractFs ns endpoints)
@@ -99,11 +99,10 @@ let private runSite (argv: string array) =
     let singleNs = match modules with [ m ] -> m.Namespace | _ -> "Models"
 
     // Split: an OWNED content module emits its own surface (compiled from
-    // packages/modules/<m>/generated), so the site emits Codecs/Db/ClientGen for the
-    // identity/root slice only + a thin AdminGen registry that appends each owned
-    // module's `tables`. schema.sql + Routes stay COMBINED (cross-module FKs, one
-    // dispatch). One-off single-apps have no owned modules -> identity slice = the
-    // whole app, so their output is byte-identical to before.
+    // packages/modules/<m>/generated), so the site emits Codecs/Db/ClientGen/AdminGen
+    // for the identity/root slice only. schema.sql + Routes stay COMBINED (cross-module
+    // FKs, one dispatch). One-off single-apps have no owned modules -> identity slice =
+    // the whole app.
     let ownedModules = modules |> List.filter (fun m -> m.Owned)
     let idPer = modules |> List.filter (fun m -> not m.Owned) |> List.map reflectModule
     let idDomainTypes = idPer |> List.collect (fun (d, _, _, _) -> d)
@@ -111,9 +110,8 @@ let private runSite (argv: string array) =
     let idEndpoints = idPer |> List.collect (fun (_, _, e, _) -> e)
     let idMetas = idPer |> List.collect (fun (_, _, _, m) -> m)
     let ownedCodecs = ownedModules |> List.map (fun m -> m.Namespace + ".Codecs")
-    let ownedRegistries = ownedModules |> List.map (fun m -> m.Namespace + ".AdminGen.tables")
 
-    // Per-composition glue (Routes / AdminGen registry / schema.sql) differs by which
+    // Per-composition glue (Routes / AdminGen / schema.sql) differs by which
     // modules a site composes, so when a site-specific manifest (gen-modules.<site>.json)
     // is in use, write it to a <name>.<site> committed path. The default site (no such
     // manifest, e.g. justat = the superset) keeps the plain path. This makes each site's
@@ -130,8 +128,9 @@ let private runSite (argv: string array) =
         if not (System.String.IsNullOrEmpty site) && File.Exists (sprintf "gen-modules.%s.json" site)
         then "." + site else ""
 
-    // AdminGen — identity tables + each owned module's registry (composition order).
-    let admin = generateAdminFs "Server.AdminGen" ownedRegistries idMetas
+    // AdminGen — the identity slice's descriptors (an owned module's are in its own surface).
+    // None is in admin until the host lists it.
+    let admin = generateAdminFs "Server.AdminGen" idMetas
     writeIfChanged (sprintf "src/Server/generated/AdminGen%s.fs" siteSuffix) admin
 
     // Db — identity slice: shared/unsuffixed, so only the default composition writes it (see above).

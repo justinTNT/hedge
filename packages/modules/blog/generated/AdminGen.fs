@@ -5,7 +5,8 @@ open Hedge.Schema
 open Hedge.Admin
 
 // The AdminTable type + the schema-driven CRUD live in Hedge.Admin; this
-// file only emits the table descriptors.
+// file only emits the table descriptors. A descriptor is in admin when the
+// host lists it in its AdminConfig, and not before.
 
 let item : AdminTable =
     { Name = "Item"
@@ -124,11 +125,3 @@ let itemSnapshot : AdminTable =
       Delete = "UPDATE blog_snapshots SET deleted_at = CAST(strftime('%s','now') AS INTEGER) WHERE id = ?"
       SupportedOps = [ OpList; OpRead; OpCreate; OpUpdate; OpDelete ]
       MutableFields = ["ItemId"; "Kind"; "BlobKey"; "SourceUrl"; "Status"; "Error"] }
-
-let tables : AdminTable list = [
-    item
-    itemComment
-    tag
-    itemTag
-    itemSnapshot
-]

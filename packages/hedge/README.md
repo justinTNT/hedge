@@ -91,8 +91,9 @@ role revocation; credential events do not replace authorization checks.
 ## Admin operation ceilings
 
 Each `Hedge.Admin.AdminTable` has `SupportedOps: AdminOp list`. Generated
-descriptors default to the current full CRUD set. Hosts can explicitly register
-and narrow descriptors:
+descriptors default to the full CRUD set. The generator writes one descriptor
+per table and no list of them, so a generated table is not in admin until the
+host names it. The host registers each resource, and may narrow it:
 
 ```fsharp
 let tables = [

@@ -40,11 +40,15 @@
     <Compile Include="AttributionPolicy.fs" Condition="'$(HEDGE_SITE)' != 'ndct'" />
     <Compile Include="AttributionPolicy.ndct.fs" Condition="'$(HEDGE_SITE)' == 'ndct'" />
     <Compile Include="Handlers.fs" />
-    <!-- The per-composition glue (AdminGen registry + Routes dispatch) is committed
+    <!-- The per-composition glue (AdminGen descriptors + Routes dispatch) is committed
          per HEDGE_SITE: the default files are the superset (justat); ndct has its own
          .ndct files (articles-only, no Blog refs). schema.sql is suffixed the same way. -->
     <Compile Include="generated/AdminGen.fs" Condition="'$(HEDGE_SITE)' != 'ndct'" />
     <Compile Include="generated/AdminGen.ndct.fs" Condition="'$(HEDGE_SITE)' == 'ndct'" />
+    <!-- What admin exposes is the host's own list, per site (ndct composes no blog). -->
+    <Compile Include="AdminTablesCommon.fs" />
+    <Compile Include="AdminTables.fs" Condition="'$(HEDGE_SITE)' != 'ndct'" />
+    <Compile Include="AdminTables.ndct.fs" Condition="'$(HEDGE_SITE)' == 'ndct'" />
     <Compile Include="AdminConfig.fs" />
     <Compile Include="generated/Routes.fs" Condition="'$(HEDGE_SITE)' != 'ndct'" />
     <Compile Include="generated/Routes.ndct.fs" Condition="'$(HEDGE_SITE)' == 'ndct'" />

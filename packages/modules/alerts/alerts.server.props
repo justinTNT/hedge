@@ -6,9 +6,9 @@
 
     Ordering: Alerts.Db (generated) provides Tables + rows for Alerts.Sql; Services before the cron
     logic (Alerts.Cron) that consumes it; the generated RouteContract (no-op Handlers + dispatch)
-    then the authored Composition.bind; Alerts.AdminGen last (its registry is appended by the app's
-    site generated/AdminGen.idealist.fs). Import AFTER the app's generated Db, BEFORE the app's own
-    generated/AdminGen + generated/Routes. Alerts.Codecs is composed via alerts.codecs.props into the
+    then the authored Composition.bind; Alerts.AdminGen last (the app's admin list names the
+    descriptors it exposes). Import AFTER the app's generated Db, BEFORE the app's own
+    admin list + generated/Routes. Alerts.Codecs is composed via alerts.codecs.props into the
     app's Codecs project (RouteContract/AdminGen open it).
   -->
   <ItemGroup>

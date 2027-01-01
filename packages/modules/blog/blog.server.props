@@ -7,9 +7,9 @@
 
     Ordering: Blog.Db (generated surface) provides Tables + rows for Blog.Sql; Handlers
     needs Server.Identity + Blog.Codecs + Blog.Db + Blog.Sql; Blog.AdminGen must precede
-    the app's site generated/AdminGen.fs (its registry appends Blog.AdminGen.tables). So
+    the app's admin list (which names the Blog.AdminGen descriptors it exposes). So
     Import this AFTER the app's generated Db + Server.Identity, and BEFORE the app's own
-    Handlers.fs, generated/AdminGen.fs, and generated/Routes.fs.
+    Handlers.fs, admin list, and generated/Routes.fs.
   -->
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)generated/Db.fs" />

@@ -1,4 +1,4 @@
-/// Emits AdminGen.fs: the admin's table registry.
+/// Emits AdminGen.fs: an admin descriptor per table. No list of them: what admin exposes is the host's list.
 module Gen.Emit.AdminGen
 
 open System
@@ -44,9 +44,9 @@ let generateAdminTable (m: TableMeta) : string list =
         sprintf "      MutableFields = [%s] }" mutableFieldsStr ]
 
 /// `moduleName` is the emitted F# module (site: "Server.AdminGen"; a surface: "Blog.AdminGen").
-/// `appendRegistries` are other modules' `tables` lists the site registry appends
-/// (e.g. ["Blog.AdminGen.tables"]) after its own (identity) tables; [] for a module surface.
-let generateAdminFs (moduleName: string) (appendRegistries: string list) (metas: TableMeta list) : string =
+/// The file holds a descriptor per table and nothing that gathers them, so generating a table
+/// never puts it in admin: a host names each descriptor it exposes in its own AdminConfig.
+let generateAdminFs (moduleName: string) (metas: TableMeta list) : string =
     let lines = ResizeArray<string>()
     let emit s = lines.Add(s)
 
@@ -57,31 +57,13 @@ let generateAdminFs (moduleName: string) (appendRegistries: string list) (metas:
     emit "open Hedge.Admin"
     emit ""
     emit "// The AdminTable type + the schema-driven CRUD live in Hedge.Admin; this"
-    emit "// file only emits the table descriptors."
+    emit "// file only emits the table descriptors. A descriptor is in admin when the"
+    emit "// host lists it in its AdminConfig, and not before."
 
     metas |> List.iter (fun m ->
         let tableLines = generateAdminTable m
         tableLines |> List.iter emit)
 
-    emit ""
-
-    let valNames =
-        metas |> List.map (fun m ->
-            sprintf "    %s" (toCamelCase m.DisplayName))
-
-    if appendRegistries.IsEmpty then
-        emit "let tables : AdminTable list = ["
-        valNames |> List.iter emit
-        emit "]"
-    else
-        // Site registry: identity tables ++ each owned module's own `tables` list,
-        // in composition order (preserves the pre-split combined ordering). A
-        // separate binding keeps the list's dedented `]` off the `@` continuation
-        // (F# offside would reject `] @ …` after a column-0 `]`).
-        emit "let private ownTables : AdminTable list = ["
-        valNames |> List.iter emit
-        emit "]"
-        emit (sprintf "let tables : AdminTable list = ownTables @ %s" (String.concat " @ " appendRegistries))
     emit ""
 
     lines |> String.concat "\n"

@@ -5,9 +5,9 @@
 
     Ordering: Calendar.Db (generated) provides Tables + rows for Calendar.Sql; Services before the
     Handlers that consume it; the generated RouteContract (Handlers record + dispatch) then the
-    authored Composition.bind; Calendar.AdminGen (its registry is appended by the app's site
-    generated/AdminGen.fs) then the authored Calendar.Admin resources over it. Import AFTER the app's
-    generated Db, BEFORE the app's own Handlers, generated/AdminGen and generated/Routes. Calendar.Codecs
+    authored Composition.bind; Calendar.AdminGen (descriptors: none is in admin until the app's admin
+    list names it) then the authored Calendar.Admin resources over it. Import AFTER the app's
+    generated Db, BEFORE the app's own Handlers, admin list and generated/Routes. Calendar.Codecs
     is composed via calendar.codecs.props into the app's Codecs project (Handlers/RouteContract/AdminGen
     open it). Services depends on packages/content-server (Content.Server.Viewer) — reference
     ContentServer.fsproj; no identity dependency: the host resolves the viewer into Services
