@@ -46,20 +46,15 @@ let privatePrefix = "archive/"
 })($0)""")>]
 let private stripHtml (html: string) : JS.Promise<string> = jsNative
 
-/// POST /api/blog/snapshot — the typed capture endpoint. Disabled hosts (services.CaptureEnabled
-/// = false, e.g. Justat) return 404 and write nothing; enabled hosts require the admin key (the
-/// extension sends X-Admin-Key), then strip the framework, store the page in R2 under
-/// `privatePrefix`, record a blog_snapshots row, and return { id }. A snapshot failure is the
-/// caller's to treat as best-effort — it never turns a published item into a failed submission.
-let capture (req: SubmitSnapshot.Request) (request: WorkerRequest) (services: Services) : JS.Promise<WorkerResponse> =
+/// POST /api/blog/snapshot — the typed capture endpoint. The binding's rule (Blog.Composition)
+/// answers before the body is read: a host with capture off (services.CaptureEnabled = false,
+/// e.g. Justat) is a 404 and writes nothing; a host with it on asks for the admin key (the
+/// extension sends X-Admin-Key). So by here capture is on and the caller is the owner: strip the
+/// framework, store the page in R2 under `privatePrefix`, record a blog_snapshots row, and return
+/// { id }. A snapshot failure is the caller's to treat as best-effort — it never turns a published
+/// item into a failed submission.
+let capture (req: SubmitSnapshot.Request) (services: Services) : JS.Promise<WorkerResponse> =
     promise {
-        if not services.CaptureEnabled then
-            return notFound ()
-        else
-        let key = getHeader request "X-Admin-Key"
-        if key = "" || key <> services.AdminKey then
-            return unauthorized ()
-        else
         let (ForeignKey itemId) = req.ItemId
         let html = req.Html
         let sourceUrl = req.SourceUrl |> Option.defaultValue ""

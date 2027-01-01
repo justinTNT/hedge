@@ -11,7 +11,7 @@ let exports = createWorker {
     Routes = fun request env ctx ->
         let e = env :?> Env
         // Identity lifecycle (/api/auth/{identities,disconnect,revert,activate}) — typed, generated dispatch
-        // through the composed IdentityHttp module, with a bounded-body preflight. Returns None (fall through)
+        // through the composed IdentityHttp module, which binds each write with its rule and limit. None (fall through)
         // for every other path, including the framework-owned /api/auth/* routes.
         match Server.ModuleServices.identityHttp e request ctx with
         | Some p -> Some p

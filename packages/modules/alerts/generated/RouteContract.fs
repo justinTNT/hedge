@@ -9,11 +9,13 @@ open Alerts.Codecs
 
 // The decoded-argument delegates for each endpoint, bound by Composition.bind over the
 // module's Services. No Server.Env dependency: the host supplies behaviour via Services.
+// A POST that carries a body is a Hedge.Access.Bound: its handler together with who may
+// send that body and how large it may be. Dispatch asks that first and reads the body after.
 type Handlers = {
-    editFraming: Alerts.Api.EditFraming.Request -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
-    dismiss: Alerts.Api.Dismiss.Request -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
-    approve: Alerts.Api.Approve.Request -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
-    queue: Alerts.Api.Queue.Request -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
+    editFraming: Hedge.Access.Bound<Alerts.Api.EditFraming.Request>
+    dismiss: Hedge.Access.Bound<Alerts.Api.Dismiss.Request>
+    approve: Hedge.Access.Bound<Alerts.Api.Approve.Request>
+    queue: Hedge.Access.Bound<Alerts.Api.Queue.Request>
 }
 
 let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContext)
@@ -21,39 +23,15 @@ let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContex
     let route = parseRoute request
     match route with
     | POST path when matchPath "/api/alerts/curation/framing" path = Some (Exact "/api/alerts/curation/framing") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.alertsEditFramingReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! handlers.editFraming req request ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.alertsEditFramingReq) handlers.editFraming request ctx)
 
     | POST path when matchPath "/api/alerts/curation/dismiss" path = Some (Exact "/api/alerts/curation/dismiss") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.alertsDismissReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! handlers.dismiss req request ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.alertsDismissReq) handlers.dismiss request ctx)
 
     | POST path when matchPath "/api/alerts/curation/approve" path = Some (Exact "/api/alerts/curation/approve") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.alertsApproveReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! handlers.approve req request ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.alertsApproveReq) handlers.approve request ctx)
 
     | POST path when matchPath "/api/alerts/curation/queue" path = Some (Exact "/api/alerts/curation/queue") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.alertsQueueReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! handlers.queue req request ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.alertsQueueReq) handlers.queue request ctx)
 
     | _ -> None

@@ -326,9 +326,14 @@ test('v2 auth, origin, viewer, decoder and byte bounds reject writes without cha
   const payload={plantId:'plant-a',id:'note-a',revision:0,text:'Valid',correction:false};
   assert.equal((await v2post(f,cookie,'/notes/save',payload,{Origin:'https://attacker.test'})).status,403);
   assert.equal((await v2post(f,cookie,'/notes/save',payload,{'X-Contribution-Viewer':'old'})).status,409);
-  for(const value of [{...payload,correction:'false'},{...payload,revision:1.5},{...payload,revision:-1},{...payload,text:'x'.repeat(6001)},{...payload,text:'x'.repeat(24001)}])
+  for(const value of [{...payload,correction:'false'},{...payload,revision:1.5},{...payload,revision:-1},{...payload,text:'x'.repeat(6001)}])
     assert.equal((await v2post(f,cookie,'/notes/save',value)).status,400);
+  // More than a command may carry is a 413, and for someone with no session it is a 401 first.
+  assert.equal((await v2post(f,cookie,'/notes/save',{...payload,text:'x'.repeat(24001)})).status,413);
+  assert.equal((await v2post(f,'','/notes/save',{...payload,text:'x'.repeat(24001)})).status,401);
   assert.equal((await v2post(f,cookie,'/notes/save',payload,{'Content-Type':'text/plain'})).status,400);
+  // Who is asking comes first: with no session, a write that is not JSON is a 401 like any other.
+  assert.equal((await v2post(f,'','/notes/save',payload,{'Content-Type':'text/plain'})).status,401);
   assert.equal((await f.get(v2+'/personal/plant-a','')).status,401);
   assert.equal((await f.get(v2+'/review',cookie)).status,403);
   assert.equal((await v2post(f,cookie,'/review/promote',{id:'photo-a',revision:1,page:0})).status,403);
@@ -348,7 +353,21 @@ test('v2 denies untrusted callers before consuming a streamed body; authorized b
   let cancelled=false;
   const large=new ReadableStream({pull(c){c.enqueue(new Uint8Array(24001));},cancel(){cancelled=true}}, {highWaterMark:0});
   const rejected=await f.call(v2+'/notes/save',{method:'POST',headers:{Cookie:cookie,Origin:'http://plants.test','Content-Type':'application/json'},body:large,duplex:'half'});
-  assert.equal(rejected.status,400);assert.equal(cancelled,true);
+  assert.equal(rejected.status,413);assert.equal(cancelled,true);
+  // A reviewer's write is refused the same way: not a curator, so not a byte is asked for.
+  let asked=0;
+  const review=new ReadableStream({pull(c){asked++;c.enqueue(new Uint8Array(100));}}, {highWaterMark:0});
+  const refused=await f.call(v2+'/review/promote',{method:'POST',headers:{Cookie:cookie,Origin:'http://plants.test','Content-Type':'application/json'},body:review,duplex:'half'});
+  assert.equal(refused.status,403);assert.equal(asked,0);await review.cancel();
+  // A write that is not JSON is refused by its headers: its body is not asked for either.
+  let plain=0;
+  const text=new ReadableStream({pull(c){plain++;c.enqueue(new Uint8Array(100));}}, {highWaterMark:0});
+  const notJson=await f.call(v2+'/notes/save',{method:'POST',headers:{Cookie:cookie,Origin:'http://plants.test','Content-Type':'text/plain'},body:text,duplex:'half'});
+  assert.equal(notJson.status,400);assert.equal(plain,0);await text.cancel();
+  // A body whose stream fails part way is a 400, not an error page.
+  const broken=new ReadableStream({pull(c){c.error(new Error('gone'));}}, {highWaterMark:0});
+  const failed=await f.call(v2+'/notes/save',{method:'POST',headers:{Cookie:cookie,Origin:'http://plants.test','Content-Type':'application/json'},body:broken,duplex:'half'});
+  assert.equal(failed.status,400);
 });
 
 test('generated v2 client roundtrips actual worker data and preserves HTTP versus decode failures',async()=>{

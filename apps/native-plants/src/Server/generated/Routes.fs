@@ -42,84 +42,30 @@ let dispatch (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)
         None
 
     | POST path when matchPath "/api/plants/v2/review/identify" path = Some (Exact "/api/plants/v2/review/identify") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.identifyNoteReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! Server.Handlers.identifyNote req request env ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.identifyNoteReq) (Server.Handlers.identifyNote env) request ctx)
 
     | POST path when matchPath "/api/plants/v2/notes/entry" path = Some (Exact "/api/plants/v2/notes/entry") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.saveFieldNoteReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! Server.Handlers.saveFieldNote req request env ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.saveFieldNoteReq) (Server.Handlers.saveFieldNote env) request ctx)
 
     | POST path when matchPath "/api/plants/v2/review/promote" path = Some (Exact "/api/plants/v2/review/promote") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.promotePhotoReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! Server.Handlers.promotePhoto req request env ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.promotePhotoReq) (Server.Handlers.promotePhoto env) request ctx)
 
     | POST path when matchPath "/api/plants/v2/review/correction" path = Some (Exact "/api/plants/v2/review/correction") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.reviewCorrectionReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! Server.Handlers.reviewCorrection req request env ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.reviewCorrectionReq) (Server.Handlers.reviewCorrection env) request ctx)
 
     | POST path when matchPath "/api/plants/v2/hero" path = Some (Exact "/api/plants/v2/hero") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.selectHeroReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! Server.Handlers.selectHero req request env ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.selectHeroReq) (Server.Handlers.selectHero env) request ctx)
 
     | POST path when matchPath "/api/plants/v2/photos/delete" path = Some (Exact "/api/plants/v2/photos/delete") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.deletePhotoReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! Server.Handlers.deletePhoto req request env ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.deletePhotoReq) (Server.Handlers.deletePhoto env) request ctx)
 
     | POST path when matchPath "/api/plants/v2/photos/update" path = Some (Exact "/api/plants/v2/photos/update") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.updatePhotoReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! Server.Handlers.updatePhoto req request env ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.updatePhotoReq) (Server.Handlers.updatePhoto env) request ctx)
 
     | POST path when matchPath "/api/plants/v2/notes/delete" path = Some (Exact "/api/plants/v2/notes/delete") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.deleteNoteReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! Server.Handlers.deleteNote req request env ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.deleteNoteReq) (Server.Handlers.deleteNote env) request ctx)
 
     | POST path when matchPath "/api/plants/v2/notes/save" path = Some (Exact "/api/plants/v2/notes/save") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.saveNoteReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! Server.Handlers.saveNote req request env ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.saveNoteReq) (Server.Handlers.saveNote env) request ctx)
 
     | _ -> None

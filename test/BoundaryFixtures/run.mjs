@@ -98,6 +98,70 @@ test('an unregistered admin resource is not found, and only a caller who may ask
     assert.equal((await ask(method,path,'anonymous')).status,401,label);
   }
 });
+// A POST whose body is a stream that counts how often it is asked for more, so a test can tell
+// whether any of it was read.
+const posted=(headers,text)=>{
+  let asked=0;const bytes=new TextEncoder().encode(text);
+  const body=new ReadableStream({pull(c){asked++;c.enqueue(bytes);c.close();}},{highWaterMark:0});
+  return {request:new Request('https://test/bound',{method:'POST',headers,body,duplex:'half'}),asked:()=>asked};
+};
+const good=JSON.stringify({note:'hi'}),big=JSON.stringify({note:'x'.repeat(40)}),bad='{"note":';
+test('a bound POST asks its rule before reading any body, then measures, decodes and runs',async()=>{
+  // Refused: answered from the headers alone. Not one byte of the body is asked for.
+  for(const [headers,status] of [[{'X-Test-Rule':'guest'},401],[{'X-Test-Rule':'role'},401],[{'X-Test-Rule':'role','X-Test-Says':'lacks'},403],
+      [{'X-Test-Rule':'owner','X-Test-Says':'k1'},401],[{'X-Test-Rule':'owner','X-Test-Says':'k1','X-Admin-Key':'k2'},401],
+      [{'X-Test-Rule':'owner','X-Test-Says':'','X-Admin-Key':''},401]]) {
+    for(const text of [good,big,bad]) {
+      const p=posted(headers,text);const r=await runtime.access(p.request);
+      assert.equal(r.status,status,JSON.stringify(headers));assert.equal(p.asked(),0,'the body was read for a refused caller');
+      assert.equal(p.request.bodyUsed,false);
+    }
+  }
+  // Admitted: the handler is handed who the rule admitted, the decoded body, and the request as it came.
+  for(const [headers,who] of [[{'X-Test-Rule':'anyone'},'anyone'],[{'X-Test-Rule':'guest','X-Test-Says':'accepted'},'guest g1'],
+      [{'X-Test-Rule':'role','X-Test-Says':'holds'},'curator u1'],[{'X-Test-Rule':'owner','X-Test-Says':'k1','X-Admin-Key':'k1'},'owner']]) {
+    const ok=await runtime.access(posted(headers,good).request);
+    assert.equal(ok.status,200);assert.deepEqual(await ok.json(),{who,note:'hi',rule:headers['X-Test-Rule']});
+    // Over the limit is a 413 and the handler never runs; a body that does not decode is a 400.
+    const over=await runtime.access(posted(headers,big).request);
+    assert.equal(over.status,413);assert.deepEqual(await over.json(),{error:'Request body too large'});
+    assert.equal((await runtime.access(posted(headers,bad).request)).status,400);
+    // A body exactly at the limit is read (32 bytes).
+    const edge=JSON.stringify({note:'x'.repeat(21)});assert.equal(new TextEncoder().encode(edge).length,32);
+    assert.equal((await runtime.access(posted(headers,edge).request)).status,200);
+  }
+});
+test('a session the rule renewed rides every answer: the handler\'s, the 413, the 400, and a refusal',async()=>{
+  for(const headers of [{'X-Test-Rule':'guest','X-Test-Says':'renewed'},{'X-Test-Rule':'role','X-Test-Says':'holds'}]) {
+    for(const [text,status] of [[good,200],[big,413],[bad,400]]) {
+      const r=await runtime.access(posted(headers,text).request);
+      assert.equal(r.status,status);assert.equal(r.headers.get('Set-Cookie'),'session=renewed');
+    }
+  }
+  const lacks=await runtime.access(posted({'X-Test-Rule':'role','X-Test-Says':'lacks'},good).request);
+  assert.equal(lacks.status,403);assert.equal(lacks.headers.get('Set-Cookie'),'session=renewed');
+  const nobody=await runtime.access(posted({'X-Test-Rule':'role'},good).request);
+  assert.equal(nobody.status,401);assert.equal(nobody.headers.get('Set-Cookie'),'asked=curator');
+  // No session to renew, no cookie.
+  const plain=await runtime.access(posted({'X-Test-Rule':'guest','X-Test-Says':'accepted'},good).request);
+  assert.equal(plain.headers.get('Set-Cookie'),null);
+});
+test('the rule is asked again once the body is in: a right that went while it arrived is not acted on',async()=>{
+  const lapsed=await runtime.access(posted({'X-Test-Rule':'lapsed'},good).request);
+  assert.equal(lapsed.status,401);assert.deepEqual(await lapsed.json(),{error:'Unauthorized'});
+  // Asked twice of a request that is acted on, once of one that is not (too large, not decodable).
+  for(const [text,status,asks] of [[good,200,2],[big,413,1],[bad,400,1]]) {
+    runtime.accessReset();
+    assert.equal((await runtime.access(posted({'X-Test-Rule':'counted'},text).request)).status,status);
+    assert.equal(runtime.accessAsked(),asks);
+  }
+});
+test('a body whose stream fails is a 400 that still carries the renewed session',async()=>{
+  const body=new ReadableStream({pull(c){c.error(new Error('gone'));}},{highWaterMark:0});
+  const r=await runtime.access(new Request('https://test/bound',{method:'POST',headers:{'X-Test-Rule':'guest','X-Test-Says':'renewed'},body,duplex:'half'}));
+  assert.equal(r.status,400);assert.equal(r.headers.get('Set-Cookie'),'session=renewed');
+  assert.deepEqual(await r.json(),{error:'The request body could not be read'});
+});
 test('the events route does not exist on an app that binds no event hub',async()=>{
   const upgrade=()=>new Request('https://test/api/events?itemId=x',{headers:{Upgrade:'websocket'}});
   assert.equal((await runtime.bare(upgrade(),{})).status,404);

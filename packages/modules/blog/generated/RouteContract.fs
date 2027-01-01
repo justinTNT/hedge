@@ -9,13 +9,15 @@ open Blog.Codecs
 
 // The decoded-argument delegates for each endpoint, bound by Composition.bind over the
 // module's Services. No Server.Env dependency: the host supplies behaviour via Services.
+// A POST that carries a body is a Hedge.Access.Bound: its handler together with who may
+// send that body and how large it may be. Dispatch asks that first and reads the body after.
 type Handlers = {
-    submitSnapshot: Blog.Api.SubmitSnapshot.Request -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
+    submitSnapshot: Hedge.Access.Bound<Blog.Api.SubmitSnapshot.Request>
     getItemsByTag: string -> Blog.Api.GetItemsByTag.Query -> JS.Promise<WorkerResponse>
     getTags: unit -> JS.Promise<WorkerResponse>
     getItem: string -> JS.Promise<WorkerResponse>
-    submitItem: Blog.Api.SubmitItem.Request -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
-    submitComment: Blog.Api.SubmitComment.Request -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
+    submitItem: Hedge.Access.Bound<Blog.Api.SubmitItem.Request>
+    submitComment: Hedge.Access.Bound<Blog.Api.SubmitComment.Request>
     getFeed: Blog.Api.GetFeed.Query -> JS.Promise<WorkerResponse>
 }
 
@@ -42,30 +44,12 @@ let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContex
         None
 
     | POST path when matchPath "/api/blog/snapshot" path = Some (Exact "/api/blog/snapshot") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.blogSubmitSnapshotReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! handlers.submitSnapshot req request ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.blogSubmitSnapshotReq) handlers.submitSnapshot request ctx)
 
     | POST path when matchPath "/api/blog/item" path = Some (Exact "/api/blog/item") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.blogSubmitItemReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! handlers.submitItem req request ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.blogSubmitItemReq) handlers.submitItem request ctx)
 
     | POST path when matchPath "/api/blog/comment" path = Some (Exact "/api/blog/comment") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.blogSubmitCommentReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! handlers.submitComment req request ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.blogSubmitCommentReq) handlers.submitComment request ctx)
 
     | _ -> None
