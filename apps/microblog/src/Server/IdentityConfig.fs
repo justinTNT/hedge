@@ -14,7 +14,8 @@ let identity (env: Env) : Identity.Services.Services =
       Guests = Hedge.GuestSession.fromEnv env
       SignIn = Hedge.Router.signInFromEnv env
       // The native app's bearer stands for its guest on a write (a comment, an identity change); a web
-      // request carries none and is judged by its cookie alone.
+      // request carries none and is judged by its cookie alone. The idealist build judges its comments
+      // by the cookie alone whatever is said here (Server.ModuleServices, idealist variant).
       Bearer = Some (Identity.Mobile.bearer env.DB)
       CommentTables = Server.AttributionPolicy.commentTables
       ReassignStatements = Server.AttributionPolicy.reassignStatements

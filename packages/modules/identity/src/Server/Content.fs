@@ -7,15 +7,16 @@ module Identity.Content
 //
 // Opt-in (identity.content.server.props): it is the one identity file that knows content-server, so a
 // host with identity and no content module does not compile it, and the rest of the module still
-// depends on Hedge alone.
+// knows nothing of content.
 
 open Fable.Core
 open Hedge.Workers
 open Hedge.GuestSession
 open Content.Server.Author
 
-/// The author of a new comment: the guest and its anonymous identity are ensured (one batch), then
-/// the guest's active identity is the author if it has one, else that anonymous identity.
+/// The author of a new comment. One batch ensures the guest's row and, unless the guest already has
+/// an active identity, makes its anonymous one; the author is then the guest's active identity, else
+/// the anonymous one the content module named.
 let authorResolver (db: D1Database) : AuthorResolver =
     { ResolveAuthor = fun (req: AuthorRequest) ->
         promise {

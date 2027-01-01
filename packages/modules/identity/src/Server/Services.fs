@@ -48,8 +48,9 @@ let require (services: Services) (request: WorkerRequest) : JS.Promise<RequireRe
     | Some bearer -> Hedge.MobileSession.requireGuestOrBearer bearer byCookie request
     | None -> byCookie request
 
-/// `require` as the capability a content module holds (its Services.Guest). Nothing is bound until a
-/// write asks, so a read on a deployment with no GUEST_SECRET does not fail.
+/// `require` as the capability a content module holds (its Services.Guest). The signing policy (the
+/// secret's check, the keyring) is built only when a write asks, so a read on a deployment with no
+/// GUEST_SECRET does not fail.
 let guestService (services: Services) : Service =
     { Require = require services }
 

@@ -9,7 +9,8 @@ deployed. Written 2026-09-17.
 (January 2027: what this worksheet calls `Server.GuestConfig` was one file per host, each the same.
 It is now the framework's, once: `Hedge.GuestSession.depsFor` over the settings
 `Hedge.GuestSession.fromEnv` reads, which documents each variable. The variable names and their
-meaning are unchanged.)
+meaning are unchanged. Where this worksheet says the key id is fixed and rotation is deferred, it
+predates `GUEST_KEY_ID` and `GUEST_KEYRING`, which are read today.)
 
 Implementation commits (branch state): slices A–F — `feat(guest-cookie)` A (envelope), B (policy),
 the Hedge-layer relocation, C (server consumers), D (upload path), E (browser readiness), F (this

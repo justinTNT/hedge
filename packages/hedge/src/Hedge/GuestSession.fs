@@ -269,7 +269,7 @@ let depsFor (settings: Settings) (legacy: Legacy) (request: WorkerRequest) : Dep
       Secure = settings.Secure request
       Now = epochNow
       NewGuestId = newId
-      // The start bounds eligibility to guests made before it. With no bridge it is 0, so nothing was
-      // made before it and nothing is eligible, even under a Bridge set by mistake.
+      // The start bounds eligibility to guests made before it. With no start set it is 0, so nothing
+      // was made before it and nothing is eligible. The policy asks only under a Bridge.
       LegacyEligible = fun value -> legacy.Eligible value migrationStart
       LegacyHasLinkedIdentity = legacy.HasLinkedIdentity }

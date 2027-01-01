@@ -9,9 +9,10 @@
     -> Identity.Attribution (merge mechanism) -> Identity.Handlers (HTTP handlers, which read all the
     above + take host seams via Deps) -> Identity.Services (what a host fills, and the guest-session
     policy, sign-in config and handler seams bound over it). Everything depends only on Hedge
-    (Hedge.Workers/Router/GuestSession primitives), so Import this any time after the app references
-    Hedge and BEFORE anything that calls Identity.* (the app's IdentityConfig, AccessConfig, Handlers,
-    ModuleServices). It does NOT depend on the app's Server.Env, Server.Db, Server.Sql, or
+    (Hedge.Workers/Router/GuestSession primitives) and the module's own IdentityHttp assembly (the
+    shapes its handlers answer with, which a host references from its Codecs project), so Import this
+    any time after the app references those and BEFORE anything that calls Identity.* (the app's
+    IdentityConfig, AccessConfig, Handlers, ModuleServices). It does NOT depend on the app's Server.Env, Server.Db, Server.Sql, or
     Server.AttributionPolicy (the site's attribution policy is passed in Identity.Services as data, not
     referenced here).
   -->

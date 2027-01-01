@@ -13,9 +13,10 @@ open Hedge.Router
 open Hedge.GuestSession
 open Server.Env
 
-/// The blog module's Services, adapted from this app's Env. The guest check is bound when a write
-/// asks, so it costs nothing on a read. The request is taken only so this has the idealist variant's
-/// shape (which the site-agnostic Worker calls); the guest check reads the request it is given.
+/// The blog module's Services, adapted from this app's Env. The guest check's signing policy is built
+/// only when a write asks, so a read never fails for want of a secret. The request is taken only so
+/// this has the idealist variant's shape (which the site-agnostic Worker calls); the guest check reads
+/// the request it is given.
 let blog (env: Env) (_request: WorkerRequest) : Blog.Services.Services =
     { DB = env.DB
       Blobs = env.BLOBS

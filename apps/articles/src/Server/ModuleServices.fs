@@ -12,8 +12,9 @@ open Hedge.Router
 open Hedge.GuestSession
 open Server.Env
 
-// The guest check each module gets is the identity module's, over this site's Services: nothing is
-// bound until a write asks, so a missing GUEST_SECRET fails only a comment write, not a feed read.
+// The guest check each module gets is the identity module's, over this site's Services. Its signing
+// policy is built only when a write asks, so a missing GUEST_SECRET fails only a comment write, not a
+// feed read.
 let private articles (env: Env) : Articles.Services.Services =
     { DB = env.DB; Events = env.EVENTS; Author = Identity.Content.authorResolver env.DB
       Guest = Identity.Services.guestService (Server.IdentityConfig.identity env); NewId = newId; Now = epochNow }
