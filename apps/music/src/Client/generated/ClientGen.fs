@@ -3,8 +3,6 @@ module Client.ClientGen
 
 open Fable.Core
 open Thoth.Json
-open Models.Api
-open Models.Ws
 open Codecs
 
 
@@ -24,8 +22,8 @@ let requests : Requests = {
 }
 
 type Client = {
-    exportCatalogue: unit -> JS.Promise<Result<ExportCatalogue.Response, Hedge.Http.ApiError>>
-    getAlbums: unit -> JS.Promise<Result<GetAlbums.Response, Hedge.Http.ApiError>>
+    exportCatalogue: unit -> JS.Promise<Result<Models.Api.ExportCatalogue.Response, Hedge.Http.ApiError>>
+    getAlbums: unit -> JS.Promise<Result<Models.Api.GetAlbums.Response, Hedge.Http.ApiError>>
 }
 
 let createClient (transport: Hedge.Http.Transport) : Client = {

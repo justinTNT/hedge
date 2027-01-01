@@ -4,8 +4,6 @@ module Codecs
 open Thoth.Json
 open Hedge.Interface
 open Hedge.Codec
-open Models.Domain
-open Models.Api
 
 /// Unwrap helpers — terse pattern matches used in Handlers.fs.
 let inline pk (PrimaryKey v) = v
@@ -22,104 +20,104 @@ let inline uq (Unique v) = v
 module Encode =
 
     // -- Domain types --
-    let inline jurisdiction (v: Jurisdiction) = encode v
-    let inline election (v: Election) = encode v
-    let inline partyResult (v: PartyResult) = encode v
-    let inline contest (v: Contest) = encode v
-    let inline candidate (v: Candidate) = encode v
-    let inline seatResult (v: SeatResult) = encode v
-    let inline portrait (v: Portrait) = encode v
+    let inline jurisdiction (v: Models.Domain.Jurisdiction) = encode v
+    let inline election (v: Models.Domain.Election) = encode v
+    let inline partyResult (v: Models.Domain.PartyResult) = encode v
+    let inline contest (v: Models.Domain.Contest) = encode v
+    let inline candidate (v: Models.Domain.Candidate) = encode v
+    let inline seatResult (v: Models.Domain.SeatResult) = encode v
+    let inline portrait (v: Models.Domain.Portrait) = encode v
 
     // -- API view types --
-    let inline putPortrait (v: ImportPortraits.PutPortrait) = encode v
-    let inline putJurisdiction (v: ImportElection.PutJurisdiction) = encode v
-    let inline putElection (v: ImportElection.PutElection) = encode v
-    let inline putParty (v: ImportElection.PutParty) = encode v
-    let inline putCandidate (v: ImportElection.PutCandidate) = encode v
-    let inline putContest (v: ImportElection.PutContest) = encode v
-    let inline putSeat (v: ImportElection.PutSeat) = encode v
-    let inline runner (v: GetParty.Runner) = encode v
-    let inline rival (v: GetParty.Rival) = encode v
-    let inline standing (v: GetParty.Standing) = encode v
-    let inline former (v: GetParty.Former) = encode v
-    let inline showing (v: GetParty.Showing) = encode v
-    let inline candidateView (v: GetElectorate.Candidate) = encode v
-    let inline contestView (v: GetElectorate.Contest) = encode v
-    let inline photograph (v: GetElectorate.Photograph) = encode v
-    let inline seat (v: GetJurisdiction.Seat) = encode v
-    let inline change (v: GetJurisdiction.Change) = encode v
-    let inline electionRef (v: GetJurisdiction.ElectionRef) = encode v
-    let inline nominee (v: GetJurisdiction.Nominee) = encode v
-    let inline partyRef (v: GetJurisdiction.PartyRef) = encode v
-    let inline partyLine (v: GetIndex.PartyLine) = encode v
-    let inline upcoming (v: GetIndex.Upcoming) = encode v
-    let inline entry (v: GetIndex.Entry) = encode v
+    let inline putPortrait (v: Models.Api.ImportPortraits.PutPortrait) = encode v
+    let inline putJurisdiction (v: Models.Api.ImportElection.PutJurisdiction) = encode v
+    let inline putElection (v: Models.Api.ImportElection.PutElection) = encode v
+    let inline putParty (v: Models.Api.ImportElection.PutParty) = encode v
+    let inline putCandidate (v: Models.Api.ImportElection.PutCandidate) = encode v
+    let inline putContest (v: Models.Api.ImportElection.PutContest) = encode v
+    let inline putSeat (v: Models.Api.ImportElection.PutSeat) = encode v
+    let inline runner (v: Models.Api.GetParty.Runner) = encode v
+    let inline rival (v: Models.Api.GetParty.Rival) = encode v
+    let inline standing (v: Models.Api.GetParty.Standing) = encode v
+    let inline former (v: Models.Api.GetParty.Former) = encode v
+    let inline showing (v: Models.Api.GetParty.Showing) = encode v
+    let inline candidateView (v: Models.Api.GetElectorate.Candidate) = encode v
+    let inline contestView (v: Models.Api.GetElectorate.Contest) = encode v
+    let inline photograph (v: Models.Api.GetElectorate.Photograph) = encode v
+    let inline seat (v: Models.Api.GetJurisdiction.Seat) = encode v
+    let inline change (v: Models.Api.GetJurisdiction.Change) = encode v
+    let inline electionRef (v: Models.Api.GetJurisdiction.ElectionRef) = encode v
+    let inline nominee (v: Models.Api.GetJurisdiction.Nominee) = encode v
+    let inline partyRef (v: Models.Api.GetJurisdiction.PartyRef) = encode v
+    let inline partyLine (v: Models.Api.GetIndex.PartyLine) = encode v
+    let inline upcoming (v: Models.Api.GetIndex.Upcoming) = encode v
+    let inline entry (v: Models.Api.GetIndex.Entry) = encode v
 
     // -- API request encoders --
-    let inline importPortraitsReq (v: ImportPortraits.Request) = encode v
-    let inline withdrawElectionReq (v: WithdrawElection.Request) = encode v
-    let inline importElectionReq (v: ImportElection.Request) = encode v
+    let inline importPortraitsReq (v: Models.Api.ImportPortraits.Request) = encode v
+    let inline withdrawElectionReq (v: Models.Api.WithdrawElection.Request) = encode v
+    let inline importElectionReq (v: Models.Api.ImportElection.Request) = encode v
 
     // -- API response encoders --
-    let inline importPortraitsResponse (v: ImportPortraits.Response) = encode v
-    let inline withdrawElectionResponse (v: WithdrawElection.Response) = encode v
-    let inline importElectionResponse (v: ImportElection.Response) = encode v
-    let inline getPartyResponse (v: GetParty.Response) = encode v
-    let inline getElectorateResponse (v: GetElectorate.Response) = encode v
-    let inline getJurisdictionResponse (v: GetJurisdiction.Response) = encode v
-    let inline getIndexResponse (v: GetIndex.Response) = encode v
+    let inline importPortraitsResponse (v: Models.Api.ImportPortraits.Response) = encode v
+    let inline withdrawElectionResponse (v: Models.Api.WithdrawElection.Response) = encode v
+    let inline importElectionResponse (v: Models.Api.ImportElection.Response) = encode v
+    let inline getPartyResponse (v: Models.Api.GetParty.Response) = encode v
+    let inline getElectorateResponse (v: Models.Api.GetElectorate.Response) = encode v
+    let inline getJurisdictionResponse (v: Models.Api.GetJurisdiction.Response) = encode v
+    let inline getIndexResponse (v: Models.Api.GetIndex.Response) = encode v
 
     // -- WebSocket event encoders --
 
 module Decode =
 
     // -- Domain types --
-    let jurisdiction : Decoder<Jurisdiction> = decode<Jurisdiction>()
-    let election : Decoder<Election> = decode<Election>()
-    let partyResult : Decoder<PartyResult> = decode<PartyResult>()
-    let contest : Decoder<Contest> = decode<Contest>()
-    let candidate : Decoder<Candidate> = decode<Candidate>()
-    let seatResult : Decoder<SeatResult> = decode<SeatResult>()
-    let portrait : Decoder<Portrait> = decode<Portrait>()
+    let jurisdiction : Decoder<Models.Domain.Jurisdiction> = decode<Models.Domain.Jurisdiction>()
+    let election : Decoder<Models.Domain.Election> = decode<Models.Domain.Election>()
+    let partyResult : Decoder<Models.Domain.PartyResult> = decode<Models.Domain.PartyResult>()
+    let contest : Decoder<Models.Domain.Contest> = decode<Models.Domain.Contest>()
+    let candidate : Decoder<Models.Domain.Candidate> = decode<Models.Domain.Candidate>()
+    let seatResult : Decoder<Models.Domain.SeatResult> = decode<Models.Domain.SeatResult>()
+    let portrait : Decoder<Models.Domain.Portrait> = decode<Models.Domain.Portrait>()
 
     // -- API view types --
-    let putPortrait : Decoder<ImportPortraits.PutPortrait> = decode<ImportPortraits.PutPortrait>()
-    let putJurisdiction : Decoder<ImportElection.PutJurisdiction> = decode<ImportElection.PutJurisdiction>()
-    let putElection : Decoder<ImportElection.PutElection> = decode<ImportElection.PutElection>()
-    let putParty : Decoder<ImportElection.PutParty> = decode<ImportElection.PutParty>()
-    let putCandidate : Decoder<ImportElection.PutCandidate> = decode<ImportElection.PutCandidate>()
-    let putContest : Decoder<ImportElection.PutContest> = decode<ImportElection.PutContest>()
-    let putSeat : Decoder<ImportElection.PutSeat> = decode<ImportElection.PutSeat>()
-    let runner : Decoder<GetParty.Runner> = decode<GetParty.Runner>()
-    let rival : Decoder<GetParty.Rival> = decode<GetParty.Rival>()
-    let standing : Decoder<GetParty.Standing> = decode<GetParty.Standing>()
-    let former : Decoder<GetParty.Former> = decode<GetParty.Former>()
-    let showing : Decoder<GetParty.Showing> = decode<GetParty.Showing>()
-    let candidateView : Decoder<GetElectorate.Candidate> = decode<GetElectorate.Candidate>()
-    let contestView : Decoder<GetElectorate.Contest> = decode<GetElectorate.Contest>()
-    let photograph : Decoder<GetElectorate.Photograph> = decode<GetElectorate.Photograph>()
-    let seat : Decoder<GetJurisdiction.Seat> = decode<GetJurisdiction.Seat>()
-    let change : Decoder<GetJurisdiction.Change> = decode<GetJurisdiction.Change>()
-    let electionRef : Decoder<GetJurisdiction.ElectionRef> = decode<GetJurisdiction.ElectionRef>()
-    let nominee : Decoder<GetJurisdiction.Nominee> = decode<GetJurisdiction.Nominee>()
-    let partyRef : Decoder<GetJurisdiction.PartyRef> = decode<GetJurisdiction.PartyRef>()
-    let partyLine : Decoder<GetIndex.PartyLine> = decode<GetIndex.PartyLine>()
-    let upcoming : Decoder<GetIndex.Upcoming> = decode<GetIndex.Upcoming>()
-    let entry : Decoder<GetIndex.Entry> = decode<GetIndex.Entry>()
+    let putPortrait : Decoder<Models.Api.ImportPortraits.PutPortrait> = decode<Models.Api.ImportPortraits.PutPortrait>()
+    let putJurisdiction : Decoder<Models.Api.ImportElection.PutJurisdiction> = decode<Models.Api.ImportElection.PutJurisdiction>()
+    let putElection : Decoder<Models.Api.ImportElection.PutElection> = decode<Models.Api.ImportElection.PutElection>()
+    let putParty : Decoder<Models.Api.ImportElection.PutParty> = decode<Models.Api.ImportElection.PutParty>()
+    let putCandidate : Decoder<Models.Api.ImportElection.PutCandidate> = decode<Models.Api.ImportElection.PutCandidate>()
+    let putContest : Decoder<Models.Api.ImportElection.PutContest> = decode<Models.Api.ImportElection.PutContest>()
+    let putSeat : Decoder<Models.Api.ImportElection.PutSeat> = decode<Models.Api.ImportElection.PutSeat>()
+    let runner : Decoder<Models.Api.GetParty.Runner> = decode<Models.Api.GetParty.Runner>()
+    let rival : Decoder<Models.Api.GetParty.Rival> = decode<Models.Api.GetParty.Rival>()
+    let standing : Decoder<Models.Api.GetParty.Standing> = decode<Models.Api.GetParty.Standing>()
+    let former : Decoder<Models.Api.GetParty.Former> = decode<Models.Api.GetParty.Former>()
+    let showing : Decoder<Models.Api.GetParty.Showing> = decode<Models.Api.GetParty.Showing>()
+    let candidateView : Decoder<Models.Api.GetElectorate.Candidate> = decode<Models.Api.GetElectorate.Candidate>()
+    let contestView : Decoder<Models.Api.GetElectorate.Contest> = decode<Models.Api.GetElectorate.Contest>()
+    let photograph : Decoder<Models.Api.GetElectorate.Photograph> = decode<Models.Api.GetElectorate.Photograph>()
+    let seat : Decoder<Models.Api.GetJurisdiction.Seat> = decode<Models.Api.GetJurisdiction.Seat>()
+    let change : Decoder<Models.Api.GetJurisdiction.Change> = decode<Models.Api.GetJurisdiction.Change>()
+    let electionRef : Decoder<Models.Api.GetJurisdiction.ElectionRef> = decode<Models.Api.GetJurisdiction.ElectionRef>()
+    let nominee : Decoder<Models.Api.GetJurisdiction.Nominee> = decode<Models.Api.GetJurisdiction.Nominee>()
+    let partyRef : Decoder<Models.Api.GetJurisdiction.PartyRef> = decode<Models.Api.GetJurisdiction.PartyRef>()
+    let partyLine : Decoder<Models.Api.GetIndex.PartyLine> = decode<Models.Api.GetIndex.PartyLine>()
+    let upcoming : Decoder<Models.Api.GetIndex.Upcoming> = decode<Models.Api.GetIndex.Upcoming>()
+    let entry : Decoder<Models.Api.GetIndex.Entry> = decode<Models.Api.GetIndex.Entry>()
 
     // -- API response decoders --
-    let importPortraitsResponse : Decoder<ImportPortraits.Response> = decode<ImportPortraits.Response>()
-    let withdrawElectionResponse : Decoder<WithdrawElection.Response> = decode<WithdrawElection.Response>()
-    let importElectionResponse : Decoder<ImportElection.Response> = decode<ImportElection.Response>()
-    let getPartyResponse : Decoder<GetParty.Response> = decode<GetParty.Response>()
-    let getElectorateResponse : Decoder<GetElectorate.Response> = decode<GetElectorate.Response>()
-    let getJurisdictionResponse : Decoder<GetJurisdiction.Response> = decode<GetJurisdiction.Response>()
-    let getIndexResponse : Decoder<GetIndex.Response> = decode<GetIndex.Response>()
+    let importPortraitsResponse : Decoder<Models.Api.ImportPortraits.Response> = decode<Models.Api.ImportPortraits.Response>()
+    let withdrawElectionResponse : Decoder<Models.Api.WithdrawElection.Response> = decode<Models.Api.WithdrawElection.Response>()
+    let importElectionResponse : Decoder<Models.Api.ImportElection.Response> = decode<Models.Api.ImportElection.Response>()
+    let getPartyResponse : Decoder<Models.Api.GetParty.Response> = decode<Models.Api.GetParty.Response>()
+    let getElectorateResponse : Decoder<Models.Api.GetElectorate.Response> = decode<Models.Api.GetElectorate.Response>()
+    let getJurisdictionResponse : Decoder<Models.Api.GetJurisdiction.Response> = decode<Models.Api.GetJurisdiction.Response>()
+    let getIndexResponse : Decoder<Models.Api.GetIndex.Response> = decode<Models.Api.GetIndex.Response>()
 
     // -- API request decoders --
-    let importPortraitsReq : Decoder<ImportPortraits.Request> = decode<ImportPortraits.Request>()
-    let withdrawElectionReq : Decoder<WithdrawElection.Request> = decode<WithdrawElection.Request>()
-    let importElectionReq : Decoder<ImportElection.Request> = decode<ImportElection.Request>()
+    let importPortraitsReq : Decoder<Models.Api.ImportPortraits.Request> = decode<Models.Api.ImportPortraits.Request>()
+    let withdrawElectionReq : Decoder<Models.Api.WithdrawElection.Request> = decode<Models.Api.WithdrawElection.Request>()
+    let importElectionReq : Decoder<Models.Api.ImportElection.Request> = decode<Models.Api.ImportElection.Request>()
 
     // -- WebSocket event decoders --
 
@@ -129,22 +127,22 @@ module Validate =
     open Hedge.Validate
 
     let importPortraitsSchema =
-        schema "ImportPortraits.Request" [
+        schema "Models.Api.ImportPortraits.Request" [
             fieldWith "Jurisdiction" FString [Required; Trim]
             fieldWith "Portraits" (FList (FRecord "PutPortrait")) []
         ]
 
-    let inline importPortraitsReq (r: ImportPortraits.Request) = validate importPortraitsSchema r
+    let inline importPortraitsReq (r: Models.Api.ImportPortraits.Request) = validate importPortraitsSchema r
 
     let withdrawElectionSchema =
-        schema "WithdrawElection.Request" [
+        schema "Models.Api.WithdrawElection.Request" [
             fieldWith "Election" FString [Required; Trim]
         ]
 
-    let inline withdrawElectionReq (r: WithdrawElection.Request) = validate withdrawElectionSchema r
+    let inline withdrawElectionReq (r: Models.Api.WithdrawElection.Request) = validate withdrawElectionSchema r
 
     let importElectionSchema =
-        schema "ImportElection.Request" [
+        schema "Models.Api.ImportElection.Request" [
             fieldWith "Jurisdiction" (FRecord "PutJurisdiction") []
             fieldWith "Election" (FRecord "PutElection") []
             fieldWith "Parties" (FList (FRecord "PutParty")) []
@@ -152,4 +150,4 @@ module Validate =
             fieldWith "Seats" (FList (FRecord "PutSeat")) []
         ]
 
-    let inline importElectionReq (r: ImportElection.Request) = validate importElectionSchema r
+    let inline importElectionReq (r: Models.Api.ImportElection.Request) = validate importElectionSchema r

@@ -43,8 +43,7 @@ let writeIfChanged (path: string) (content: string) =
 
 /// Module-emit pass: write a content module's host-invariant generated surface
 /// (Blog.Codecs / Blog.Db / Blog.ClientGen / Blog.AdminGen) into its own
-/// packages/modules/<m>/generated/. Always `qualify=true` (a surface is fully
-/// qualified regardless of composition) and no unwrap helpers (those live once in
+/// packages/modules/<m>/generated/. No unwrap helpers (those live once in
 /// the site "Codecs"). Run from an app dir that composes the module (so its Models
 /// assembly loads): `dotnet run --project src/Gen/Gen.fsproj -- module <path>`.
 let emitModuleSurface (m: GenModule) =
@@ -52,11 +51,11 @@ let emitModuleSurface (m: GenModule) =
     let ns = m.Namespace          // e.g. "Blog"
     let dir = m.SurfaceDir
     writeIfChanged (Path.Combine(dir, "generated/Codecs.fs"))
-        (generateCodecsFs domainTypes endpoints wsTypes true ns (ns + ".Codecs") false)
+        (generateCodecsFs domainTypes endpoints wsTypes (ns + ".Codecs") false)
     writeIfChanged (Path.Combine(dir, "generated/Db.fs"))
         (generateDbFs (ns + ".Db") metas)
     writeIfChanged (Path.Combine(dir, "generated/ClientGen.fs"))
-        (generateClientGenFs endpoints wsTypes true ns (ns + ".ClientGen") (ns + ".Codecs"))
+        (generateClientGenFs endpoints wsTypes (ns + ".ClientGen") (ns + ".Codecs"))
     writeIfChanged (Path.Combine(dir, "generated/AdminGen.fs"))
         (generateAdminFs (ns + ".AdminGen") metas)
     // C3: the module's route contract (Handlers record + dispatch), decoupled from Server.Env.
@@ -89,14 +88,6 @@ let private runSite (argv: string array) =
     | dups ->
         let names = dups |> List.map (fun (name, n) -> sprintf "%s (x%d)" name n) |> String.concat ", "
         failwithf "gen-modules: domain type short-name(s) collide across modules: %s. Rename so every module's domain types are globally unique (see notes/MODULES.md)." names
-
-    // Composing >1 module forces namespace-qualified type refs (colliding module
-    // names) and per-module identifier prefixes; single-module stays byte-identical.
-    let qualify = List.length modules > 1
-    // When not qualifying (single module), the codec/client opens use that module's
-    // own namespace — "Models" for the current apps, but any module's ns (e.g. "Blog"
-    // for a standalone blog site). Harmless when qualifying (opens aren't emitted).
-    let singleNs = match modules with [ m ] -> m.Namespace | _ -> "Models"
 
     // Split: an OWNED content module emits its own surface (compiled from
     // packages/modules/<m>/generated), so the site emits Codecs/Db/ClientGen/AdminGen
@@ -142,11 +133,11 @@ let private runSite (argv: string array) =
     writeIfChanged (sprintf "schema%s.sql" siteSuffix) schemaSql
 
     // Codecs — identity slice: shared/unsuffixed, default composition only (see Db above).
-    let codecs = generateCodecsFs idDomainTypes idEndpoints idWsTypes qualify singleNs "Codecs" true
+    let codecs = generateCodecsFs idDomainTypes idEndpoints idWsTypes "Codecs" true
     if siteSuffix = "" then writeIfChanged "src/Codecs/generated/Codecs.fs" codecs
 
     // ClientGen — identity slice: shared/unsuffixed, default composition only (see Db above).
-    let clientGen = generateClientGenFs idEndpoints idWsTypes qualify singleNs "Client.ClientGen" "Codecs"
+    let clientGen = generateClientGenFs idEndpoints idWsTypes "Client.ClientGen" "Codecs"
     if siteSuffix = "" then writeIfChanged "src/Client/generated/ClientGen.fs" clientGen
 
     // Routes — content apps: a thin composer over each owned module's RouteContract.dispatch

@@ -4,8 +4,6 @@ module Codecs
 open Thoth.Json
 open Hedge.Interface
 open Hedge.Codec
-open Models.Domain
-open Models.Api
 
 /// Unwrap helpers — terse pattern matches used in Handlers.fs.
 let inline pk (PrimaryKey v) = v
@@ -22,34 +20,34 @@ let inline uq (Unique v) = v
 module Encode =
 
     // -- Domain types --
-    let inline album (v: Album) = encode v
-    let inline track (v: Track) = encode v
+    let inline album (v: Models.Domain.Album) = encode v
+    let inline track (v: Models.Domain.Track) = encode v
 
     // -- API view types --
-    let inline trackItem (v: GetAlbums.TrackItem) = encode v
-    let inline albumItem (v: GetAlbums.AlbumItem) = encode v
+    let inline trackItem (v: Models.Api.GetAlbums.TrackItem) = encode v
+    let inline albumItem (v: Models.Api.GetAlbums.AlbumItem) = encode v
 
     // -- API request encoders --
 
     // -- API response encoders --
-    let inline exportCatalogueResponse (v: ExportCatalogue.Response) = encode v
-    let inline getAlbumsResponse (v: GetAlbums.Response) = encode v
+    let inline exportCatalogueResponse (v: Models.Api.ExportCatalogue.Response) = encode v
+    let inline getAlbumsResponse (v: Models.Api.GetAlbums.Response) = encode v
 
     // -- WebSocket event encoders --
 
 module Decode =
 
     // -- Domain types --
-    let album : Decoder<Album> = decode<Album>()
-    let track : Decoder<Track> = decode<Track>()
+    let album : Decoder<Models.Domain.Album> = decode<Models.Domain.Album>()
+    let track : Decoder<Models.Domain.Track> = decode<Models.Domain.Track>()
 
     // -- API view types --
-    let trackItem : Decoder<GetAlbums.TrackItem> = decode<GetAlbums.TrackItem>()
-    let albumItem : Decoder<GetAlbums.AlbumItem> = decode<GetAlbums.AlbumItem>()
+    let trackItem : Decoder<Models.Api.GetAlbums.TrackItem> = decode<Models.Api.GetAlbums.TrackItem>()
+    let albumItem : Decoder<Models.Api.GetAlbums.AlbumItem> = decode<Models.Api.GetAlbums.AlbumItem>()
 
     // -- API response decoders --
-    let exportCatalogueResponse : Decoder<ExportCatalogue.Response> = decode<ExportCatalogue.Response>()
-    let getAlbumsResponse : Decoder<GetAlbums.Response> = decode<GetAlbums.Response>()
+    let exportCatalogueResponse : Decoder<Models.Api.ExportCatalogue.Response> = decode<Models.Api.ExportCatalogue.Response>()
+    let getAlbumsResponse : Decoder<Models.Api.GetAlbums.Response> = decode<Models.Api.GetAlbums.Response>()
 
     // -- API request decoders --
 

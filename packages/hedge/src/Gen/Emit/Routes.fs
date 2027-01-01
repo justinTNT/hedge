@@ -25,7 +25,7 @@ let private queryRecordExpr (qt: Type) (typeRef: string) =
             | QOptInt    -> sprintf "%s = (let v = %s in if isNull v || v = \"\" then None else Some (int v))" f.Name raw
             | QReqInt    -> sprintf "%s = (let v = %s in if isNull v || v = \"\" then 0 else int v)" f.Name raw)
     sprintf "({ %s } : %s)" (String.concat "; " fields) typeRef
-let private queryTypeRef (ep: ParsedEndpoint) = sprintf "%s.Api.%s.Query" ep.Namespace ep.ModuleName
+let private queryTypeRef (ep: ParsedEndpoint) = apiTypeRef ep "Query"
 
 /// C3 — a module's route contract: a `Handlers` record (one delegate per endpoint, each closed
 /// over the module's Services by an authored Composition.bind) and a `dispatch` that decodes
@@ -63,9 +63,9 @@ let generateRouteContractFs (ns: string) (endpoints: ParsedEndpoint list) : stri
             match ep.Method with
             | EGet -> sprintf "unit -> %s" resp
             | EGetBy -> sprintf "string -> %s" resp
-            | EGetQuery -> sprintf "%s -> %s" (apiTypeRef true ep "Query") resp
-            | EGetByQuery -> sprintf "string -> %s -> %s" (apiTypeRef true ep "Query") resp
-            | EPost -> sprintf "Hedge.Access.Bound<%s>" (apiTypeRef true ep "Request")
+            | EGetQuery -> sprintf "%s -> %s" (apiTypeRef ep "Query") resp
+            | EGetByQuery -> sprintf "string -> %s -> %s" (apiTypeRef ep "Query") resp
+            | EPost -> sprintf "Hedge.Access.Bound<%s>" (apiTypeRef ep "Request")
             // Parameterless POST: like a context-carrying GET (unit + request/ctx via resp), no Request arg.
             | EPostEmpty -> sprintf "unit -> %s" resp
         emit (sprintf "    %s: %s" name sigStr)

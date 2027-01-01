@@ -16,10 +16,10 @@ let main _ =
     if not badThrew then failwith "endpoint-name diagnostic did not fire for a misnamed endpoint property"
     Directory.CreateDirectory "test/BoundaryFixtures/generated" |> ignore
     let write name (content:string) = File.WriteAllText("test/BoundaryFixtures/generated/"+name,content)
-    write "Codecs.fs" (generateCodecsFs [] eps [] true "Probe" "Codecs" false)
+    write "Codecs.fs" (generateCodecsFs [] eps [] "Codecs" false)
     write "Routes.fs" (generateRoutesFs [] [] eps)
     write "RouteContract.fs" ((generateRouteContractFs "Probe" eps).Replace("open Probe.Codecs", "open Codecs"))
-    write "ClientGen.fs" (generateClientGenFs eps [] true "Probe" "Probe.ClientGen" "Codecs")
+    write "ClientGen.fs" (generateClientGenFs eps [] "Probe.ClientGen" "Codecs")
     let stubs = generateHandlersFs eps
     if not(stubs.Contains("let readPrivate (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)")) then failwith "Context handler stub"
     // PostEmpty stub is env-shaped (no request DTO arg), like a context-carrying GET.
