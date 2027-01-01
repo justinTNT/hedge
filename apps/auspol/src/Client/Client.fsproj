@@ -3,9 +3,6 @@
     <TargetFramework>netstandard2.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Shared client infra (one source for the estate); do not copy locally. -->
-    <Compile Include="../../../../packages/hedge/src/Client/GuestSession.fs" />
-    <Compile Include="../../../../packages/hedge/src/Client/Api.fs" />
     <Compile Include="generated/ClientGen.fs" />
   </ItemGroup>
   <!-- The ausmap module's client (geometry, layer reader, map): its own file list. -->
@@ -14,6 +11,7 @@
     <Compile Include="App.fs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../../../../packages/hedge/src/Client/Hedge.Client.fsproj" />
     <ProjectReference Include="../../../../packages/hedge/src/Hedge/Hedge.fsproj" />
     <ProjectReference Include="../Models/Models.fsproj" />
     <ProjectReference Include="../Codecs/Codecs.fsproj" />
