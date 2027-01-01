@@ -267,12 +267,12 @@ let signInFromEnv (env: obj) : SignIn =
 let internal resolveOAuthProvider (oauth: OAuthConfig) (name: string)
     : JS.Promise<(OAuth.ProviderConfig * {| ClientId: string; ClientSecret: string |}) option> =
     promise {
+        let present (s: string) = not (isNull (box s)) && s <> ""
         match OAuth.providers.TryFind name, oauth.Providers.TryFind name with
-        | Some cfg, Some creds -> return Some (cfg, creds)
+        | Some cfg, Some creds when present creds.ClientId && present creds.ClientSecret -> return Some (cfg, creds)
         | _ ->
             match oauth.OidcProviders.TryFind name with
-            | Some reg when not (isNull (box reg.ClientId)) && reg.ClientId <> ""
-                            && not (isNull (box reg.ClientSecret)) && reg.ClientSecret <> "" ->
+            | Some reg when present reg.ClientId && present reg.ClientSecret ->
                 let! cfg = Hedge.Oidc.toProviderConfig name reg
                 return Some (cfg, {| ClientId = reg.ClientId; ClientSecret = reg.ClientSecret |})
             | _ -> return None
