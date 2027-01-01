@@ -47,8 +47,3 @@ let createViewerWhenReady (elementId: string) (content: string) : unit = jsNativ
 
 [<Emit("window.HedgeRT.destroyRichTextViewer($0)")>]
 let destroyViewer (elementId: string) : unit = jsNative
-
-// Plain text extraction
-
-[<Emit("window.HedgeRT.extractPlainText($0)")>]
-let extractPlainText (jsonString: string) : string = jsNative

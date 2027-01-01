@@ -233,6 +233,29 @@ let main _ =
         (draft cOldRender (fun e -> e.Id = Some "a" && e.Sent = Some 4 && not e.Published)
          && summaryOf cOldRender = Some "from an older render")
 
+    // ---------- The plain-text reading of a rich-text document (PlainText.ofRichText) ----------
+    // One reading for feed cards, teasers and page descriptions. Compiled here as the clients compile it.
+    let textNode (s: string) = sprintf """{"type":"text","text":"%s"}""" s
+    let marked (mark: string) (s: string) = sprintf """{"type":"text","text":"%s","marks":[{"type":"%s"}]}""" s mark
+    let para (inlines: string list) = sprintf """{"type":"paragraph","content":[%s]}""" (String.concat "," inlines)
+    let doc (blocks: string list) = sprintf """{"type":"doc","content":[%s]}""" (String.concat "," blocks)
+    let reads (json: string) (expected: string) = PlainText.ofRichText json = expected
+    check "text.blocks.separatedByOneSpace" (reads (doc [ para [ textNode "one" ]; para [ textNode "two" ] ]) "one two")
+    check "text.marks.doNotSplitAWord" (reads (doc [ para [ marked "bold" "un"; textNode "believable" ] ]) "unbelievable")
+    check "text.marks.noSpaceBeforePunctuation"
+        (reads (doc [ para [ textNode "See "; marked "link" "the report"; textNode "." ] ]) "See the report.")
+    check "text.lineBreak.isASpace" (reads (doc [ para [ textNode "one"; """{"type":"hardBreak"}"""; textNode "two" ] ]) "one two")
+    check "text.nested.listItems"
+        (reads (doc [ sprintf """{"type":"bulletList","content":[{"type":"listItem","content":[%s]},{"type":"listItem","content":[%s]}]}"""
+                          (para [ textNode "a" ]) (para [ textNode "b" ]) ]) "a b")
+    check "text.notText.isASpace" (reads (doc [ para [ textNode "before" ]; """{"type":"image","attrs":{"src":"/blobs/x.png"}}"""; para [ textNode "after" ] ]) "before after")
+    check "text.emptyDocument.isEmpty" (reads (doc [ """{"type":"paragraph"}""" ]) "")
+    check "text.whitespace.collapsed" (reads (doc [ para [ textNode "  a   b  " ] ]) "a b")
+    // A row from before rich content holds the text itself, whatever it happens to parse as.
+    check "text.plainString.asItIs" (reads "Just  a sentence." "Just a sentence.")
+    check "text.plainString.thatParsesAsJson" (reads "2027" "2027" && reads "true" "true" && reads "[1, 2]" "[1, 2]")
+    check "text.empty.isEmpty" (reads "" "")
+
     // ---------- verdict ----------
     match failures with
     | [] ->

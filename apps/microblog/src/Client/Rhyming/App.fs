@@ -13,20 +13,10 @@ open Thoth.Json
 open Hedge.Interface
 open Blog.Api
 
-/// Plain text from an Extract (ProseMirror JSON) — walks text nodes so we don't
-/// pull the TipTap bundle onto this page just for a teaser. Falls back to the raw
-/// value for legacy non-JSON content.
-[<Emit("""(function (s) {
-  try {
-    return (function walk(n){ if(!n) return ''; if(n.type==='text') return n.text||''; if(Array.isArray(n.content)) return n.content.map(walk).join(' '); return ''; })(JSON.parse(s)).replace(/\s+/g,' ').trim();
-  } catch (e) { return (s || '').replace(/\s+/g,' ').trim(); }
-})($0)""")>]
-let private plainText (json: string) : string = jsNative
-
 let private teaserOf (item: GetFeed.FeedItem) : string option =
     match item.Extract with
     | Some (RichContent json) ->
-        let t = plainText json
+        let t = PlainText.ofRichText json
         if t = "" then None
         elif t.Length > 180 then Some (t.[..179].TrimEnd() + "…")
         else Some t

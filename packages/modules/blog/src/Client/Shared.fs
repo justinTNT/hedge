@@ -206,7 +206,7 @@ let feedItem (ctx: Content.HostContext) (item: GetFeed.FeedItem) =
             | Some (RichContent text) ->
                 Html.p [ prop.className "extract";
                          prop.children [
-                                   Html.span [ prop.text (RichText.extractPlainText text) ];
+                                   Html.span [ prop.text (PlainText.ofRichText text) ];
                                    imageNode
                                ]
                 ]

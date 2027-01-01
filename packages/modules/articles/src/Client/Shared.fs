@@ -161,7 +161,7 @@ let feedItem (ctx: Content.HostContext) (item: GetFeed.FeedItem) =
                 Html.p [
                     prop.className "extract"
                     prop.children [
-                        Html.span [ prop.text (RichText.extractPlainText text) ]
+                        Html.span [ prop.text (PlainText.ofRichText text) ]
                         match thumb with
                         | Some url ->
                             Html.img [ prop.src url; prop.onError (fun (e: Browser.Types.Event) -> hideBrokenImg e) ]

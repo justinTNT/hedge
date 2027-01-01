@@ -17,6 +17,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../hedge/src/Hedge/Hedge.fsproj" />
+    <ProjectReference Include="../rich-text/PlainText.fsproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Fable.Core" Version="4.3.0" />
