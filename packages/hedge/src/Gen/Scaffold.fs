@@ -90,8 +90,9 @@ let exports = Hedge.Site.createWorker {
     Admin = Some (fun request env route ->
         Hedge.Admin.handleRequest Server.AdminConfig.adminConfig request (env :?> Env) route)
     OAuth = None
-    // No guest identity/comments by default; wire Server.GuestConfig.deps (and a GUEST_SECRET
-    // binding) when the app adds guest commenting/uploads.
+    // No guest identity/comments by default. An app that adds guest commenting or uploads binds a
+    // GUEST_SECRET and gives the policy here: Identity.Services.guests once it composes the identity
+    // module, or Hedge.GuestSession.depsFor (Hedge.GuestSession.fromEnv env) Hedge.GuestSession.noLegacy.
     GuestSession = None
     AllowGuestUploads = false
     Mounts = []

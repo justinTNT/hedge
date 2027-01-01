@@ -10,30 +10,17 @@ open Fable.Core
 open Hedge.Workers
 open Hedge.Router
 open Hedge.GuestSession
-open Content.Server.Author
 open Server.Env
-
-let private authorResolver (db: D1Database) : AuthorResolver =
-    { ResolveAuthor = fun (req: AuthorRequest) ->
-        promise {
-            let! _ =
-                db.batch([|
-                    Identity.Server.ensureGuestStmt db req.GuestId req.Now
-                    Identity.Server.ensureAnonymousStmt db req.FallbackIdentityId req.GuestId req.AuthorName req.Now
-                |])
-            let! active = Identity.Server.activeFor db req.GuestId
-            return
-                { IdentityId = active |> Option.map (fun i -> i.Id) |> Option.defaultValue req.FallbackIdentityId
-                  Picture = active |> Option.map (fun i -> i.Picture) |> Option.defaultValue "" }
-        } }
 
 let blog (env: Env) (request: WorkerRequest) : Blog.Services.Services =
     { DB = env.DB
       Blobs = env.BLOBS
       Events = env.EVENTS
       AdminKey = env.ADMIN_KEY
-      Author = authorResolver env.DB
-      Guest = Hedge.GuestSession.service (fun () -> Server.GuestConfig.deps env request)
+      Author = Identity.Content.authorResolver env.DB
+      // The signed cookie alone, as this site's comments have always been judged: a bearer is not
+      // asked for here (this site has no mobile sessions to look one up in).
+      Guest = Hedge.GuestSession.service (fun () -> Identity.Services.guests (Server.IdentityConfig.identity env) request)
       NewId = newId
       Now = epochNow
       CaptureEnabled = true }
@@ -89,7 +76,7 @@ let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Pr
 /// where the module binds its handlers (IdentityHttp.Composition), so nothing is guarded here. Every
 /// other path is None: the framework's own /api/auth routes fall through untouched.
 let identityHttp (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
-    IdentityHttp.RouteContract.dispatch (IdentityHttp.Composition.bind (Server.Handlers.writeDeps env)) request ctx
+    IdentityHttp.RouteContract.dispatch (IdentityHttp.Composition.bind (Server.IdentityConfig.identity env)) request ctx
 
 /// The most a code exchange may carry: a one-time code and its verifier.
 let [<Literal>] private mobileBodyCap = 24000
@@ -97,7 +84,7 @@ let [<Literal>] private mobileBodyCap = 24000
 /// Mobile bearer-session HTTP (/api/mobile/{bootstrap,me,exchange,signout}) through the composed
 /// MobileHttp module's generated routes. The browser-OAuth /api/mobile/return redirect and the
 /// /api/mobile/blobs multipart upload stay hand-wired in Worker.fs. Every other path is None. The handler
-/// bodies are this app's (Server.Handlers.mobile* close over Server.GuestConfig / Server.AttributionPolicy /
+/// bodies are this app's (Server.Handlers.mobile* close over Server.IdentityConfig / Server.AttributionPolicy /
 /// Identity.Mobile), so the generated Handlers record is bound here rather than by a module-side Composition.
 ///
 /// bootstrap and signout carry no body and me is a GET, so nothing is read for them. exchange carries one:

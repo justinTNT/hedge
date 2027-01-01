@@ -7,42 +7,9 @@ type Env = {
     EVENTS: DurableObjectNamespace
     BLOBS: R2Bucket
     ADMIN_KEY: string
-    ENVIRONMENT: string
-    OAUTH_SECRET: string
-    /// Signed-guest-cookie signing secret (>= 32 random bytes), independent of OAUTH_SECRET. Bound
-    /// as a Cloudflare secret; guest operations fail closed if it is absent (see Server.GuestConfig).
-    GUEST_SECRET: string
-    /// OPTIONAL legacy-upgrade bridge window (absolute epoch seconds), for a deployment whose legacy
-    /// guest ids stayed PRIVATE. Both must be set to enable a bridge; absent/expired → hard cutover
-    /// (the safe default for every deployment that ever exposed a guest id, e.g. in upload keys).
-    /// See notes/GUEST-COOKIES-rollout-worksheet.md.
-    GUEST_MIGRATION_START: string
-    GUEST_BRIDGE_UNTIL: string
-    /// OPTIONAL graceful-key-rotation keyring (Slice G): a JSON array of retiring signing keys
-    /// { keyId, secret, retireAt } that still VERIFY (until retireAt) but never sign. Absent → the
-    /// single GUEST_SECRET is the only key (no rotation). Bound as a Cloudflare secret. See
-    /// Hedge.GuestSession.keyringFrom.
-    GUEST_KEYRING: string
-    /// OPTIONAL active signing key id (default "k1"). A key rotation sets a NEW id here (e.g. "k2")
-    /// alongside a new GUEST_SECRET, and lists the OLD id+secret in GUEST_KEYRING so existing cookies
-    /// keep verifying. Leaving the active id equal to a retiring key's id would shadow it.
-    GUEST_KEY_ID: string
-    GOOGLE_CLIENT_ID: string
-    GOOGLE_CLIENT_SECRET: string
-    GITHUB_CLIENT_ID: string
-    GITHUB_CLIENT_SECRET: string
-    // OIDC providers (empty ⇒ hidden from /api/auth/providers rather than erroring).
-    MICROSOFT_CLIENT_ID: string
-    MICROSOFT_CLIENT_SECRET: string
-    LINKEDIN_CLIENT_ID: string
-    LINKEDIN_CLIENT_SECRET: string
-    // Email magic-link (Phase 2): EMAIL_PROVIDER (resend|mailgun|ses|stub); empty ⇒ off.
-    EMAIL_PROVIDER: string
-    EMAIL_FROM: string
-    RESEND_API_KEY: string
-    MAILGUN_API_KEY: string
-    MAILGUN_DOMAIN: string
-    AWS_SES_ACCESS_KEY_ID: string
-    AWS_SES_SECRET_ACCESS_KEY: string
-    AWS_SES_REGION: string
+    // What the deployment sets for guest signing (GUEST_* and ENVIRONMENT), for sign-in (OAUTH_SECRET and
+    // each provider's <NAME>_CLIENT_ID and <NAME>_CLIENT_SECRET) and for email (EMAIL_PROVIDER,
+    // EMAIL_FROM and the chosen sender's own) is not declared here. The framework reads those itself,
+    // under the names it documents (Hedge.GuestSession.fromEnv, Hedge.Router.signInFromEnv,
+    // Hedge.Email.senderFromEnv), and Server.IdentityConfig hands them to the identity module.
 }

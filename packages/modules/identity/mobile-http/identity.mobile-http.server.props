@@ -7,7 +7,7 @@
     mobile_sessions / mobile_auth_codes tables come from the separate Mobile.Domain storage slice).
 
     Unlike the content modules, there is NO module-side Composition.fs: the handler bodies are app-owned
-    (they close over Server.GuestConfig / Server.AttributionPolicy / Identity.Mobile), so the host binds the
+    (they close over Server.IdentityConfig / Server.AttributionPolicy / Identity.Mobile), so the host binds the
     generated Handlers record inline in Server.ModuleServices.mobileHttp, after its bounded-body preflight
     for the one JSON-body POST (exchange). The Codecs the RouteContract opens come from the Codecs project
     via identity.mobile-http.codecs.props. Microblog-only; import AFTER identity.mobile.server.props and

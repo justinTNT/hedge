@@ -1,7 +1,7 @@
 module Server.AccessConfig
 
 // The one place this app binds its environment + DB adapters into the shared access-control policy
-// (Hedge.AccessControl). Reuses the ONE guest policy (Server.GuestConfig) plus the identity resolver
+// (Hedge.AccessControl). Reuses the ONE guest policy (Server.IdentityConfig) plus the identity resolver
 // and grant lookup. Access control is consumed by INJECTION (alerts' curator endpoints map its
 // RoleResult onto their own capability), not by the router — so there is no WorkerConfig field; the
 // host simply calls `authorize` where a role gate is needed.
@@ -17,7 +17,7 @@ open Server.Env
 /// Bind the access-control deps for this request: the shared guest policy + the active-identity
 /// subject resolver (honors guests.deleted_at, excludes anonymous) + the enabled-grant lookup.
 let deps (env: Env) (request: WorkerRequest) : Hedge.AccessControl.Deps =
-    { Guest = Server.GuestConfig.deps env request
+    { Guest = Identity.Services.guests (Server.IdentityConfig.identity env) request
       ActiveSubject = fun guestId -> promise {
           // Core authenticated-subject resolution (available without the grants package)...
           let! s = Identity.Server.activeSubject env.DB guestId

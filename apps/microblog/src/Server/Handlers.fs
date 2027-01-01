@@ -1,10 +1,8 @@
 module Server.Handlers
 
-// This app's server handlers. The identity handlers now live in the shared identity module
-// (Identity.Handlers, via identity.server.props); this file just binds the host seams (Env DB/Blobs,
-// the guest-write authorizer, this site's attribution policy, and the /curator return policy) and
-// re-exposes them under the names Worker.fs wires. What remains genuinely app-specific is the bespoke
-// darwin.news `getRhymes` route over the composed blog module's tables.
+// This app's own server handlers: the native app's bearer-session routes and the bespoke darwin.news
+// `getRhymes` route over the composed blog module's tables. The identity handlers are the identity
+// module's, bound over this site's Services (Server.IdentityConfig).
 
 open Fable.Core
 open Fable.Core.JsInterop
@@ -16,33 +14,6 @@ open Blog.Api
 open Server.Env
 open Blog.Codecs
 open Blog.Db
-
-// ---- Identity handlers: host seams bound to the shared Identity.Handlers ----
-
-/// OAuth-completion seams (env-free): this site composes only blog, so its attribution policy is the
-/// blog comment table/statement; a curator returns to the standalone /curator page (auto-activate +
-/// document nav), which the blog SPA switcher can't render.
-let private oauthDeps : Identity.Handlers.OAuthDeps =
-    { ReassignStatements = Server.AttributionPolicy.reassignStatements
-      CommentTables = Server.AttributionPolicy.commentTables
-      ActivateOnReturn = fun returnTo ->
-        (returnTo.TrimEnd('/')).EndsWith("/curator")
-        // The mobile browser-OAuth handoff returns to /api/mobile/return?challenge=… (a same-site path,
-        // so it survives safeReturnPath). Activate the verified identity there too — no claim screen.
-        || returnTo.StartsWith("/api/mobile/return") }
-
-/// Write-handler seams, per request env: the DB, the guest-write authorizer, and the attribution policy.
-/// Public: Server.ModuleServices.identityHttp builds the IdentityHttp dispatch over these deps.
-let writeDeps (env: Env) : Identity.Handlers.WriteDeps =
-    { DB = env.DB
-      RequireGuest = Server.GuestConfig.require env
-      ReassignStatements = Server.AttributionPolicy.reassignStatements
-      CommentTables = Server.AttributionPolicy.commentTables }
-
-/// Framework OAuthConfig hooks (signatures fixed by Hedge.Router.OAuthConfig).
-let resolveIdentity = Identity.Handlers.resolveIdentity
-let onOAuthComplete : D1Database -> R2Bucket -> string -> obj -> string -> JS.Promise<OAuthComplete> =
-    Identity.Handlers.onOAuthComplete oauthDeps
 
 // ---- Mobile bearer-session routes (Capacitor POC) ----
 
@@ -66,9 +37,9 @@ let mobileBootstrap (env: Env) : JS.Promise<WorkerResponse> =
 /// anonymous / no valid bearer). The bearer analogue of /api/auth/me for native clients.
 let mobileMe (request: WorkerRequest) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
-        match! Hedge.MobileSession.resolve (Server.GuestConfig.mobileDeps env) request with
+        match! Hedge.MobileSession.resolve (Identity.Mobile.bearer env.DB) request with
         | Hedge.MobileSession.Valid guestId ->
-            let! identityJson = resolveIdentity env.DB guestId
+            let! identityJson = Identity.Handlers.resolveIdentity env.DB guestId
             match identityJson with
             | Some json -> return okJson (sprintf """{"guest":{"guestId":"%s","identity":%s}}""" guestId json)
             | None -> return okJson """{"guest":null}"""     // a VALID anonymous session (no linked identity)
@@ -91,7 +62,7 @@ let mobileReturn (request: WorkerRequest) (env: Env) : JS.Promise<WorkerResponse
     promise {
         let challenge = getQueryParam request.url "challenge"
         let! authz =
-            Hedge.GuestSession.requireGuest (Server.GuestConfig.deps env request) (Hedge.GuestSession.readCookie request)
+            Hedge.GuestSession.requireGuest (Identity.Services.guests (Server.IdentityConfig.identity env) request) (Hedge.GuestSession.readCookie request)
         match authz with
         | Hedge.GuestSession.Accepted guest when not (isNull (box challenge)) && challenge <> "" ->
             let! subject = Identity.Server.activeSubject env.DB guest.GuestId
@@ -156,19 +127,14 @@ let mobileSignout (request: WorkerRequest) (env: Env) : JS.Promise<WorkerRespons
     }
 
 /// POST /api/mobile/blobs — bearer-authorized comment-image upload for the native app. The framework's
-/// /api/blobs/guest is cookie-only, so this resolves the bearer (GuestConfig.require is bearer-aware)
+/// /api/blobs/guest is cookie-only, so this resolves the bearer (this site's write rule accepts one)
 /// and reuses the shared upload handler with the resolved guest.
 let mobileBlobUpload (request: WorkerRequest) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
-        match! Server.GuestConfig.require env request with
+        match! Identity.Services.require (Server.IdentityConfig.identity env) request with
         | Hedge.GuestSession.Accepted a -> return! handleGuestBlobUpload request env.BLOBS a.GuestId a.Replacement
         | Hedge.GuestSession.Rejected -> return unauthorized ()
     }
-
-// The /api/auth/{identities,disconnect,revert,activate} routes are now dispatched through the composed
-// IdentityHttp module (Server.ModuleServices.identityHttp over writeDeps), replacing the hand-wired wrappers
-// that used to live here. The shared Identity.Handlers still exposes the body-reading wrappers for hosts not
-// yet migrated (articles).
 
 // ---- darwin.news glue (app-specific) ----
 

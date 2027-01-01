@@ -154,8 +154,9 @@ let private runSite (argv: string array) =
     writeIfChanged (sprintf "src/Server/generated/Routes%s.fs" siteSuffix) (generateRoutesFs contracts)
 
     // Step 8: the authored files an app's own endpoints need, written once (never over an existing
-    // file): a stub per handler, and those handlers bound into the contract above.
-    if not (File.Exists "src/Server/Handlers.fs") then
+    // file): a stub per handler, and those handlers bound into the contract above. A site with no
+    // endpoints of its own needs neither, and gets neither.
+    if hasOwnRoutes && not (File.Exists "src/Server/Handlers.fs") then
         writeIfChanged "src/Server/Handlers.fs" (generateHandlersFs idEndpoints)
         printfn "  Created handler stubs: src/Server/Handlers.fs"
     if hasOwnRoutes && not (File.Exists "src/Server/Composition.fs") then

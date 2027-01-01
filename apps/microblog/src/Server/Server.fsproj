@@ -11,24 +11,15 @@
   </ItemGroup>
   <!-- Shared identity persistence (Identity.Db / Identity.Sql / Identity.Server) — the module-owned
        replacement for the app's old Server.Identity + the identity half of Server.Sql. Imported before
-       GuestConfig / AccessConfig / Handlers / ModuleServices, all of which call Identity.Server.*. -->
+       IdentityConfig / AccessConfig / Handlers / ModuleServices, all of which call Identity.*. -->
   <Import Project="../../../../packages/modules/identity/identity.server.props" />
   <!-- OPT-IN grants sub-surface (Identity.Grants): microblog composes curator role grants. Imported
        after identity.server.props (reads Identity.Server) and before AccessConfig (which binds it into
        Hedge.AccessControl). Articles hosts omit this import entirely — adding identity never enables grants. -->
   <Import Project="../../../../packages/modules/identity/identity.grants.server.props" />
   <!-- OPT-IN mobile bearer-session storage (Identity.Mobile): Capacitor POC. After identity.server.props
-       (reads Hedge primitives) and before GuestConfig (which binds resolveByHash into a MobileSession.Deps). -->
+       (reads Hedge primitives) and before IdentityConfig (which lets the app's bearer stand for its guest). -->
   <Import Project="../../../../packages/modules/identity/identity.mobile.server.props" />
-  <ItemGroup>
-    <!-- Binds this app's Env + Identity.Server into the shared guest-session policy
-         (Hedge.GuestSession). After the identity props (uses it); before Handlers, ModuleServices and
-         Worker (all consume it). -->
-    <Compile Include="GuestConfig.fs" />
-    <!-- Binds Env + the guest policy + Identity.Server into the shared access-control policy
-         (Hedge.AccessControl). After GuestConfig + the identity props; consumed by ModuleServices (idealist). -->
-    <Compile Include="AccessConfig.fs" />
-  </ItemGroup>
   <!-- Blog module server layer, composed via the module's .props. Placed before
        Handlers.fs because the app's bespoke getRhymes reads Blog.Sql; it needs
        Db/Identity above and dispatches (via Routes below) to Blog.Handlers. -->
@@ -42,6 +33,10 @@
        tables. Import AFTER identity.server.props (Composition.bind closes over Identity.Handlers) and BEFORE
        ModuleServices.fs (which runs the bounded-body preflight and hands bind's result to the dispatch). -->
   <Import Project="../../../../packages/modules/identity/http/identity.http.server.props" />
+  <!-- The identity module adapted to the content-server contracts (Identity.Content: a comment's author,
+       a page's viewer). After identity.server.props; before ModuleServices.fs, which hands them to the
+       content modules' Services. -->
+  <Import Project="../../../../packages/modules/identity/identity.content.server.props" />
   <!-- Mobile HTTP module dispatch (MobileHttp.RouteContract) — typed replacement for the hand-wired
        /api/mobile/{bootstrap,me,exchange,signout} arms (return + blobs stay hand-wired adapters).
        Microblog-only (Capacitor POC), like identity.mobile.server.props. Contributes no tables. There is NO
@@ -50,10 +45,17 @@
   <Import Project="../../../../packages/modules/identity/mobile-http/identity.mobile-http.server.props" />
   <ItemGroup>
     <!-- The merge policy composes each composed module's own reassignComments + comment table
-         (Tables-driven); after the module props (needs Blog.Sql / Blog.Db), before Handlers
-         (which calls it). Mirrors the articles host — one identity attribution seam across hosts.
+         (Tables-driven); after the module props (needs Blog.Sql / Blog.Db), before IdentityConfig
+         (which carries it) and Handlers (which calls it). Mirrors the articles host — one identity attribution seam across hosts.
          Same for every microblog site (only blog has comments), so unconditional. -->
     <Compile Include="AttributionPolicy.fs" />
+    <!-- This site's identity as the identity module asks for it (Identity.Services): after the identity
+         props (whose Services it fills) and the attribution policy (which it carries); before
+         AccessConfig, Handlers, ModuleServices and Worker (all bound from it). -->
+    <Compile Include="IdentityConfig.fs" />
+    <!-- Binds Env + the guest policy + Identity.Server into the shared access-control policy
+         (Hedge.AccessControl). After IdentityConfig + the identity props; consumed by ModuleServices (idealist). -->
+    <Compile Include="AccessConfig.fs" />
     <Compile Include="Handlers.fs" />
     <!-- Per-composition glue committed per HEDGE_SITE: the default files are the blog-only set (the
          6 existing tenants); .idealist adds alerts (superset). schema.sql is suffixed the same way. -->

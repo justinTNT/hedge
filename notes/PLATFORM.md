@@ -139,7 +139,7 @@ For guest images that depend on a feature, leave the automatic
 ```fsharp
 | POST "/api/blobs/guest" ->
     Some (Hedge.Platform.requireFeature "entryImages" env.Instance (fun () ->
-        guestUpload (Server.GuestConfig.require env) env.BLOBS request))
+        guestUpload (Identity.Services.require (Server.IdentityConfig.identity env)) env.BLOBS request))
 ```
 
 `Hedge.Router.guestUpload` checks the guest before reading the form.

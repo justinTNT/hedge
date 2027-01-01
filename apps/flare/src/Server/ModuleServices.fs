@@ -15,7 +15,7 @@ open Server.Env
 /// identity is a provider account, not the anonymous fallback). No cookie → guest before the signing
 /// policy is bound, so a public read works on a deployment that has not configured GUEST_SECRET yet.
 let private viewer (env: Env) : Content.Server.Viewer.ViewerResolver =
-    Content.Server.Viewer.resolve (Server.GuestConfig.require env) (Identity.Server.signedIn env.DB)
+    Identity.Content.viewer (Identity.Services.require (Server.IdentityConfig.identity env)) env.DB
 
 /// The calendar module's Services, adapted from this app's Env. The flaring log is projected into the
 /// stream per read (Server.Flare.derived): one entry per flaring period, nothing stored here.
@@ -43,4 +43,4 @@ let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Pr
 /// where the module binds its handlers (IdentityHttp.Composition), so nothing is guarded here. Every
 /// other path is None: the framework's own /api/auth routes fall through untouched.
 let identityHttp (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
-    IdentityHttp.RouteContract.dispatch (IdentityHttp.Composition.bind (Server.Handlers.writeDeps env)) request ctx
+    IdentityHttp.RouteContract.dispatch (IdentityHttp.Composition.bind (Server.IdentityConfig.identity env)) request ctx

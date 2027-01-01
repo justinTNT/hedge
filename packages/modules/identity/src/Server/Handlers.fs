@@ -4,8 +4,9 @@ module Identity.Handlers
 // previously duplicated as each host's Server.Handlers identity block. Self-contained: reads the
 // shared Identity.Server / Identity.Sql / Identity.Db / Identity.Attribution + Hedge primitives, and
 // takes every host seam through a Deps record — the app DB, the guest-write authorizer
-// (Server.GuestConfig.require), the site's attribution policy (which comment tables / statements), and
-// the return-navigation policy (direct activation versus a claim screen). Names no content module and
+// (Identity.Services.require), the site's attribution policy (which comment tables / statements), and
+// the return-navigation policy (direct activation versus a claim screen). Identity.Services builds both
+// records from what a host fills; a host with a completion of its own fills OAuthDeps itself. Names no content module and
 // no app Env / Server.Db, so it composes into any identity host via identity.server.props.
 
 open Fable.Core
@@ -26,8 +27,8 @@ type OAuthDeps =
       ActivateOnReturn: string -> bool }
 
 /// Host seams for the identity WRITE handlers (activate / revert / disconnect / list): the app DB, the
-/// guest-write authorizer (the app's Server.GuestConfig.require partially applied over its Env), and
-/// the attribution policy for merge re-attribution.
+/// guest-write authorizer (Identity.Services.require over the host's Services), and the attribution
+/// policy for merge re-attribution.
 type WriteDeps =
     { DB: D1Database
       RequireGuest: WorkerRequest -> JS.Promise<RequireResult>

@@ -11,37 +11,21 @@ open Fable.Core
 open Hedge.Workers
 open Hedge.Router
 open Hedge.GuestSession
-open Content.Server.Author
 open Server.Env
 
-/// Build the author resolver from the app's Server.Identity: ensure the guest + anonymous
-/// identity exist (one batch), then return the active (claimed) identity or the anon fallback —
-/// exactly the flow the module used to run inline against Identity.Server.
-let private authorResolver (db: D1Database) : AuthorResolver =
-    { ResolveAuthor = fun (req: AuthorRequest) ->
-        promise {
-            let! _ =
-                db.batch([|
-                    Identity.Server.ensureGuestStmt db req.GuestId req.Now
-                    Identity.Server.ensureAnonymousStmt db req.FallbackIdentityId req.GuestId req.AuthorName req.Now
-                |])
-            let! active = Identity.Server.activeFor db req.GuestId
-            return
-                { IdentityId = active |> Option.map (fun i -> i.Id) |> Option.defaultValue req.FallbackIdentityId
-                  Picture = active |> Option.map (fun i -> i.Picture) |> Option.defaultValue "" }
-        } }
-
-/// The blog module's Services, adapted from this app's Env + request (the request supplies the
-/// guest-session audience; the guest service is deferred so it costs nothing on a read).
-let blog (env: Env) (request: WorkerRequest) : Blog.Services.Services =
+/// The blog module's Services, adapted from this app's Env. The guest check's signing policy is built
+/// only when a write asks, so a read never fails for want of a secret. The request is taken only so
+/// this has the idealist variant's shape (which the site-agnostic Worker calls); the guest check reads
+/// the request it is given.
+let blog (env: Env) (_request: WorkerRequest) : Blog.Services.Services =
     { DB = env.DB
       Blobs = env.BLOBS
       Events = env.EVENTS
       AdminKey = env.ADMIN_KEY
-      Author = authorResolver env.DB
-      // Bearer-first (Capacitor POC), else the signed cookie. A web request carries no bearer, so this
-      // is identical to the cookie-only service; a native client's Authorization: Bearer resolves here.
-      Guest = Hedge.MobileSession.service (Server.GuestConfig.mobileDeps env) (fun () -> Server.GuestConfig.deps env request)
+      Author = Identity.Content.authorResolver env.DB
+      // This site's write rule (Server.IdentityConfig): the native app's bearer first, else the signed
+      // cookie. A web request carries no bearer, so for it this is the cookie alone.
+      Guest = Identity.Services.guestService (Server.IdentityConfig.identity env)
       NewId = newId
       Now = epochNow
       CaptureEnabled = true }
@@ -55,7 +39,7 @@ let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Pr
 /// where the module binds its handlers (IdentityHttp.Composition), so nothing is guarded here. Every
 /// other path is None: the framework's own /api/auth routes fall through untouched.
 let identityHttp (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
-    IdentityHttp.RouteContract.dispatch (IdentityHttp.Composition.bind (Server.Handlers.writeDeps env)) request ctx
+    IdentityHttp.RouteContract.dispatch (IdentityHttp.Composition.bind (Server.IdentityConfig.identity env)) request ctx
 
 /// The most a code exchange may carry: a one-time code and its verifier.
 let [<Literal>] private mobileBodyCap = 24000
@@ -63,7 +47,7 @@ let [<Literal>] private mobileBodyCap = 24000
 /// Mobile bearer-session HTTP (/api/mobile/{bootstrap,me,exchange,signout}) through the composed
 /// MobileHttp module's generated routes. The browser-OAuth /api/mobile/return redirect and the
 /// /api/mobile/blobs multipart upload stay hand-wired in Worker.fs. Every other path is None. The handler
-/// bodies are this app's (Server.Handlers.mobile* close over Server.GuestConfig / Server.AttributionPolicy /
+/// bodies are this app's (Server.Handlers.mobile* close over Server.IdentityConfig / Server.AttributionPolicy /
 /// Identity.Mobile), so the generated Handlers record is bound here rather than by a module-side Composition.
 ///
 /// bootstrap and signout carry no body and me is a GET, so nothing is read for them. exchange carries one:

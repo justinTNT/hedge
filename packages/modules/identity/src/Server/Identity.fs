@@ -68,6 +68,12 @@ let hasLinkedIdentity (db: D1Database) (guestId: string) : JS.Promise<bool> =
         return not (isNull (box row))
     }
 
+/// The guest table's answers to the framework's legacy bridge (Hedge.GuestSession.depsFor): the two
+/// lookups above, over this database.
+let legacy (db: D1Database) : Hedge.GuestSession.Legacy =
+    { Eligible = legacyEligible db
+      HasLinkedIdentity = hasLinkedIdentity db }
+
 /// The guest's active PROVIDER identity: the guest must be live (not soft-deleted) and its active
 /// identity a claimed provider account — the anonymous fallback is not signed in.
 let private activeProvider (db: D1Database) (guestId: string) : JS.Promise<IdentityRow option> =

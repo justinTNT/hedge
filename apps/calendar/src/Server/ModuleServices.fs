@@ -16,7 +16,7 @@ open Server.Env
 /// policy is bound, so a public read works on a deployment that has not configured GUEST_SECRET yet.
 let private viewer (env: Env) : Content.Server.Viewer.ViewerResolver =
     if env.Instance.Admission = Some Hedge.Manifest.OwnerOnly then Content.Server.Viewer.guestOnly
-    else Content.Server.Viewer.resolve (Server.GuestConfig.require env) (Identity.Server.signedIn env.DB)
+    else Identity.Content.viewer (Identity.Services.require (Server.IdentityConfig.identity env)) env.DB
 
 /// The calendar module's Services, adapted from this app's Env.
 let calendar (env: Env) : Calendar.Services.Services =
@@ -38,7 +38,7 @@ let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Pr
     match parseRoute request with
     | POST "/api/blobs/guest" ->
         Some (Hedge.Platform.requireFeature "entryImages" env.Instance (fun () ->
-            guestUpload (Server.GuestConfig.require env) env.BLOBS request))
+            guestUpload (Identity.Services.require (Server.IdentityConfig.identity env)) env.BLOBS request))
     | _ -> Server.Routes.dispatch (Calendar.Composition.bind (calendar env)) request ctx
 
 /// Identity lifecycle HTTP (/api/auth/{identities,disconnect,revert,activate}), through the composed
@@ -46,4 +46,4 @@ let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Pr
 /// where the module binds its handlers (IdentityHttp.Composition), so nothing is guarded here. Every
 /// other path is None: the framework's own /api/auth routes fall through untouched.
 let identityHttp (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
-    IdentityHttp.RouteContract.dispatch (IdentityHttp.Composition.bind (Server.Handlers.writeDeps env)) request ctx
+    IdentityHttp.RouteContract.dispatch (IdentityHttp.Composition.bind (Server.IdentityConfig.identity env)) request ctx

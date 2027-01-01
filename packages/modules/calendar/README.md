@@ -23,8 +23,9 @@ re-approved. `apps/calendar` is the reference host.
    it fails fast at load on a name the module can't honour) and give each public facet a colour in
    the host stylesheet (`.calendar-content .cat-<name> { --cat: … }`).
 4. Server: build a `Calendar.Services.Services` (`Server.ModuleServices`) — `DB`, a `Viewer` resolver
-   (`Content.Server.Viewer.resolve (GuestConfig.require env) (Identity.Server.signedIn env.DB)` over the
-   app's identity layer; `Content.Server.Viewer.guestOnly` when the host has no identity: everyone
+   (`Identity.Content.viewer (Identity.Services.require identity) env.DB` over the
+   app's identity layer, from the identity module's `identity.content.server.props`, imported after
+   `identity.server.props`; `Content.Server.Viewer.guestOnly` when the host has no identity: everyone
    reads the public stream, personal is off), `Facets`, `Derived` (`Calendar.Services.noDerived`, or a
    per-window projection of another service's data into read-only entries, with — when that source is
    an instrument that can be off — the days it observed and its newest one: the grid hatches unwatched

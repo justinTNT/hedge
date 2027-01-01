@@ -186,3 +186,90 @@ type Service = { Require: WorkerRequest -> JS.Promise<RequireResult> }
 /// trip on a missing secret. Bind audience/DB adapters per request inside the thunk.
 let service (getDeps: unit -> Deps) : Service =
     { Require = fun request -> requireGuest (getDeps ()) (readCookie request) }
+
+// ---- A deployment bound to the policy ----
+//
+// Every host that has guests bound this policy the same way, each over its own Env type. That binding
+// is here, once. What a deployment sets is the Settings record: `fromEnv` fills it from the Worker env
+// under the names given below, and a host that keeps its configuration otherwise fills the record
+// itself, whole or one field over `fromEnv`'s.
+
+/// What a deployment sets for guest signing.
+type Settings =
+    { /// GUEST_SECRET: the key that signs (and verifies) guest cookies. At least 32 random bytes, bound
+      /// as a secret, independent of OAUTH_SECRET. Absent or short, every guest operation fails closed
+      /// (`configFor`); a read that needs no guest still works.
+      Secret: string
+      /// GUEST_KEY_ID: that key's id; blank is "k1". A rotation sets a NEW id here beside the new
+      /// secret and lists the old id and secret in the keyring. The active id is looked up first, so
+      /// leaving it equal to a retiring key's id would shadow that key and reject its cookies.
+      KeyId: string
+      /// GUEST_KEYRING: the keys still accepted but no longer signing, as `keyringFrom` reads them;
+      /// blank is none.
+      Keyring: string
+      /// GUEST_MIGRATION_START and GUEST_BRIDGE_UNTIL, in epoch seconds: the legacy bridge
+      /// (notes/GUEST-COOKIES-rollout-worksheet.md). An unsigned cookie of a guest made before the
+      /// start upgrades in place until the end, and only when both are set and the end is still
+      /// ahead. Anything else, blank included, is a hard cutover: the default, and the only safe
+      /// setting for a deployment that ever exposed a guest id (in an upload key, say).
+      MigrationStart: string
+      BridgeUntil: string
+      /// Whether this request's cookie is marked Secure.
+      Secure: WorkerRequest -> bool }
+
+/// The settings as the framework names them on the Worker env. The cookie is Secure everywhere but
+/// on a deployment whose ENVIRONMENT is "development" (local HTTP).
+let fromEnv (env: obj) : Settings =
+    let environment : string = env?ENVIRONMENT
+    let secure = environment <> "development"
+    { Secret = env?GUEST_SECRET
+      KeyId = env?GUEST_KEY_ID
+      Keyring = env?GUEST_KEYRING
+      MigrationStart = env?GUEST_MIGRATION_START
+      BridgeUntil = env?GUEST_BRIDGE_UNTIL
+      Secure = fun _ -> secure }
+
+/// The storage half of the legacy bridge, which only the deployment's guest table can answer.
+type Legacy =
+    { /// Is this unsigned value the stored session value of a guest that is not deleted and was made
+      /// before the migration began (epoch seconds)? An unknown value is false.
+      Eligible: string -> int -> JS.Promise<bool>
+      /// Has that guest a claimed identity? Then it signs in again; only anonymous guests upgrade.
+      HasLinkedIdentity: string -> JS.Promise<bool> }
+
+/// For a deployment that has no unsigned guests to carry over: nobody is eligible.
+let noLegacy : Legacy =
+    { Eligible = fun _ _ -> Promise.lift false
+      HasLinkedIdentity = fun _ -> Promise.lift false }
+
+[<Emit("new URL($0.url).hostname")>]
+let private hostOf (request: WorkerRequest) : string = jsNative
+
+let private blank (s: string) = isNull (box s) || s = ""
+
+/// An epoch a deployment set: blank, or anything that is not a whole number of seconds, is None.
+let private epoch (s: string) : int option =
+    if blank s then None
+    else match System.Int32.TryParse s with | true, n -> Some n | _ -> None
+
+/// The policy for this request, from what the deployment sets. The audience is the request's host:
+/// the cookie is host-only, so that is stable per deployment and is one more thing a cookie must
+/// match. Fails closed as `configFor` does, so build it only where a guest operation asks for it.
+let depsFor (settings: Settings) (legacy: Legacy) (request: WorkerRequest) : Deps =
+    let now = epochNow ()
+    let migrationStart = epoch settings.MigrationStart |> Option.defaultValue 0
+    let bridge =
+        match epoch settings.BridgeUntil with
+        | Some endsAt when now < endsAt && migrationStart > 0 -> Bridge endsAt
+        | _ -> HardCutover
+    { Config =
+        configFor (if blank settings.KeyId then "k1" else settings.KeyId) settings.Secret (hostOf request)
+            (keyringFrom settings.Keyring)
+      Bridge = bridge
+      Secure = settings.Secure request
+      Now = epochNow
+      NewGuestId = newId
+      // The start bounds eligibility to guests made before it. With no start set it is 0, so nothing
+      // was made before it and nothing is eligible. The policy asks only under a Bridge.
+      LegacyEligible = fun value -> legacy.Eligible value migrationStart
+      LegacyHasLinkedIdentity = legacy.HasLinkedIdentity }

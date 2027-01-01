@@ -124,6 +124,17 @@ let selectSender (c: EmailConfig) : EmailSender option =
     | "stub" -> Some sendViaStub
     | _ -> None
 
+/// The sender a deployment has set up, read off the Worker env under the framework's names:
+/// EMAIL_PROVIDER (resend | mailgun | ses | stub; blank is off), EMAIL_FROM, and the chosen provider's
+/// own (RESEND_API_KEY; MAILGUN_API_KEY and MAILGUN_DOMAIN; AWS_SES_ACCESS_KEY_ID,
+/// AWS_SES_SECRET_ACCESS_KEY and AWS_SES_REGION). A host that keeps them otherwise calls `selectSender`.
+let senderFromEnv (env: obj) : EmailSender option =
+    selectSender
+        {| Provider = env?EMAIL_PROVIDER; From = env?EMAIL_FROM
+           ResendKey = env?RESEND_API_KEY
+           MailgunKey = env?MAILGUN_API_KEY; MailgunDomain = env?MAILGUN_DOMAIN
+           SesId = env?AWS_SES_ACCESS_KEY_ID; SesSecret = env?AWS_SES_SECRET_ACCESS_KEY; SesRegion = env?AWS_SES_REGION |}
+
 // ---- Magic-link token: stateless, HMAC-signed (mirrors OAuth.generateState/verifyState) ----
 
 /// Mint a signed magic-link token binding the REQUESTING guest + email + return path with a short TTL.
