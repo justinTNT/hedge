@@ -513,6 +513,25 @@
     return logoutPromise;
   }
 
+  // Where a guest's upload goes and what to send with it, for a caller that does the sending itself
+  // (the rich-text editor, which needs an XMLHttpRequest for its progress bar). Resolves once the
+  // session is ready with { url, headers }, or with null when the upload cannot be authorised: the
+  // session is not ready, or this is a phone shell that names no upload route.
+  //   In a browser the endpoint is the page's own and the signed cookie rides along: nothing is added.
+  //   A phone shell has no cookie at the API's origin. Its upload goes, with the bearer, to the route
+  //   the shell names as window.HEDGE_MOBILE_UPLOAD_PATH: the app's own bearer-authorised upload
+  //   route, on the API's origin. The framework's guest upload route reads only the cookie, so there
+  //   is no default.
+  function guestUpload(endpoint) {
+    return ensureSession().then(function(res) {
+      if (!res || !res.ready) return null;
+      if (!MOBILE) return { url: endpoint, headers: {} };
+      var path = window.HEDGE_MOBILE_UPLOAD_PATH;
+      if (typeof path !== 'string' || path.charAt(0) !== '/') return null;
+      return { url: API_BASE + path, headers: { Authorization: 'Bearer ' + getBearer() } };
+    });
+  }
+
   window.HedgeGuest = {
     getSession: getSession,
     avatarForAuthor: avatarForAuthor,
@@ -522,6 +541,7 @@
     ensureSession: ensureSession,
     invalidateSession: invalidateSession,
     withSessionRequest: withSessionRequest,
+    guestUpload: guestUpload,
     signOut: signOut,
     // Mobile-only: browser-OAuth sign-in (no-op path on web, where the plugins are absent).
     signIn: signIn,

@@ -44,9 +44,9 @@ export function stylesheet(value) {
 
 // What a page is handed. The names are a namespace, not a list: every setting a site names SITE_*
 // is public and reaches the page. Nothing outside that prefix does, bar what is worked out here
-// (the base path, the features, the sign-in mode) and a phone shell's API origin and return
-// address. So a site adds a setting by naming it, and a secret cannot be handed over by being left
-// in the environment.
+// (the base path, the features, the sign-in mode) and a phone shell's API origin, return address
+// and upload route. So a site adds a setting by naming it, and a secret cannot be handed over by
+// being left in the environment.
 export function bootstrap(env, features, managed) {
   const values = { BASE_PATH: mount(env.BASE_PATH) };
   for (const name of Object.keys(env).filter(name => name.startsWith('SITE_')).sort()) {
@@ -63,6 +63,11 @@ export function bootstrap(env, features, managed) {
   if (typeof env.API_ORIGIN === 'string' && env.API_ORIGIN) {
     values.API_ORIGIN = env.API_ORIGIN.replace(/\/$/, '');
     if (typeof env.MOBILE_RETURN_URL === 'string' && env.MOBILE_RETURN_URL) values.HEDGE_MOBILE_RETURN_URL = env.MOBILE_RETURN_URL;
+    // And the route its guests' uploads go to, with the bearer (MOBILE_UPLOAD_PATH: the app's own
+    // route on that origin; the framework's guest upload reads only a cookie). A local path or nothing.
+    if (typeof env.MOBILE_UPLOAD_PATH === 'string' && /^(?:\/[A-Za-z0-9_-]+)+$/.test(env.MOBILE_UPLOAD_PATH)) {
+      values.HEDGE_MOBILE_UPLOAD_PATH = env.MOBILE_UPLOAD_PATH;
+    }
   }
   // JSON quoting protects the JS string. Escape every '<' for the HTML script tokenizer.
   const script = Object.entries(values).map(([key, value]) =>

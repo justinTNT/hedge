@@ -99,6 +99,12 @@ registers it; and `build:web`, which passes it as `MOBILE_RETURN_URL` so that it
 shell for the framework's session library to wait for. The framework has no default: a shell built
 without it refuses to start a sign-in.
 
+The same goes for a guest's image upload. In a browser it goes to the framework's guest upload route,
+which reads the signed cookie; the shell has no cookie at the API's origin, so this app serves its own
+route that takes the bearer (`/api/mobile/blobs`, in `src/Server/Worker.fs`). `build:web` passes it as
+`MOBILE_UPLOAD_PATH`, and the session library sends a guest's upload there. A shell built without it
+has no image upload in comments.
+
 ## Loops
 
 - **Bundled build** (real POC origin — exercises the bearer path):
