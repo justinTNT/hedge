@@ -6,6 +6,16 @@ open Hedge.Workers
 open Hedge.Router
 open Server.Env
 
+/// The pages this site mounts beside the blog. Any further one is site-selected (idealist's curator
+/// page), as the dispatch is.
+let private mounts : Mount list =
+    { On = OnPath "/rhymes"; Shell = "/rhyming.html"; When = fun _ -> true } :: Server.ModuleServices.mounts
+
+/// The first path segment of each, which is therefore no item's address: the page handler does not
+/// look one up as an item, and the blog module does not accept one as a slug.
+let private mountedSegments : Set<string> =
+    mounts |> List.choose (fun m -> match m.On with OnPath p -> Some (p.TrimStart('/')) | OnHost _ -> None) |> Set.ofList
+
 let private authRoutes (request: WorkerRequest) (env: Env) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
     let route = parseRoute request
     match route with
@@ -26,7 +36,7 @@ let private authRoutes (request: WorkerRequest) (env: Env) (ctx: ExecutionContex
     // reference serve is mounted here, isolated in a CSP sandbox by the blog module over its
     // Services. (Justat mounts no /archive route — capture disabled there.)
     | GET path when path.StartsWith("/archive/") ->
-        Some (Blog.Snapshots.serveArchive (path.Substring(9)) (Server.ModuleServices.blog env request))
+        Some (Blog.Snapshots.serveArchive (path.Substring(9)) (Server.ModuleServices.blog mountedSegments env request))
     // NB: blocking raw /blobs/archive/* is NOT done here — authRoutes runs inside
     // config.Routes, which the framework reaches AFTER its own /blobs/ handler, so a guard
     // here is unreachable. The block lives in the framework blob route (Router.fs), before
@@ -41,15 +51,6 @@ let private authRoutes (request: WorkerRequest) (env: Env) (ctx: ExecutionContex
         | Some p -> Some p
         | None -> Server.ModuleServices.identityHttp env request ctx
 
-/// The pages this site mounts beside the blog. Any further one is site-selected (idealist's curator
-/// page), as the dispatch is.
-let private mounts : Mount list =
-    { On = OnPath "/rhymes"; Shell = "/rhyming.html"; When = fun _ -> true } :: Server.ModuleServices.mounts
-
-/// The first path segment of each, which is therefore no item's address.
-let private mountedSegments : Set<string> =
-    mounts |> List.choose (fun m -> match m.On with OnPath p -> Some (p.TrimStart('/')) | OnHost _ -> None) |> Set.ofList
-
 [<ExportDefault>]
 let exports = Hedge.Site.createWorker {
     Routes = fun request env ctx ->
@@ -61,7 +62,7 @@ let exports = Hedge.Site.createWorker {
         // shell with their preview tags (an item's own, else the site's); everything else falls through.
         // C3/C6: the composed site dispatch is site-selected in Server.ModuleServices (default =
         // blog only; idealist = blog + alerts), so this Worker stays site-agnostic.
-        match Server.ModuleServices.dispatch e request ctx with
+        match Server.ModuleServices.dispatch mountedSegments e request ctx with
         | Some p -> Some p
         | None -> Server.Meta.handleRequest mountedSegments request e
     Admin = Some (fun request env route ->

@@ -25,10 +25,10 @@ let private fbPageUrlOf (env: obj) : string = jsNative
 [<Emit("$0.FB_PAGE_ID || ''")>]
 let private fbPageIdOf (env: obj) : string = jsNative
 
-/// Paths the SPA owns that are not items. Mirrors Handlers.reservedSlugs, which
-/// already refuses to mint a slug colliding with any of these. The pages this site mounts
-/// (/rhymes, and idealist's /curator) are not listed here: the Worker hands them in.
-let private reserved = set [ "tag"; "new"; "feed"; "api"; "blobs"; "public"; "admin"; "archive" ]
+/// Paths the SPA owns that are not items: the blog module's own list, which it also refuses as a
+/// slug. The pages this site mounts (/rhymes, and idealist's /curator) are not in it: the Worker
+/// hands those in here, and to the module, which refuses them as slugs too.
+let private reserved = Blog.Handlers.reservedSlugs
 
 /// Facebook resolves the domain to a Page for its "About this content" panel. A Page that later
 /// vanishes degrades to today's behaviour: the panel reports it couldn't find one. Nothing
