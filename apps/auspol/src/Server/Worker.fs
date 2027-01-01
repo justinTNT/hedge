@@ -6,7 +6,7 @@ open Hedge.Router
 open Server.Env
 
 [<ExportDefault>]
-let exports = createWorker {
+let exports = Hedge.Site.createWorker {
     Routes = fun request env ctx ->
         Server.Routes.dispatch request (env :?> Env) ctx
     Admin = Some (fun request env route ->

@@ -41,8 +41,11 @@ bucket_name = "auspol-blobs"
 [assets]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+# Pages go through the Worker, which reads this site's settings when a request arrives
+# (Hedge.Site): the two shells, and any other HTML file.
+run_worker_first = ["/", "/*.html", "/admin", "/admin/"]
+html_handling = "none"
+not_found_handling = "none"
 
 # Environment variables
 # ADMIN_KEY is a secret: local dev reads it from .dev.vars; a deployment sets it with
