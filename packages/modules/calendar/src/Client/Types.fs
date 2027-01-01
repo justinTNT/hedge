@@ -21,7 +21,9 @@ type EditorState = {
     Requested: string
     /// Editing an entry that is currently public: saving takes it back to personal until re-approved.
     Published: bool
-    Saving: bool
+    /// A save of this draft is in flight: the draft revision (Model.DraftRev) it was sent at. None
+    /// when nothing is in flight. It is how a save's result finds the draft it came from.
+    Sent: int option
     Error: string option
 }
 
@@ -56,6 +58,11 @@ type Model = {
     /// Facets toggled off.
     Hidden: Set<string>
     Editor: EditorState option
+    /// Draft revision, as Blog's and Articles' comment drafts have: bumped on each edit and whenever
+    /// the editor opens or closes. A save captures it, and its result closes the editor only if the
+    /// draft it came from is still the one on screen and unchanged, so a late success cannot destroy
+    /// newer typing or another entry's draft.
+    DraftRev: int
     /// Snapshot of the host's authoritative session (identity is host-owned).
     GuestSession: GuestSession.GuestSessionData
 }
@@ -70,7 +77,7 @@ type Msg =
     | EditorChanged of EditorState
     | BodyChanged of string
     | SubmitEditor
-    | GotSaved of Result<SaveEntry.Response, Hedge.Http.ApiError>
+    | GotSaved of rev: int * Result<SaveEntry.Response, Hedge.Http.ApiError>
     | CancelEditor
     | DeleteEntry of string
     | GotDeleted of string * Result<DeleteEntry.Response, Hedge.Http.ApiError>
