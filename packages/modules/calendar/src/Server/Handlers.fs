@@ -58,7 +58,7 @@ let getEntries (query: GetEntries.Query) (request: WorkerRequest) (services: Ser
             let! derived = services.Derived query
             let items = (r.results |> Array.map (parseEntryRow >> toItem v.IdentityId) |> Array.toList) @ derived.Entries
             let resp : GetEntries.Response = { Entries = items; SignedIn = v.IdentityId.IsSome; Observed = derived.Observed }
-            return respond v (okJson (encode resp |> Encode.toString 0))
+            return respond v (answer Calendar.Codecs.Encode.calendarGetEntriesResponse resp)
     }
 
 // ============================================================
@@ -96,8 +96,7 @@ let private ownEntryResponse (services: Services) (owner: string) (id: string) :
         let! row = (bind (services.DB.prepare Sql.ownEntry) [| box id; box owner |]).first()
         if isNull (box row) then return notFound ()
         else
-            let resp : SaveEntry.Response = { Entry = toItem (Some owner) (parseEntryRow row) }
-            return okJson (encode resp |> Encode.toString 0)
+            return answer Calendar.Codecs.Encode.calendarSaveEntryResponse { Entry = toItem (Some owner) (parseEntryRow row) }
     }
 
 /// POST /api/calendar/entry — create or update one of `owner`'s entries (the signed-in identity). Always lands
@@ -137,6 +136,5 @@ let deleteEntry (owner: string) (req: DeleteEntry.Request) (services: Services)
         if isNull (box existing) then return notFound ()
         else
             let! _ = (bind (services.DB.prepare Sql.deleteOwn) [| box (services.Now ()); box req.Id; box owner |]).run()
-            let resp : DeleteEntry.Response = { Ok = true }
-            return okJson (encode resp |> Encode.toString 0)
+            return answer Calendar.Codecs.Encode.calendarDeleteEntryResponse { Ok = true }
     }

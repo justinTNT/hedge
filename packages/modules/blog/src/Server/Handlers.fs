@@ -101,12 +101,7 @@ let getFeed (query: GetFeed.Query) (services: Services) : JS.Promise<WorkerRespo
                 | Some last -> Some (sprintf "%d_%s" last.Timestamp last.Id)
                 | None -> None
             else None
-        let body =
-            Encode.object [
-                "items", Encode.list (List.map Encode.blogFeedItem pageItems)
-                "nextCursor", (match nextCursor with Some c -> Encode.string c | None -> Encode.nil)
-            ] |> Encode.toString 0
-        return okJson body
+        return answer Encode.blogGetFeedResponse { Items = pageItems; NextCursor = nextCursor }
     }
 
 let getItem (idOrSlug: string) (services: Services) : JS.Promise<WorkerResponse> =
@@ -148,12 +143,7 @@ let getItem (idOrSlug: string) (services: Services) : JS.Promise<WorkerResponse>
                   Comments = comments
                   Timestamp = r.ArticleDate }
 
-            let body =
-                Encode.object [
-                    "item", Encode.blogItemView item
-                ] |> Encode.toString 0
-
-            return okJson body
+            return answer Encode.blogGetItemResponse { Item = item }
     }
 
 /// A comment by `guest`: the accepted (signed / bridge-upgraded) guest the binding's rule admitted
@@ -221,23 +211,14 @@ let submitComment (guest: Hedge.GuestSession.Authorized) (req: SubmitComment.Req
 
         Hedge.Events.broadcast services.Events ctx itemId "NewComment" (Blog.Codecs.Encode.blogNewCommentEvent event)
 
-        let body =
-            Encode.object [
-                "comment", Encode.blogCommentItem newComment
-            ] |> Encode.toString 0
-
-        return okJson body
+        return answer Encode.blogSubmitCommentResponse { Comment = newComment }
     }
 
 let getTags (services: Services) : JS.Promise<WorkerResponse> =
     promise {
         let! result = services.DB.prepare(Blog.Sql.tagNames).all()
         let tags = result.results |> Array.map (fun r -> rowStr r "name") |> Array.toList
-        let body =
-            Encode.object [
-                "tags", Encode.list (List.map Encode.string tags)
-            ] |> Encode.toString 0
-        return okJson body
+        return answer Encode.blogGetTagsResponse { Tags = tags }
     }
 
 [<Emit("decodeURIComponent($0)")>]
@@ -268,13 +249,7 @@ let getItemsByTag (tagParam: string) (query: GetItemsByTag.Query) (services: Ser
                 | Some last -> Some (sprintf "%d_%s" last.Timestamp last.Id)
                 | None -> None
             else None
-        let body =
-            Encode.object [
-                "tag", Encode.string tag
-                "items", Encode.list (List.map Encode.blogFeedItem pageItems)
-                "nextCursor", (match nextCursor with Some c -> Encode.string c | None -> Encode.nil)
-            ] |> Encode.toString 0
-        return okJson body
+        return answer Encode.blogGetItemsByTagResponse { Tag = tag; Items = pageItems; NextCursor = nextCursor }
     }
 
 /// Author an item. For the site's owner: the binding's rule asks for the admin key before the
@@ -349,10 +324,5 @@ let submitItem (req: SubmitItem.Request)
               Comments = []
               Timestamp = submittedAt }
 
-        let body =
-            Encode.object [
-                "item", Encode.blogItemView newItem
-            ] |> Encode.toString 0
-
-        return okJson body
+        return answer Encode.blogSubmitItemResponse { Item = newItem }
     }

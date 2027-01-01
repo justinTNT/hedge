@@ -70,7 +70,7 @@ let capture (req: SubmitSnapshot.Request) (services: Services) : JS.Promise<Work
                         { ItemId = itemId; Kind = "html"; BlobKey = blobKey
                           SourceUrl = sourceUrl; Status = "ok"; Error = None }
                 let! _ = ins.Stmt.run()
-                return okJson (sprintf """{"id":"%s"}""" ins.Id)
+                return answer Blog.Codecs.Encode.blogSubmitSnapshotResponse { Id = ins.Id }
             with ex ->
                 return serverError ("snapshot failed: " + ex.Message)
     }

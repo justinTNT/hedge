@@ -71,12 +71,7 @@ let getFeed (query: GetFeed.Query) (services: Services) : JS.Promise<WorkerRespo
                 | Some last -> Some (sprintf "%d_%s" last.Timestamp last.Id)
                 | None -> None
             else None
-        let body =
-            Encode.object [
-                "items", Encode.list (List.map Encode.articlesFeedItem pageItems)
-                "nextCursor", (match nextCursor with Some c -> Encode.string c | None -> Encode.nil)
-            ] |> Encode.toString 0
-        return okJson body
+        return answer Encode.articlesGetFeedResponse { Items = pageItems; NextCursor = nextCursor }
     }
 
 let getPost (idOrSlug: string) (services: Services) : JS.Promise<WorkerResponse> =
@@ -112,9 +107,7 @@ let getPost (idOrSlug: string) (services: Services) : JS.Promise<WorkerResponse>
                   Comments = comments
                   Timestamp = r.ArticleDate }
 
-            let body =
-                Encode.object [ "post", Encode.articlesPostDetail post ] |> Encode.toString 0
-            return okJson body
+            return answer Encode.articlesGetPostResponse { Post = post }
     }
 
 /// A comment by `guest`: the accepted (signed / bridge-upgraded) guest the binding's rule admitted
@@ -168,8 +161,5 @@ let submitComment (guest: Hedge.GuestSession.Authorized) (req: SubmitComment.Req
 
         Hedge.Events.broadcast services.Events ctx postId "NewComment" (Articles.Codecs.Encode.articlesNewCommentEvent event)
 
-        let body =
-            Encode.object [ "comment", Encode.articlesCommentItem newComment ] |> Encode.toString 0
-
-        return okJson body
+        return answer Encode.articlesSubmitCommentResponse { Comment = newComment }
     }

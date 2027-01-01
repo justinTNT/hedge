@@ -49,10 +49,7 @@ let private catalogue (env: Env) =
 let getAlbums (env: Env) : JS.Promise<WorkerResponse> =
     promise {
         let! items = catalogue env
-        let body =
-            Encode.object [ "albums", Encode.list (List.map Encode.albumItem items) ]
-            |> Encode.toString 0
-        return okJson body
+        return answer Encode.getAlbumsResponse { Albums = items }
     }
 
 let exportCatalogue (env: Env) =
