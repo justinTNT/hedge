@@ -18,3 +18,5 @@ CREATE TABLE articles (
 
 -- Indexes
 CREATE INDEX idx_articles_created_at ON articles(created_at DESC);
+CREATE INDEX idx_articles_article_date ON articles(article_date);
+CREATE INDEX idx_articles_section_article_date ON articles(section, article_date);
