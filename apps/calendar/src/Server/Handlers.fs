@@ -21,7 +21,7 @@ let private oauthDeps : Identity.Handlers.OAuthDeps =
 /// dispatch over these.
 let writeDeps (env: Env) : Identity.Handlers.WriteDeps =
     { DB = env.DB
-      RequireGuest = Server.GuestConfig.require env
+      RequireGuest = Identity.Services.require (Server.IdentityConfig.identity env)
       ReassignStatements = Server.AttributionPolicy.reassignStatements
       CommentTables = Server.AttributionPolicy.commentTables }
 

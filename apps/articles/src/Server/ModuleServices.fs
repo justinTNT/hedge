@@ -12,27 +12,23 @@ open Hedge.Router
 open Hedge.GuestSession
 open Server.Env
 
-// The guest-session service each module gets — the shared signed-cookie policy bound from this
-// app's Env + Server.Identity (Server.GuestConfig), deferred so a missing GUEST_SECRET fails only
-// a comment write, not a feed read. `request` supplies the audience (host).
-let private guestService (env: Env) (request: WorkerRequest) : Hedge.GuestSession.Service =
-    Hedge.GuestSession.service (fun () -> Server.GuestConfig.deps env request)
-
-let private articles (env: Env) (request: WorkerRequest) : Articles.Services.Services =
+// The guest check each module gets is the identity module's, over this site's Services: nothing is
+// bound until a write asks, so a missing GUEST_SECRET fails only a comment write, not a feed read.
+let private articles (env: Env) : Articles.Services.Services =
     { DB = env.DB; Events = env.EVENTS; Author = Identity.Content.authorResolver env.DB
-      Guest = guestService env request; NewId = newId; Now = epochNow }
+      Guest = Identity.Services.guestService (Server.IdentityConfig.identity env); NewId = newId; Now = epochNow }
 
-let private blog (env: Env) (request: WorkerRequest) : Blog.Services.Services =
+let private blog (env: Env) : Blog.Services.Services =
     // Justat keeps snapshot capture DISABLED (CaptureEnabled = false → POST /api/blog/snapshot
     // returns 404, no write; the /archive route is not mounted below).
     { DB = env.DB; Blobs = env.BLOBS; Events = env.EVENTS; AdminKey = env.ADMIN_KEY
-      Author = Identity.Content.authorResolver env.DB; Guest = guestService env request
+      Author = Identity.Content.authorResolver env.DB; Guest = Identity.Services.guestService (Server.IdentityConfig.identity env)
       NewId = newId; Now = epochNow; CaptureEnabled = false }
 
 /// Compose every composed content module's dispatch (articles + blog) over records bound from
-/// `env` + `request`, in the order the generated site Routes expects (articles then blog).
+/// `env`, in the order the generated site Routes expects (articles then blog).
 let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
-    Server.Routes.dispatch (Articles.Composition.bind (articles env request)) (Blog.Composition.bind (blog env request)) request ctx
+    Server.Routes.dispatch (Articles.Composition.bind (articles env)) (Blog.Composition.bind (blog env)) request ctx
 
 /// Identity lifecycle HTTP (/api/auth/{identities,disconnect,revert,activate}), through the composed
 /// IdentityHttp module's generated routes. Who may call each write, and how much they may send, is said

@@ -11,13 +11,13 @@ open Hedge.Router
 open Hedge.GuestSession
 open Server.Env
 
-let private articles (env: Env) (request: WorkerRequest) : Articles.Services.Services =
+let private articles (env: Env) : Articles.Services.Services =
     { DB = env.DB; Events = env.EVENTS; Author = Identity.Content.authorResolver env.DB
-      Guest = Hedge.GuestSession.service (fun () -> Server.GuestConfig.deps env request)
+      Guest = Identity.Services.guestService (Server.IdentityConfig.identity env)
       NewId = newId; Now = epochNow }
 
 let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
-    Server.Routes.dispatch (Articles.Composition.bind (articles env request)) request ctx
+    Server.Routes.dispatch (Articles.Composition.bind (articles env)) request ctx
 
 /// Identity lifecycle HTTP (/api/auth/{identities,disconnect,revert,activate}), through the composed
 /// IdentityHttp module's generated routes. Who may call each write, and how much they may send, is said

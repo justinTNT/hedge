@@ -8,11 +8,12 @@
     <Compile Include="generated/Db.fs" />
   </ItemGroup>
   <!-- Shared identity persistence + handlers (Identity.Db / Sql / Server / Attribution / Handlers). Imported
-       before GuestConfig / Handlers / ModuleServices, which call it. -->
+       before IdentityConfig / Handlers / ModuleServices, which call it. -->
   <Import Project="../../../../packages/modules/identity/identity.server.props" />
   <ItemGroup>
-    <!-- Binds this app's Env + Identity.Server into the shared guest-session policy (Hedge.GuestSession). -->
-    <Compile Include="GuestConfig.fs" />
+    <!-- This site's identity as the identity module asks for it (Identity.Services). After the identity
+         props (whose Services it fills); before Handlers, ModuleServices and Worker (all bound from it). -->
+    <Compile Include="IdentityConfig.fs" />
   </ItemGroup>
   <!-- The calendar module's server layer (its own file list): after the app's generated Db, before the
        app's AttributionPolicy (which names Calendar.Sql/Db), AdminGen and Routes. -->

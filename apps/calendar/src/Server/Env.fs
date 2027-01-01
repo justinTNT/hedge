@@ -9,18 +9,10 @@ type Env = {
     EVENTS: DurableObjectNamespace
     BLOBS: R2Bucket
     ADMIN_KEY: string
-    ENVIRONMENT: string
     OAUTH_SECRET: string
-    /// Signed-guest-cookie signing secret (>= 32 random bytes), independent of OAUTH_SECRET. Bound as a
-    /// Cloudflare secret; guest operations fail closed if it is absent (see Server.GuestConfig).
-    GUEST_SECRET: string
-    /// OPTIONAL legacy-upgrade bridge window — a fresh deployment never had legacy guests, so leave unset
-    /// (hard cutover). See notes/GUEST-COOKIES-rollout-worksheet.md.
-    GUEST_MIGRATION_START: string
-    GUEST_BRIDGE_UNTIL: string
-    /// OPTIONAL graceful-key-rotation keyring + active key id. See Hedge.GuestSession.keyringFrom.
-    GUEST_KEYRING: string
-    GUEST_KEY_ID: string
+    // Guest signing (GUEST_SECRET, GUEST_KEY_ID, GUEST_KEYRING, GUEST_MIGRATION_START, GUEST_BRIDGE_UNTIL)
+    // and ENVIRONMENT are not here: the framework reads them itself, under those names, and says what
+    // each is (Hedge.GuestSession.fromEnv).
     GITHUB_CLIENT_ID: string
     GITHUB_CLIENT_SECRET: string
     // OIDC providers (empty ⇒ hidden from /api/auth/providers rather than erroring).

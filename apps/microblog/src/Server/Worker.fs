@@ -87,10 +87,10 @@ let exports = Hedge.Site.createWorker {
                    ResendKey = e.RESEND_API_KEY
                    MailgunKey = e.MAILGUN_API_KEY; MailgunDomain = e.MAILGUN_DOMAIN
                    SesId = e.AWS_SES_ACCESS_KEY_ID; SesSecret = e.AWS_SES_SECRET_ACCESS_KEY; SesRegion = e.AWS_SES_REGION |} })
-    // Signed guest cookies (independent of OAuth). Bound per request so the audience is the host;
-    // the single builder Server.GuestConfig.deps is shared with the identity handlers and module
-    // comment services, so there is one policy for this app.
-    GuestSession = Some (fun env request -> Server.GuestConfig.deps (env :?> Env) request)
+    // Signed guest cookies (independent of OAuth), bound per request so the audience is the host: the
+    // identity module's policy over this site's Services, the same one its routes and the content
+    // modules' guest checks are made with.
+    GuestSession = Some (fun env request -> Identity.Services.guests (Server.IdentityConfig.identity (env :?> Env)) request)
     AllowGuestUploads = true
     // darwin.news/rhymes: a second view over the same items, paired by rhyme-* tags.
     Mounts = mounts

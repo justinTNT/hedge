@@ -35,7 +35,7 @@ let private oauthDeps : Identity.Handlers.OAuthDeps =
 /// Public: Server.ModuleServices.identityHttp builds the IdentityHttp dispatch over these deps.
 let writeDeps (env: Env) : Identity.Handlers.WriteDeps =
     { DB = env.DB
-      RequireGuest = Server.GuestConfig.require env
+      RequireGuest = Identity.Services.require (Server.IdentityConfig.identity env)
       ReassignStatements = Server.AttributionPolicy.reassignStatements
       CommentTables = Server.AttributionPolicy.commentTables }
 
@@ -66,7 +66,7 @@ let mobileBootstrap (env: Env) : JS.Promise<WorkerResponse> =
 /// anonymous / no valid bearer). The bearer analogue of /api/auth/me for native clients.
 let mobileMe (request: WorkerRequest) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
-        match! Hedge.MobileSession.resolve (Server.GuestConfig.mobileDeps env) request with
+        match! Hedge.MobileSession.resolve (Identity.Mobile.bearer env.DB) request with
         | Hedge.MobileSession.Valid guestId ->
             let! identityJson = resolveIdentity env.DB guestId
             match identityJson with
@@ -91,7 +91,7 @@ let mobileReturn (request: WorkerRequest) (env: Env) : JS.Promise<WorkerResponse
     promise {
         let challenge = getQueryParam request.url "challenge"
         let! authz =
-            Hedge.GuestSession.requireGuest (Server.GuestConfig.deps env request) (Hedge.GuestSession.readCookie request)
+            Hedge.GuestSession.requireGuest (Identity.Services.guests (Server.IdentityConfig.identity env) request) (Hedge.GuestSession.readCookie request)
         match authz with
         | Hedge.GuestSession.Accepted guest when not (isNull (box challenge)) && challenge <> "" ->
             let! subject = Identity.Server.activeSubject env.DB guest.GuestId
@@ -156,11 +156,11 @@ let mobileSignout (request: WorkerRequest) (env: Env) : JS.Promise<WorkerRespons
     }
 
 /// POST /api/mobile/blobs — bearer-authorized comment-image upload for the native app. The framework's
-/// /api/blobs/guest is cookie-only, so this resolves the bearer (GuestConfig.require is bearer-aware)
+/// /api/blobs/guest is cookie-only, so this resolves the bearer (this site's write rule accepts one)
 /// and reuses the shared upload handler with the resolved guest.
 let mobileBlobUpload (request: WorkerRequest) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
-        match! Server.GuestConfig.require env request with
+        match! Identity.Services.require (Server.IdentityConfig.identity env) request with
         | Hedge.GuestSession.Accepted a -> return! handleGuestBlobUpload request env.BLOBS a.GuestId a.Replacement
         | Hedge.GuestSession.Rejected -> return unauthorized ()
     }

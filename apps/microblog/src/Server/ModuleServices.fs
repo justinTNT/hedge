@@ -13,17 +13,18 @@ open Hedge.Router
 open Hedge.GuestSession
 open Server.Env
 
-/// The blog module's Services, adapted from this app's Env + request (the request supplies the
-/// guest-session audience; the guest service is deferred so it costs nothing on a read).
-let blog (env: Env) (request: WorkerRequest) : Blog.Services.Services =
+/// The blog module's Services, adapted from this app's Env. The guest check is bound when a write
+/// asks, so it costs nothing on a read. The request is taken only so this has the idealist variant's
+/// shape (which the site-agnostic Worker calls); the guest check reads the request it is given.
+let blog (env: Env) (_request: WorkerRequest) : Blog.Services.Services =
     { DB = env.DB
       Blobs = env.BLOBS
       Events = env.EVENTS
       AdminKey = env.ADMIN_KEY
       Author = Identity.Content.authorResolver env.DB
-      // Bearer-first (Capacitor POC), else the signed cookie. A web request carries no bearer, so this
-      // is identical to the cookie-only service; a native client's Authorization: Bearer resolves here.
-      Guest = Hedge.MobileSession.service (Server.GuestConfig.mobileDeps env) (fun () -> Server.GuestConfig.deps env request)
+      // This site's write rule (Server.IdentityConfig): the native app's bearer first, else the signed
+      // cookie. A web request carries no bearer, so for it this is the cookie alone.
+      Guest = Identity.Services.guestService (Server.IdentityConfig.identity env)
       NewId = newId
       Now = epochNow
       CaptureEnabled = true }
@@ -45,7 +46,7 @@ let [<Literal>] private mobileBodyCap = 24000
 /// Mobile bearer-session HTTP (/api/mobile/{bootstrap,me,exchange,signout}) through the composed
 /// MobileHttp module's generated routes. The browser-OAuth /api/mobile/return redirect and the
 /// /api/mobile/blobs multipart upload stay hand-wired in Worker.fs. Every other path is None. The handler
-/// bodies are this app's (Server.Handlers.mobile* close over Server.GuestConfig / Server.AttributionPolicy /
+/// bodies are this app's (Server.Handlers.mobile* close over Server.IdentityConfig / Server.AttributionPolicy /
 /// Identity.Mobile), so the generated Handlers record is bound here rather than by a module-side Composition.
 ///
 /// bootstrap and signout carry no body and me is a GET, so nothing is read for them. exchange carries one:

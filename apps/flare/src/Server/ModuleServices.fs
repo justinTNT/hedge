@@ -15,7 +15,7 @@ open Server.Env
 /// identity is a provider account, not the anonymous fallback). No cookie → guest before the signing
 /// policy is bound, so a public read works on a deployment that has not configured GUEST_SECRET yet.
 let private viewer (env: Env) : Content.Server.Viewer.ViewerResolver =
-    Identity.Content.viewer (Server.GuestConfig.require env) env.DB
+    Identity.Content.viewer (Identity.Services.require (Server.IdentityConfig.identity env)) env.DB
 
 /// The calendar module's Services, adapted from this app's Env. The flaring log is projected into the
 /// stream per read (Server.Flare.derived): one entry per flaring period, nothing stored here.

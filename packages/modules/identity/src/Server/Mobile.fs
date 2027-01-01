@@ -29,6 +29,12 @@ let resolveByHash (db: D1Database) (now: int) (tokenHash: string) : JS.Promise<s
             else return Some (row?guest_id : string)
     }
 
+/// The framework's bearer lookup (Hedge.MobileSession.Deps) over this database's sessions. `now` is
+/// read at each lookup, so expiry is judged when the bearer is presented; nothing is queried for a
+/// request that carries no `Authorization: Bearer`.
+let bearer (db: D1Database) : Hedge.MobileSession.Deps =
+    { LookupByHash = fun hash -> resolveByHash db (epochNow ()) hash }
+
 /// Mint a new opaque bearer for `guestId`: generate a high-entropy secret, store ONLY its SHA-256 hash
 /// with an absolute expiry, and RETURN THE SECRET (the only time it exists server-side). The caller
 /// stores it in the device Keychain/Keystore and presents it as `Authorization: Bearer <secret>`.

@@ -18,7 +18,9 @@ let blog (env: Env) (request: WorkerRequest) : Blog.Services.Services =
       Events = env.EVENTS
       AdminKey = env.ADMIN_KEY
       Author = Identity.Content.authorResolver env.DB
-      Guest = Hedge.GuestSession.service (fun () -> Server.GuestConfig.deps env request)
+      // The signed cookie alone, as this site's comments have always been judged: a bearer is not
+      // asked for here (this site has no mobile sessions to look one up in).
+      Guest = Hedge.GuestSession.service (fun () -> Identity.Services.guests (Server.IdentityConfig.identity env) request)
       NewId = newId
       Now = epochNow
       CaptureEnabled = true }
@@ -82,7 +84,7 @@ let [<Literal>] private mobileBodyCap = 24000
 /// Mobile bearer-session HTTP (/api/mobile/{bootstrap,me,exchange,signout}) through the composed
 /// MobileHttp module's generated routes. The browser-OAuth /api/mobile/return redirect and the
 /// /api/mobile/blobs multipart upload stay hand-wired in Worker.fs. Every other path is None. The handler
-/// bodies are this app's (Server.Handlers.mobile* close over Server.GuestConfig / Server.AttributionPolicy /
+/// bodies are this app's (Server.Handlers.mobile* close over Server.IdentityConfig / Server.AttributionPolicy /
 /// Identity.Mobile), so the generated Handlers record is bound here rather than by a module-side Composition.
 ///
 /// bootstrap and signout carry no body and me is a GET, so nothing is read for them. exchange carries one:
