@@ -32,4 +32,7 @@ npm run dev
 ./test.sh
 ```
 
-Runs the microblog golden model build and a scaffold-then-build pipeline. If it passes, the framework is correct.
+Regenerates every app and module (committed generated code must come out byte for byte),
+compiles every app's server and client, runs the framework's fixtures and Native Plants' tests,
+then scaffolds a new app, builds it and sends requests through its Worker. It ends with
+"All tests passed." It does not start any checked-in app's Worker or open a page.

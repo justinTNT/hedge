@@ -4,8 +4,6 @@ module Codecs
 open Thoth.Json
 open Hedge.Interface
 open Hedge.Codec
-open Models.Domain
-open Models.Api
 
 /// Unwrap helpers — terse pattern matches used in Handlers.fs.
 let inline pk (PrimaryKey v) = v
@@ -22,28 +20,34 @@ let inline uq (Unique v) = v
 module Encode =
 
     // -- Domain types --
-    let inline article (v: Article) = encode v
+    let inline article (v: Models.Domain.Article) = encode v
 
     // -- API view types --
-    let inline articleDetail (v: GetArticle.ArticleDetail) = encode v
+    let inline articleDetail (v: Models.Api.GetArticle.ArticleDetail) = encode v
 
     // -- API request encoders --
+
+    // -- API response encoders --
+    let inline searchResponse (v: Models.Api.Search.Response) = encode v
+    let inline getArticleResponse (v: Models.Api.GetArticle.Response) = encode v
+    let inline getSectionResponse (v: Models.Api.GetSection.Response) = encode v
+    let inline getFrontResponse (v: Models.Api.GetFront.Response) = encode v
 
     // -- WebSocket event encoders --
 
 module Decode =
 
     // -- Domain types --
-    let article : Decoder<Article> = decode<Article>()
+    let article : Decoder<Models.Domain.Article> = decode<Models.Domain.Article>()
 
     // -- API view types --
-    let articleDetail : Decoder<GetArticle.ArticleDetail> = decode<GetArticle.ArticleDetail>()
+    let articleDetail : Decoder<Models.Api.GetArticle.ArticleDetail> = decode<Models.Api.GetArticle.ArticleDetail>()
 
     // -- API response decoders --
-    let searchResponse : Decoder<Search.Response> = decode<Search.Response>()
-    let getArticleResponse : Decoder<GetArticle.Response> = decode<GetArticle.Response>()
-    let getSectionResponse : Decoder<GetSection.Response> = decode<GetSection.Response>()
-    let getFrontResponse : Decoder<GetFront.Response> = decode<GetFront.Response>()
+    let searchResponse : Decoder<Models.Api.Search.Response> = decode<Models.Api.Search.Response>()
+    let getArticleResponse : Decoder<Models.Api.GetArticle.Response> = decode<Models.Api.GetArticle.Response>()
+    let getSectionResponse : Decoder<Models.Api.GetSection.Response> = decode<Models.Api.GetSection.Response>()
+    let getFrontResponse : Decoder<Models.Api.GetFront.Response> = decode<Models.Api.GetFront.Response>()
 
     // -- API request decoders --
 

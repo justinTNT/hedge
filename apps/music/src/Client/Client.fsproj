@@ -3,13 +3,11 @@
     <TargetFramework>netstandard2.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="GuestSession.fs" />
-    <Compile Include="../../../../packages/hedge/src/Client/Api.fs" />
     <Compile Include="generated/ClientGen.fs" />
-    <Compile Include="RichText.fs" />
     <Compile Include="App.fs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../../../../packages/hedge/src/Client/Hedge.Client.fsproj" />
     <ProjectReference Include="../../../../packages/hedge/src/Hedge/Hedge.fsproj" />
     <ProjectReference Include="../Models/Models.fsproj" />
     <ProjectReference Include="../Codecs/Codecs.fsproj" />

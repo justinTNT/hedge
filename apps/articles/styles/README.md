@@ -1,20 +1,22 @@
 # Articles styles
 
-Each Articles deployment ships **one** tenant stylesheet — its own visual
-choices — on top of the shared base. The app assembles the selected tenant's
-CSS at build time from `SITE_SLUG`; nothing else's CSS is shipped. Mirrors
-`apps/microblog/styles/`.
+Each Articles site is styled by **one** tenant stylesheet — its own visual
+choices — on top of the shared base. A build carries every tenant file; a
+site's pages link only its own, the one its `SITE_STYLESHEET` var names
+(`wrangler.toml`), added by the Worker after the shared styles when it serves
+the page. Mirrors `apps/microblog/styles/`.
 
 ## Two independent axes
 
 - **`HEDGE_SITE`** selects *composition* + client entry: default/justat boots
   the unified shell (articles + blog in one document); `ndct` boots the articles
   standalone entry (no blog). It does **not** pick a theme.
-- **`SITE_SLUG`** selects *presentation* (this base + one tenant file). It does
-  **not** change which modules are composed.
+- **The site's vars** select *presentation* (`SITE_SLUG`, `SITE_STYLESHEET`: this
+  base + one tenant file). They do **not** change which modules are composed.
 
-They're orthogonal: an unset `SITE_SLUG` never silently borrows a theme from the
-composition, and choosing a theme never changes the modules.
+They're orthogonal: a site with no stylesheet named never silently borrows a theme
+from the composition, and choosing a theme never changes the modules. The first is
+a build input (a build per composition); the second is read when a request arrives.
 
 ## Layout
 
@@ -40,33 +42,39 @@ styles/
 
 ## Selection
 
-`SITE_SLUG` selects the tenant for both dev and build.
+A site is a wrangler environment, and two of its vars select its styling:
 
-| `SITE_SLUG`                   | Public site gets                        |
-| ----------------------------- | --------------------------------------- |
-| absent or empty               | base.css only; no tenant, no body class |
-| `justat` / `ndct`             | base.css + that tenant file             |
-| unknown / malformed / no file | build & dev **fail** with a clear error |
+| var               | does                                                        |
+| ----------------- | ----------------------------------------------------------- |
+| `SITE_SLUG`       | stamps `tenant-<slug>` on the public `<body>`               |
+| `SITE_STYLESHEET` | names the tenant file, e.g. `/styles/tenants/justat.css`    |
 
-Adding a tenant = drop a `tenants/<slug>.css` file. No Vite edit, no base edit,
-no other tenant edit.
+A site with no `SITE_STYLESHEET` renders on base.css alone. One that names a
+file the build does not have is stopped before it is deployed: `deploy:justat`
+and `deploy:ndct` run `npm run check:site`.
+
+Adding a tenant = drop a `tenants/<slug>.css` file and name it in that site's
+vars. No Vite edit, no base edit, no other tenant edit.
 
 ## Commands (from `apps/articles`)
 
 ```sh
-HEDGE_SITE=justat SITE_SLUG=justat npm run dev     # shell + justat theme
-HEDGE_SITE=ndct   SITE_SLUG=ndct   npm run dev     # ndct standalone + ndct theme
-SITE_SLUG= npm run dev                             # shell, shared-only (no tenant)
+CLOUDFLARE_ENV=justat HEDGE_SITE=justat npm run dev   # shell, as justat.at: its theme, title and features
+CLOUDFLARE_ENV=ndct   HEDGE_SITE=ndct   npm run dev   # ndct standalone, as nowdochemtrails.net
+npm run dev                                           # shell, shared-only (the top-level vars name no site)
 ```
 
-Switching `SITE_SLUG` (or `HEDGE_SITE`) requires restarting the dev server.
-Editing the selected tenant file (or base.css) hot-reloads normally.
+`CLOUDFLARE_ENV` is wrangler's own variable, so Vite's dev server and the
+`wrangler dev` beside it are the same site. Switching it (or `HEDGE_SITE`)
+requires restarting the dev server. Editing the site's tenant file (or base.css)
+hot-reloads normally.
 
 ## Override order & cascade
 
-Vite bundles `base.css` first, then the selected `tenants/<slug>.css`; tenant
-rules (`body.tenant-<slug> …`) also out-specify the base `.class` rules, so
-appearance doesn't depend on load order. Comment presentation comes from the
+Vite bundles `base.css` (and the blog mount's styles where the blog is composed);
+the site's `tenants/<slug>.css` is a separate file, linked after it, so tenant
+rules come after base and win. Tenant rules (`body.tenant-<slug> …`) also
+out-specify the base `.class` rules, so appearance doesn't depend on load order. Comment presentation comes from the
 shared `comments.css` (via base) + articles' own `.comment-*` in base + tenant
 colour tweaks.
 

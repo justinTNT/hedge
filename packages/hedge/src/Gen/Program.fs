@@ -43,8 +43,7 @@ let writeIfChanged (path: string) (content: string) =
 
 /// Module-emit pass: write a content module's host-invariant generated surface
 /// (Blog.Codecs / Blog.Db / Blog.ClientGen / Blog.AdminGen) into its own
-/// packages/modules/<m>/generated/. Always `qualify=true` (a surface is fully
-/// qualified regardless of composition) and no unwrap helpers (those live once in
+/// packages/modules/<m>/generated/. No unwrap helpers (those live once in
 /// the site "Codecs"). Run from an app dir that composes the module (so its Models
 /// assembly loads): `dotnet run --project src/Gen/Gen.fsproj -- module <path>`.
 let emitModuleSurface (m: GenModule) =
@@ -52,16 +51,16 @@ let emitModuleSurface (m: GenModule) =
     let ns = m.Namespace          // e.g. "Blog"
     let dir = m.SurfaceDir
     writeIfChanged (Path.Combine(dir, "generated/Codecs.fs"))
-        (generateCodecsFs domainTypes endpoints wsTypes true ns (ns + ".Codecs") false)
+        (generateCodecsFs domainTypes endpoints wsTypes (ns + ".Codecs") false)
     writeIfChanged (Path.Combine(dir, "generated/Db.fs"))
         (generateDbFs (ns + ".Db") metas)
     writeIfChanged (Path.Combine(dir, "generated/ClientGen.fs"))
-        (generateClientGenFs endpoints wsTypes true ns (ns + ".ClientGen") (ns + ".Codecs"))
+        (generateClientGenFs endpoints wsTypes (ns + ".ClientGen") (ns + ".Codecs"))
     writeIfChanged (Path.Combine(dir, "generated/AdminGen.fs"))
-        (generateAdminFs (ns + ".AdminGen") [] metas)
-    // C3: the module's route contract (Handlers record + dispatch), decoupled from Server.Env.
+        (generateAdminFs (ns + ".AdminGen") metas)
+    // The module's route contract (Handlers record + dispatch), decoupled from Server.Env.
     writeIfChanged (Path.Combine(dir, "generated/RouteContract.fs"))
-        (generateRouteContractFs ns endpoints)
+        (generateRouteContractFs (ns + ".RouteContract") (ns + ".Codecs") endpoints)
     printfn "Module surface: %s -> %s/generated (%d types, %d endpoints)" ns dir (List.length domainTypes) (List.length endpoints)
 
 // ============================================================
@@ -90,30 +89,19 @@ let private runSite (argv: string array) =
         let names = dups |> List.map (fun (name, n) -> sprintf "%s (x%d)" name n) |> String.concat ", "
         failwithf "gen-modules: domain type short-name(s) collide across modules: %s. Rename so every module's domain types are globally unique (see notes/MODULES.md)." names
 
-    // Composing >1 module forces namespace-qualified type refs (colliding module
-    // names) and per-module identifier prefixes; single-module stays byte-identical.
-    let qualify = List.length modules > 1
-    // When not qualifying (single module), the codec/client opens use that module's
-    // own namespace — "Models" for the current apps, but any module's ns (e.g. "Blog"
-    // for a standalone blog site). Harmless when qualifying (opens aren't emitted).
-    let singleNs = match modules with [ m ] -> m.Namespace | _ -> "Models"
-
     // Split: an OWNED content module emits its own surface (compiled from
-    // packages/modules/<m>/generated), so the site emits Codecs/Db/ClientGen for the
-    // identity/root slice only + a thin AdminGen registry that appends each owned
-    // module's `tables`. schema.sql + Routes stay COMBINED (cross-module FKs, one
-    // dispatch). One-off single-apps have no owned modules -> identity slice = the
-    // whole app, so their output is byte-identical to before.
+    // packages/modules/<m>/generated), so the site emits Codecs/Db/ClientGen/AdminGen and a
+    // RouteContract for the identity/root slice only. schema.sql + Routes stay COMBINED
+    // (cross-module FKs, one dispatch). One-off single-apps have no owned modules ->
+    // identity slice = the whole app.
     let ownedModules = modules |> List.filter (fun m -> m.Owned)
     let idPer = modules |> List.filter (fun m -> not m.Owned) |> List.map reflectModule
     let idDomainTypes = idPer |> List.collect (fun (d, _, _, _) -> d)
     let idWsTypes = idPer |> List.collect (fun (_, w, _, _) -> w)
     let idEndpoints = idPer |> List.collect (fun (_, _, e, _) -> e)
     let idMetas = idPer |> List.collect (fun (_, _, _, m) -> m)
-    let ownedCodecs = ownedModules |> List.map (fun m -> m.Namespace + ".Codecs")
-    let ownedRegistries = ownedModules |> List.map (fun m -> m.Namespace + ".AdminGen.tables")
 
-    // Per-composition glue (Routes / AdminGen registry / schema.sql) differs by which
+    // Per-composition glue (Routes / AdminGen / schema.sql) differs by which
     // modules a site composes, so when a site-specific manifest (gen-modules.<site>.json)
     // is in use, write it to a <name>.<site> committed path. The default site (no such
     // manifest, e.g. justat = the superset) keeps the plain path. This makes each site's
@@ -130,8 +118,9 @@ let private runSite (argv: string array) =
         if not (System.String.IsNullOrEmpty site) && File.Exists (sprintf "gen-modules.%s.json" site)
         then "." + site else ""
 
-    // AdminGen — identity tables + each owned module's registry (composition order).
-    let admin = generateAdminFs "Server.AdminGen" ownedRegistries idMetas
+    // AdminGen — the identity slice's descriptors (an owned module's are in its own surface).
+    // None is in admin until the host lists it.
+    let admin = generateAdminFs "Server.AdminGen" idMetas
     writeIfChanged (sprintf "src/Server/generated/AdminGen%s.fs" siteSuffix) admin
 
     // Db — identity slice: shared/unsuffixed, so only the default composition writes it (see above).
@@ -143,23 +132,35 @@ let private runSite (argv: string array) =
     writeIfChanged (sprintf "schema%s.sql" siteSuffix) schemaSql
 
     // Codecs — identity slice: shared/unsuffixed, default composition only (see Db above).
-    let codecs = generateCodecsFs idDomainTypes idEndpoints idWsTypes qualify singleNs "Codecs" true
+    let codecs = generateCodecsFs idDomainTypes idEndpoints idWsTypes "Codecs" true
     if siteSuffix = "" then writeIfChanged "src/Codecs/generated/Codecs.fs" codecs
 
     // ClientGen — identity slice: shared/unsuffixed, default composition only (see Db above).
-    let clientGen = generateClientGenFs idEndpoints idWsTypes qualify singleNs "Client.ClientGen" "Codecs"
+    let clientGen = generateClientGenFs idEndpoints idWsTypes "Client.ClientGen" "Codecs"
     if siteSuffix = "" then writeIfChanged "src/Client/generated/ClientGen.fs" clientGen
 
-    // Routes — content apps: a thin composer over each owned module's RouteContract.dispatch
-    // (Server.Env-free); one-off apps: the pre-C3 env-based inline dispatch (empty owned list).
-    let routes = generateRoutesFs ownedCodecs (ownedModules |> List.map (fun m -> m.Namespace)) endpoints
-    writeIfChanged (sprintf "src/Server/generated/Routes%s.fs" siteSuffix) routes
+    // RouteContract — the site's own endpoints (the identity/root slice), in the shape a module's
+    // have: a Handlers record and a dispatch, bound by the app's Server.Composition. Shared and
+    // unsuffixed like Codecs above, so only the default composition writes it. A site with no
+    // endpoints of its own has none.
+    let hasOwnRoutes = not (List.isEmpty idEndpoints)
+    if hasOwnRoutes && siteSuffix = "" then
+        writeIfChanged "src/Server/generated/RouteContract.fs"
+            (generateRouteContractFs "Server.RouteContract" "Codecs" idEndpoints)
 
-    // Step 8: Generate Handlers.fs stubs (only if file doesn't exist)
+    // Routes — the composer over every route contract this site has: its own first, then each
+    // owned module's. Whatever the composition, the host binds one Handlers record for each.
+    let contracts = [ if hasOwnRoutes then "Server" ] @ (ownedModules |> List.map (fun m -> m.Namespace))
+    writeIfChanged (sprintf "src/Server/generated/Routes%s.fs" siteSuffix) (generateRoutesFs contracts)
+
+    // Step 8: the authored files an app's own endpoints need, written once (never over an existing
+    // file): a stub per handler, and those handlers bound into the contract above.
     if not (File.Exists "src/Server/Handlers.fs") then
-        let handlers = generateHandlersFs endpoints
-        writeIfChanged "src/Server/Handlers.fs" handlers
+        writeIfChanged "src/Server/Handlers.fs" (generateHandlersFs idEndpoints)
         printfn "  Created handler stubs: src/Server/Handlers.fs"
+    if hasOwnRoutes && not (File.Exists "src/Server/Composition.fs") then
+        writeIfChanged "src/Server/Composition.fs" (generateCompositionFs idEndpoints)
+        printfn "  Created the route binding: src/Server/Composition.fs"
 
     printfn "Generated %d domain types, %d endpoints, %d WS events" (List.length domainTypes) (List.length endpoints) (List.length wsTypes)
 

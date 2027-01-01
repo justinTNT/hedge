@@ -1,6 +1,6 @@
 /// How generated code spells things: field types and attributes as schema-DSL text, and the
-/// names and type references the emitters share (unprefixed for the root module, prefixed and
-/// qualified for a composed one).
+/// names and type references the emitters share. A generated identifier is unprefixed for the
+/// root module and prefixed for a composed one; a type reference is always qualified.
 module Gen.Emit.Names
 
 open System
@@ -55,13 +55,11 @@ let apiRef (ep: ParsedEndpoint) = sprintf "%s.Api.%s" ep.Namespace ep.ModuleName
 let genName (namePrefix: string) (pascalBase: string) =
     if namePrefix = "" then toCamelCase pascalBase else namePrefix + pascalBase
 
-/// Type-reference emission. When `qualify` (a multi-module compose), every type ref
-/// is namespace-qualified so colliding module names (both apps have `SubmitComment`)
-/// disambiguate; when single-module, refs stay unqualified via `open` — byte-identical.
-let domainRef (qualify: bool) (t: Type) = if qualify then qualifiedTypeName t else t.Name
-let apiTypeRef (qualify: bool) (ep: ParsedEndpoint) (suffix: string) =
-    if qualify then sprintf "%s.Api.%s.%s" ep.Namespace ep.ModuleName suffix
-    else sprintf "%s.%s" ep.ModuleName suffix
+/// A type of an API module, by its full name ("Blog.Api.SubmitComment.Request"). Every type
+/// reference the generator writes is qualified (domain types by `qualifiedTypeName`), whether the
+/// site composes one module or several: generated code opens no model namespace, so two modules
+/// with a `SubmitComment` each cannot collide and there is one spelling to read.
+let apiTypeRef (ep: ParsedEndpoint) (suffix: string) = sprintf "%s.%s" (apiRef ep) suffix
 
 /// A field of a GetQuery/GetByQuery `'query` record, reduced to what codegen needs:
 /// the query-string key (field name, first char lowercased) and how to (de)serialize it.

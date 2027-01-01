@@ -71,10 +71,11 @@ articles at the root, a blog at `/blog`, one deploy, one D1.
   generated names — with *no* special root. A `primary` flag (or `OnPath "/"` mount)
   decides who serves the naked URL, fully decoupled from paths/tables/names.
   Consequences:
-  - The generator gets **simpler**: the `qualify`/byte-identical branch (emit
-    unprefixed for the root, prefixed otherwise) collapses to *always* prefix +
-    *always* qualify. The root special-case is complexity that only pays for
-    not-migrating-yet.
+  - The generator gets **simpler**: type references are *always* qualified (done
+    2027-01-01: the `qualify` switch is gone, so a single-module site's generated code
+    spells `Models.Api.X.Request` as a composed one's does). Prefixing is *not* made
+    uniform: the unprefixed path is kept for the identity base and for a one-off app's
+    own models (see '"No root module" resolved' below, which is the later word on this).
   - The per-site "where's the content API" wart disappears: clients (e.g. the hedge
     extension) post to `/api/blog/item` **uniformly** on every site — no per-site
     `apiPrefix` needed. (Today the extension compiles the microblog's root-mounted
@@ -232,8 +233,9 @@ in each app's own Models for now; deduping into a shared package is a later refi
   `RichText`) stays app-level, compiled **once**, referenced by all modules — never
   re-linked per module. (Module source *is* recompiled per *site* that mounts it —
   the compile-in-consumer consequence, until split-gen makes modules libraries.)
-- **Generator** drops the root special-case: *always* prefix + *always* qualify (the
-  `qualify`-on-compose branch collapses — simpler).
+- **Generator**: *always* qualify (done 2027-01-01; the `qualify`-on-compose branch is
+  gone). The unprefixed path stays, as resolved above: it is what serves the identity
+  base, so only content modules are prefixed.
 - **Client** — generalize the routing/API split done for blog: each mounted module's
   client gets `routingBase` (its mount path; `""` when primary at `/`) + `apiPrefix`
   (its module's `/api/<m>` prefix). So a primary module routes at `/` but still calls

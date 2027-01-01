@@ -14,18 +14,16 @@ open Hedge.Workers
 open Hedge.Router
 open Alerts.Services
 
-let private okBool () =
-    okJson (Encode.object [ "ok", Encode.bool true ] |> Encode.toString 0)
-
 /// affected-row count from a run() result's meta.
 let private changedRows (r: D1Result<obj>) : int =
     if isNull (box r.meta) then 0 else (r.meta?changes : int)
 
 /// A state-guarded single-row UPDATE: 0 rows changed = already decided by another curator -> 409.
-let private guardedUpdate (services: Services) (sql: string) (args: obj array) : JS.Promise<WorkerResponse> =
+/// `changed` is the endpoint's own answer for a row that did change.
+let private guardedUpdate (services: Services) (sql: string) (args: obj array) (changed: unit -> WorkerResponse) : JS.Promise<WorkerResponse> =
     promise {
         let! r = (bind (services.DB.prepare sql) args).run()
-        return if changedRows r > 0 then okBool ()
+        return if changedRows r > 0 then changed ()
                else jsonResponse """{"error":"Already actioned by another curator"}""" 409
     }
 
@@ -43,17 +41,17 @@ let queue (services: Services) : JS.Promise<WorkerResponse> =
                    PublishedAt = rowInt row "published_at"
                    Topic = rowStr row "topic" } : Alerts.Api.Queue.Item))
             |> Array.toList
-        let body =
-            Encode.object [ "items", Encode.list (items |> List.map Alerts.Codecs.Encode.alertsItem) ]
-            |> Encode.toString 0
-        return okJson body
+        return answer Alerts.Codecs.Encode.alertsQueueResponse { Items = items }
     }
 
 let approve (req: Alerts.Api.Approve.Request) (services: Services) : JS.Promise<WorkerResponse> =
     guardedUpdate services Sql.approvePendingPost [| box req.Id |]
+        (fun () -> answer Alerts.Codecs.Encode.alertsApproveResponse { Ok = true })
 
 let dismiss (req: Alerts.Api.Dismiss.Request) (services: Services) : JS.Promise<WorkerResponse> =
     guardedUpdate services Sql.rejectPendingPost [| box req.Id |]
+        (fun () -> answer Alerts.Codecs.Encode.alertsDismissResponse { Ok = true })
 
 let editFraming (req: Alerts.Api.EditFraming.Request) (services: Services) : JS.Promise<WorkerResponse> =
     guardedUpdate services Sql.updateFraming [| box req.Title; box req.Snippet; box req.OwnerComment; box req.Id |]
+        (fun () -> answer Alerts.Codecs.Encode.alertsEditFramingResponse { Ok = true })

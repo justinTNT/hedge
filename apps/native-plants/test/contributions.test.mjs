@@ -408,10 +408,11 @@ test('v2 enforces credential-backed contributors and current grants independentl
 
 test('Native Plants explicitly registers only catalogue, grants and read-only identity descriptors',async()=>{
   const f=fixture(),headers={'X-Admin-Key':f.env.ADMIN_KEY};
-  const {tables}=await import('../dist/server/generated/AdminGen.js');
+  const generated=await import('../dist/server/generated/AdminGen.js');
   const {adminConfig}=await import('../dist/server/AdminConfig.js');
-  // Changing the generated aggregate cannot register a table in the authored host list.
-  const before=[...adminConfig.Tables].map(t=>t.Name);tables.head={...tables.head,Name:'FuturePrivateTable'};
+  // The generator writes a descriptor per table and no list of them: nothing gathers the private ones.
+  assert.equal(generated.tables,undefined);assert.equal(generated.plantNote.Name,'PlantNote');
+  const before=[...adminConfig.Tables].map(t=>t.Name);
   const data=await body200(await f.get('/api/admin/types','',headers));
   assert.deepEqual(data.types.map(t=>t.name).sort(),['GlossaryTerm','Grant','Identity','Plant','PlantMap','PlantPhoto','SourceReference'].sort());
   assert.deepEqual([...adminConfig.Tables].map(t=>t.Name),before);

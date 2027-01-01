@@ -16,13 +16,15 @@ let main _ =
     if not badThrew then failwith "endpoint-name diagnostic did not fire for a misnamed endpoint property"
     Directory.CreateDirectory "test/BoundaryFixtures/generated" |> ignore
     let write name (content:string) = File.WriteAllText("test/BoundaryFixtures/generated/"+name,content)
-    write "Codecs.fs" (generateCodecsFs [] eps [] true "Probe" "Codecs" false)
-    write "Routes.fs" (generateRoutesFs [] [] eps)
-    write "RouteContract.fs" ((generateRouteContractFs "Probe" eps).Replace("open Probe.Codecs", "open Codecs"))
-    write "ClientGen.fs" (generateClientGenFs eps [] true "Probe" "Probe.ClientGen" "Codecs")
+    write "Codecs.fs" (generateCodecsFs [] eps [] "Codecs" false)
+    write "RouteContract.fs" (generateRouteContractFs "Server.RouteContract" "Codecs" eps)
+    write "Routes.fs" (generateRoutesFs [ "Server" ])
+    // The binding a new app starts from is compiled and run (Runtime.site), not only read.
+    write "Composition.fs" (generateCompositionFs eps)
+    write "ClientGen.fs" (generateClientGenFs eps [] "Probe.ClientGen" "Codecs")
     let stubs = generateHandlersFs eps
     if not(stubs.Contains("let readPrivate (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)")) then failwith "Context handler stub"
     // PostEmpty stub is env-shaped (no request DTO arg), like a context-carrying GET.
     if not(stubs.Contains("let ping (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)")) then failwith "PostEmpty handler stub shape"
-    printfn "Generated request-aware standalone/module fixtures."
+    printfn "Generated the request-aware route contract, its binding and the site dispatch."
     0

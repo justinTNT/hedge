@@ -71,7 +71,7 @@ let rec imageExpr (collectorName: Type -> string) (carries: Type -> bool) (t: Ty
 /// `moduleName` is the emitted F# module (site: "Codecs"; a module surface: "Blog.Codecs").
 /// `emitHelpers` emits the unwrap helpers (pk/ct/…) — only in the site "Codecs", never in a
 /// module surface, so opening both doesn't double-define them.
-let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (wsTypes: (Type * string) list) (qualify: bool) (singleNs: string) (moduleName: string) (emitHelpers: bool) : string =
+let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (wsTypes: (Type * string) list) (moduleName: string) (emitHelpers: bool) : string =
     let domainNames = domainTypes |> List.map (fun t -> toCamelCase t.Name) |> Set.ofList
     let lines = ResizeArray<string>()
     let emit s = lines.Add(s)
@@ -82,12 +82,7 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
     emit "open Thoth.Json"
     emit "open Hedge.Interface"
     emit "open Hedge.Codec"
-    // Composing modules qualifies every type ref (colliding module names), so no
-    // opens; single-module opens its own namespace (`singleNs`) for byte-identical
-    // output — `Models` for the current apps, but any module's ns (e.g. `Blog`).
-    if not qualify then
-        emit (sprintf "open %s.Domain" singleNs)
-        emit (sprintf "open %s.Api" singleNs)
+    // No model namespace is opened: every type reference below is qualified (Names.apiTypeRef).
     emit ""
     if emitHelpers then
         emit "/// Unwrap helpers — terse pattern matches used in Handlers.fs."
@@ -105,7 +100,7 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
     emit "module Encode ="
     // A read-only API module can have no domain, request or event encoders.
     // Keep its empty namespace valid F# without inventing a wire contract.
-    if domainTypes.IsEmpty && wsTypes.IsEmpty && (endpoints |> List.forall (fun ep -> ep.RequestType.IsNone && ep.ViewTypes.IsEmpty)) then
+    if domainTypes.IsEmpty && wsTypes.IsEmpty && (endpoints |> List.forall (fun ep -> ep.RequestType.IsNone && ep.ResponseType.IsNone && ep.ViewTypes.IsEmpty)) then
         emit "    do ()"
     emit ""
 
@@ -113,7 +108,7 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
     emit "    // -- Domain types --"
     for t in domainTypes do
         let name = toCamelCase t.Name
-        emit (sprintf "    let inline %s (v: %s) = encode v" name (domainRef qualify t))
+        emit (sprintf "    let inline %s (v: %s) = encode v" name (qualifiedTypeName t))
     emit ""
 
     // API view types
@@ -121,7 +116,7 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
     for ep in endpoints do
         for vt in ep.ViewTypes do
             let name = viewCodecName domainNames ep.NamePrefix vt
-            emit (sprintf "    let inline %s (v: %s) = encode v" name (apiTypeRef qualify ep vt.Name))
+            emit (sprintf "    let inline %s (v: %s) = encode v" name (apiTypeRef ep vt.Name))
     emit ""
 
     // API request encoders
@@ -130,7 +125,18 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
         match ep.RequestType with
         | Some _ ->
             let name = genName ep.NamePrefix ep.ModuleName + "Req"
-            emit (sprintf "    let inline %s (v: %s) = encode v" name (apiTypeRef qualify ep "Request"))
+            emit (sprintf "    let inline %s (v: %s) = encode v" name (apiTypeRef ep "Request"))
+        | None -> ()
+    emit ""
+
+    // API response encoders: what a handler answers with (Hedge.Router.answer), so the body is the
+    // endpoint's declared Response, the type the client's decoder below reads.
+    emit "    // -- API response encoders --"
+    for ep in endpoints do
+        match ep.ResponseType with
+        | Some _ ->
+            let name = genName ep.NamePrefix ep.ModuleName + "Response"
+            emit (sprintf "    let inline %s (v: %s) = encode v" name (apiTypeRef ep "Response"))
         | None -> ()
     emit ""
 
@@ -148,7 +154,7 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
     emit "    // -- Domain types --"
     for t in domainTypes do
         let name = toCamelCase t.Name
-        let tref = domainRef qualify t
+        let tref = qualifiedTypeName t
         emit (sprintf "    let %s : Decoder<%s> = decode<%s>()" name tref tref)
     emit ""
 
@@ -157,7 +163,7 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
     for ep in endpoints do
         for vt in ep.ViewTypes do
             let name = viewCodecName domainNames ep.NamePrefix vt
-            let tref = apiTypeRef qualify ep vt.Name
+            let tref = apiTypeRef ep vt.Name
             emit (sprintf "    let %s : Decoder<%s> = decode<%s>()" name tref tref)
     emit ""
 
@@ -167,7 +173,7 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
         match ep.ResponseType with
         | Some _ ->
             let name = genName ep.NamePrefix ep.ModuleName + "Response"
-            let tref = apiTypeRef qualify ep "Response"
+            let tref = apiTypeRef ep "Response"
             emit (sprintf "    let %s : Decoder<%s> = decode<%s>()" name tref tref)
         | None -> ()
     emit ""
@@ -178,7 +184,7 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
         match ep.RequestType with
         | Some _ ->
             let name = genName ep.NamePrefix ep.ModuleName + "Req"
-            let tref = apiTypeRef qualify ep "Request"
+            let tref = apiTypeRef ep "Request"
             emit (sprintf "    let %s : Decoder<%s> = decode<%s>()" name tref tref)
         | None -> ()
     emit ""
@@ -204,7 +210,7 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
             let fields = getFieldSchemas reqType
             let schemaName = genName ep.NamePrefix ep.ModuleName + "Schema"
             let valName = genName ep.NamePrefix ep.ModuleName + "Req"
-            let label = if qualify then sprintf "%s.Api.%s.Request" ep.Namespace ep.ModuleName else sprintf "%s.Request" ep.ModuleName
+            let label = apiTypeRef ep "Request"
 
             emit (sprintf "    let %s =" schemaName)
             emit (sprintf "        schema \"%s\" [" label)
@@ -227,7 +233,7 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
 
             emit "        ]"
             emit ""
-            emit (sprintf "    let inline %s (r: %s) = validate %s r" valName (apiTypeRef qualify ep "Request") schemaName)
+            emit (sprintf "    let inline %s (r: %s) = validate %s r" valName (apiTypeRef ep "Request") schemaName)
             emit ""
         | None -> ()
 

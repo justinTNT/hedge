@@ -11,7 +11,7 @@ open Gen.Emit.Names
 
 /// `moduleName` is the emitted F# module (site: "Client.ClientGen"; a surface: "Blog.ClientGen").
 /// `codecsModule` is where its decoders live (site: "Codecs"; a surface: "Blog.Codecs").
-let generateClientGenFs (endpoints: ParsedEndpoint list) (wsTypes: (Type * string) list) (qualify: bool) (singleNs: string) (moduleName: string) (codecsModule: string) : string =
+let generateClientGenFs (endpoints: ParsedEndpoint list) (wsTypes: (Type * string) list) (moduleName: string) (codecsModule: string) : string =
     let lines = ResizeArray<string>()
     let emit s = lines.Add(s)
 
@@ -30,11 +30,7 @@ let generateClientGenFs (endpoints: ParsedEndpoint list) (wsTypes: (Type * strin
     emit ""
     emit "open Fable.Core"
     emit "open Thoth.Json"
-    // Composed modules qualify type refs; single-module opens its own namespace
-    // (`singleNs`) for byte-identical output.
-    if not qualify then
-        emit (sprintf "open %s.Api" singleNs)
-        emit (sprintf "open %s.Ws" singleNs)
+    // No model namespace is opened: every type reference below is qualified (Names.apiTypeRef).
     emit (sprintf "open %s" codecsModule)
     emit ""
 
@@ -53,9 +49,9 @@ let generateClientGenFs (endpoints: ParsedEndpoint list) (wsTypes: (Type * strin
             match ep.Method with
             | EGet -> "unit"
             | EGetBy -> "string"
-            | EGetQuery -> apiTypeRef qualify ep "Query"
-            | EGetByQuery -> sprintf "string -> %s" (apiTypeRef qualify ep "Query")
-            | EPost -> apiTypeRef qualify ep "Request"
+            | EGetQuery -> apiTypeRef ep "Query"
+            | EGetByQuery -> sprintf "string -> %s" (apiTypeRef ep "Query")
+            | EPost -> apiTypeRef ep "Request"
             | EPostEmpty -> "unit"
         emit ""
         emit "// --- Transport-neutral client (C2) ---"
@@ -97,7 +93,7 @@ let generateClientGenFs (endpoints: ParsedEndpoint list) (wsTypes: (Type * strin
         emit ""
         emit "type Client = {"
         for ep in endpoints do
-            let resultTy = sprintf "JS.Promise<Result<%s, Hedge.Http.ApiError>>" (apiTypeRef qualify ep "Response")
+            let resultTy = sprintf "JS.Promise<Result<%s, Hedge.Http.ApiError>>" (apiTypeRef ep "Response")
             emit (sprintf "    %s: %s -> %s" (genName ep.NamePrefix ep.ModuleName) (argTy ep) resultTy)
         emit "}"
         emit ""
@@ -126,7 +122,6 @@ let generateClientGenFs (endpoints: ParsedEndpoint list) (wsTypes: (Type * strin
     for (np, group) in wsByModule do
         let duName = if np = "" then "WsEvent" else capitalize np + "WsEvent"
         let decodeName = genName np "DecodeWsEvent"
-        let tref (t: Type) = if qualify then qualifiedTypeName t else t.Name
         // Case names are prefixed for non-root modules too: both apps' DUs are
         // opened together in a composed client, so an unprefixed `NewComment`
         // would shadow across DUs. The wire "type" value stays unprefixed.
@@ -135,7 +130,7 @@ let generateClientGenFs (endpoints: ParsedEndpoint list) (wsTypes: (Type * strin
             if np = "" then bare else capitalize np + bare
         emit (sprintf "type %s =" duName)
         for (t, _) in group do
-            emit (sprintf "    | %s of %s" (caseName t) (tref t))
+            emit (sprintf "    | %s of %s" (caseName t) (qualifiedTypeName t))
         emit ""
 
         emit (sprintf "let %s (text: string) : Result<%s, string> =" decodeName duName)

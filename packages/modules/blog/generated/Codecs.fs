@@ -24,6 +24,15 @@ module Encode =
     let inline blogSubmitItemReq (v: Blog.Api.SubmitItem.Request) = encode v
     let inline blogSubmitCommentReq (v: Blog.Api.SubmitComment.Request) = encode v
 
+    // -- API response encoders --
+    let inline blogSubmitSnapshotResponse (v: Blog.Api.SubmitSnapshot.Response) = encode v
+    let inline blogGetItemsByTagResponse (v: Blog.Api.GetItemsByTag.Response) = encode v
+    let inline blogGetTagsResponse (v: Blog.Api.GetTags.Response) = encode v
+    let inline blogGetItemResponse (v: Blog.Api.GetItem.Response) = encode v
+    let inline blogSubmitItemResponse (v: Blog.Api.SubmitItem.Response) = encode v
+    let inline blogSubmitCommentResponse (v: Blog.Api.SubmitComment.Response) = encode v
+    let inline blogGetFeedResponse (v: Blog.Api.GetFeed.Response) = encode v
+
     // -- WebSocket event encoders --
     let inline blogNewCommentEvent (e: Blog.Ws.NewCommentEvent) = encode e
 

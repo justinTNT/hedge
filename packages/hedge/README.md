@@ -12,15 +12,28 @@ module GetAccess =
     let endpoint : Get<Response> = Get "/api/access"
 ```
 
-Standalone handlers receive `request env ctx` after any ID/query arguments.
-Module `RouteContract` delegates receive `request ctx` after their ordinary
-arguments, including the unit argument of a parameterless GET. The host still
-binds environment/services. `Get`, `GetBy`, `GetQuery` and `GetByQuery` support
-this opt-in; POST already receives request/context.
+A generated route has one shape, whoever owns the endpoint: a `RouteContract`
+(a `Handlers` record with a delegate per endpoint, and a `dispatch` over it)
+that an authored `Composition.bind` fills once. A module's is
+`Blog.RouteContract`, bound over its `Services`; an app's own endpoints are
+`Server.RouteContract`, bound over its `Env` in `Server.Composition`. The
+site's generated `Server.Routes.dispatch` takes one bound record for each and
+tries them in order.
+
+With `requestContext`, a delegate receives `request ctx` after its ordinary
+arguments, including the unit argument of a parameterless GET. An app's own
+handler in `Server.Handlers` takes `request env ctx` there, and its line in
+`Server.Composition` closes it over `env`. `Get`, `GetBy`, `GetQuery` and
+`GetByQuery` support this opt-in; POST already receives request/context.
 
 Define actual nested `Request`/`Response` records where the generator discovers
 them. Shared nested DTOs can be referenced by those records. Use lists for
-collection DTOs supported by the codec. No authentication policy is inferred
+collection DTOs supported by the codec. A handler answers with its declared
+`Response` through the endpoint's generated encoder:
+`return answer Encode.accessResponse { CanReview = true }`. That is the typed
+way, and what the client's generated decoder reads. A handler still returns a
+`WorkerResponse`, so a refusal, a redirect, a cookie or a stream is made
+directly; JSON spelt by hand for a 200 is not. No authentication policy is inferred
 from `requestContext`; the handler/host must enforce it.
 
 A POST that carries a body says who may send it, and how much, where its
@@ -86,8 +99,9 @@ role revocation; credential events do not replace authorization checks.
 ## Admin operation ceilings
 
 Each `Hedge.Admin.AdminTable` has `SupportedOps: AdminOp list`. Generated
-descriptors default to the current full CRUD set. Hosts can explicitly register
-and narrow descriptors:
+descriptors default to the full CRUD set. The generator writes one descriptor
+per table and no list of them, so a generated table is not in admin until the
+host names it. The host registers each resource, and may narrow it:
 
 ```fsharp
 let tables = [

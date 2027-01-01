@@ -2,70 +2,8 @@
 module Server.Routes
 
 open Fable.Core
-open Thoth.Json
 open Hedge.Workers
-open Hedge.Router
-open Codecs
-open Server.Env
 
-let dispatch (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)
+let dispatch (serverHandlers: Server.RouteContract.Handlers) (request: WorkerRequest) (ctx: ExecutionContext)
     : JS.Promise<WorkerResponse> option =
-    let route = parseRoute request
-    match route with
-    | GET path when matchPath "/api/plants/v2/access" path = Some (Exact "/api/plants/v2/access") ->
-        Some (Server.Handlers.getAccess request env ctx)
-
-    | GET path when matchPath "/api/plants/revision" path = Some (Exact "/api/plants/revision") ->
-        Some (Server.Handlers.getRevision env)
-
-    | GET path when matchPath "/api/plants/accounts" path = Some (Exact "/api/plants/accounts") ->
-        Some (Server.Handlers.getAccounts env)
-
-    | GET path when matchPath "/api/plants/catalogue" path = Some (Exact "/api/plants/catalogue") ->
-        Some (Server.Handlers.getCatalogue env)
-
-    | GET path when matchPath "/api/plants/v2/review" path = Some (Exact "/api/plants/v2/review") ->
-        let query = ({ Page = (let v = (getQueryParam request.url "page") in if isNull v || v = "" then None else Some v) } : Models.Api.GetReview.Query)
-        Some (Server.Handlers.getReview query request env ctx)
-
-    | GET path when matchPath "/api/plants/search" path = Some (Exact "/api/plants/search") ->
-        let query = ({ Q = (let v = (getQueryParam request.url "q") in if isNull v || v = "" then None else Some v); Family = (let v = (getQueryParam request.url "family") in if isNull v || v = "" then None else Some v); Genus = (let v = (getQueryParam request.url "genus") in if isNull v || v = "" then None else Some v); Form = (let v = (getQueryParam request.url "form") in if isNull v || v = "" then None else Some v); Sun = (let v = (getQueryParam request.url "sun") in if isNull v || v = "" then None else Some v); Water = (let v = (getQueryParam request.url "water") in if isNull v || v = "" then None else Some v); Feature = (let v = (getQueryParam request.url "feature") in if isNull v || v = "" then None else Some v); Wildlife = (let v = (getQueryParam request.url "wildlife") in if isNull v || v = "" then None else Some v); Endemic = (let v = (getQueryParam request.url "endemic") in if isNull v || v = "" then None else Some v); Photos = (let v = (getQueryParam request.url "photos") in if isNull v || v = "" then None else Some v); Photographer = (let v = (getQueryParam request.url "photographer") in if isNull v || v = "" then None else Some v) } : Models.Api.SearchPlants.Query)
-        Some (Server.Handlers.searchPlants query env)
-
-    | GET path ->
-        match matchPath "/api/plants/v2/personal/:id" path with
-        | Some (WithParam (_, id)) -> Some (Server.Handlers.getPersonal id request env ctx)
-        | _ ->
-        match matchPath "/api/plants/plant/:id" path with
-        | Some (WithParam (_, id)) -> Some (Server.Handlers.getPlant id env)
-        | _ ->
-        None
-
-    | POST path when matchPath "/api/plants/v2/review/identify" path = Some (Exact "/api/plants/v2/review/identify") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.identifyNoteReq) (Server.Handlers.identifyNote env) request ctx)
-
-    | POST path when matchPath "/api/plants/v2/notes/entry" path = Some (Exact "/api/plants/v2/notes/entry") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.saveFieldNoteReq) (Server.Handlers.saveFieldNote env) request ctx)
-
-    | POST path when matchPath "/api/plants/v2/review/promote" path = Some (Exact "/api/plants/v2/review/promote") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.promotePhotoReq) (Server.Handlers.promotePhoto env) request ctx)
-
-    | POST path when matchPath "/api/plants/v2/review/correction" path = Some (Exact "/api/plants/v2/review/correction") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.reviewCorrectionReq) (Server.Handlers.reviewCorrection env) request ctx)
-
-    | POST path when matchPath "/api/plants/v2/hero" path = Some (Exact "/api/plants/v2/hero") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.selectHeroReq) (Server.Handlers.selectHero env) request ctx)
-
-    | POST path when matchPath "/api/plants/v2/photos/delete" path = Some (Exact "/api/plants/v2/photos/delete") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.deletePhotoReq) (Server.Handlers.deletePhoto env) request ctx)
-
-    | POST path when matchPath "/api/plants/v2/photos/update" path = Some (Exact "/api/plants/v2/photos/update") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.updatePhotoReq) (Server.Handlers.updatePhoto env) request ctx)
-
-    | POST path when matchPath "/api/plants/v2/notes/delete" path = Some (Exact "/api/plants/v2/notes/delete") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.deleteNoteReq) (Server.Handlers.deleteNote env) request ctx)
-
-    | POST path when matchPath "/api/plants/v2/notes/save" path = Some (Exact "/api/plants/v2/notes/save") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.saveNoteReq) (Server.Handlers.saveNote env) request ctx)
-
-    | _ -> None
+    Server.RouteContract.dispatch serverHandlers request ctx

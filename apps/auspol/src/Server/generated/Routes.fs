@@ -2,40 +2,8 @@
 module Server.Routes
 
 open Fable.Core
-open Thoth.Json
 open Hedge.Workers
-open Hedge.Router
-open Codecs
-open Server.Env
 
-let dispatch (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)
+let dispatch (serverHandlers: Server.RouteContract.Handlers) (request: WorkerRequest) (ctx: ExecutionContext)
     : JS.Promise<WorkerResponse> option =
-    let route = parseRoute request
-    match route with
-    | GET path when matchPath "/api/index" path = Some (Exact "/api/index") ->
-        Some (Server.Handlers.getIndex env)
-
-    | GET path ->
-        match matchPath "/api/election/:id/party" path with
-        | Some (WithParam (_, id)) ->
-            let query = ({ Party = (let v = (getQueryParam request.url "party") in if isNull v then "" else v) } : Models.Api.GetParty.Query)
-            Some (Server.Handlers.getParty id query env)
-        | _ ->
-        match matchPath "/api/electorate/:id" path with
-        | Some (WithParam (_, id)) -> Some (Server.Handlers.getElectorate id env)
-        | _ ->
-        match matchPath "/api/jurisdiction/:id" path with
-        | Some (WithParam (_, id)) -> Some (Server.Handlers.getJurisdiction id env)
-        | _ ->
-        None
-
-    | POST path when matchPath "/api/import/portraits" path = Some (Exact "/api/import/portraits") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.importPortraitsReq) (Server.Handlers.importPortraits env) request ctx)
-
-    | POST path when matchPath "/api/import/withdraw" path = Some (Exact "/api/import/withdraw") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.withdrawElectionReq) (Server.Handlers.withdrawElection env) request ctx)
-
-    | POST path when matchPath "/api/import/election" path = Some (Exact "/api/import/election") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.importElectionReq) (Server.Handlers.importElection env) request ctx)
-
-    | _ -> None
+    Server.RouteContract.dispatch serverHandlers request ctx

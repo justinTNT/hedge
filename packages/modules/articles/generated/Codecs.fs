@@ -19,6 +19,11 @@ module Encode =
     // -- API request encoders --
     let inline articlesSubmitCommentReq (v: Articles.Api.SubmitComment.Request) = encode v
 
+    // -- API response encoders --
+    let inline articlesGetPostResponse (v: Articles.Api.GetPost.Response) = encode v
+    let inline articlesSubmitCommentResponse (v: Articles.Api.SubmitComment.Response) = encode v
+    let inline articlesGetFeedResponse (v: Articles.Api.GetFeed.Response) = encode v
+
     // -- WebSocket event encoders --
     let inline articlesNewCommentEvent (e: Articles.Ws.NewCommentEvent) = encode e
 

@@ -16,6 +16,12 @@ module Encode =
     let inline identityHttpRevertReq (v: IdentityHttp.Api.Revert.Request) = encode v
     let inline identityHttpActivateReq (v: IdentityHttp.Api.Activate.Request) = encode v
 
+    // -- API response encoders --
+    let inline identityHttpGetIdentitiesResponse (v: IdentityHttp.Api.GetIdentities.Response) = encode v
+    let inline identityHttpDisconnectResponse (v: IdentityHttp.Api.Disconnect.Response) = encode v
+    let inline identityHttpRevertResponse (v: IdentityHttp.Api.Revert.Response) = encode v
+    let inline identityHttpActivateResponse (v: IdentityHttp.Api.Activate.Response) = encode v
+
     // -- WebSocket event encoders --
 
 module Decode =

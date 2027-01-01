@@ -4,7 +4,7 @@ module Server.AttributionPolicy
 /// each owned by the module that owns its comment table (Tables-driven). This is the
 /// per-site composition — the superset for every site that hosts both modules (justat /
 /// default); ndct has its own articles-only variant (AttributionPolicy.ndct.fs). Same
-/// shape as the generated `Server.AdminGen.tables` registry (`own @ each module`).
+/// shape as the host's admin list (Server.AdminTables: the common resources, then each module's).
 /// Compiled after the module server props (needs Articles.Sql + Blog.Sql), before Handlers.
 let reassignStatements : string list =
     [ Articles.Sql.reassignComments

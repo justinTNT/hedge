@@ -4,7 +4,7 @@
 # EventHub/live-events transport, ...). Run before and after each such change.
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 fail=0
-for app in microblog articles music archive basewatch; do
+for app in microblog articles music archive basewatch calendar flare native-plants auspol; do
   for proj in Server Client; do
     f="$ROOT/apps/$app/src/$proj/$proj.fsproj"
     [ -f "$f" ] || continue

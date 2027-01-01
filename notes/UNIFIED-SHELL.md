@@ -169,7 +169,7 @@ Extend module-owned generation with a route/handler contract:
 - Module route generation decodes path/query/body values and dispatches through this record. It imports framework and module types, never Server.Env.
 - Authored Composition.bind services constructs the handler record from module functions.
 - The site's generated dispatcher accepts the composed module dispatchers. The app constructs those dispatchers from its environment before use; it is the one place that adapts Env into module Services.
-- Preserve the existing generation path for one-off apps while migrating its callers. Do not force music/archive/basewatch to become content modules.
+- Preserve the existing generation path for one-off apps while migrating its callers. Do not force music/archive/basewatch to become content modules. (2027-01-01: that path is gone. A one-off app's endpoints are the same contract, `Server.RouteContract`, bound over its Env by its own `Server.Composition`. The apps are still not content modules: no module.json, no prefixes, no Services.)
 
 Returning WorkerResponse remains supported for cookies, status codes and raw responses. Do not require a broad server effect-system rewrite or change existing response envelopes to obtain dependency isolation.
 

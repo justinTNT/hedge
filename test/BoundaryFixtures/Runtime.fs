@@ -4,10 +4,14 @@ open Hedge.Workers
 open Hedge.Router
 open Hedge.Admin
 open Hedge.Schema
-let standalone request ctx = Server.Routes.dispatch request {Marker="fixture"} ctx |> Option.get
-let modular request ctx =
+/// Through the site's dispatch, with the record the generated Composition stub binds: what a new
+/// app runs.
+let site request ctx =
+    Server.Routes.dispatch (Server.Composition.bind {Marker="fixture"}) request ctx |> Option.get
+/// The contract on its own, with a record bound by hand: what a host does with a module's.
+let contract request ctx =
     let env:Server.Env.Env = {Marker="fixture"}
-    let handlers:Probe.RouteContract.Handlers = {
+    let handlers:Server.RouteContract.Handlers = {
         readPublic = fun () -> Server.Handlers.readPublic env
         readPrivate = fun () request ctx -> Server.Handlers.privateRequest request env ctx
         by = fun id request ctx -> Server.Handlers.by id request env ctx
@@ -16,7 +20,7 @@ let modular request ctx =
         submit = Server.Handlers.submit env
         ping = fun () request ctx -> Server.Handlers.ping request env ctx
     }
-    Probe.RouteContract.dispatch handlers request ctx |> Option.get
+    Server.RouteContract.dispatch handlers request ctx |> Option.get
 let private table = {
     Name="Protected";Table="protected";Schema=schema "Protected" [fieldWith "Id" FString [PrimaryKey]]
     SelectAll="SELECT id FROM protected";SelectOne="SELECT id FROM protected WHERE id=?"

@@ -16,6 +16,12 @@ module Encode =
     // -- API request encoders --
     let inline mobileHttpExchangeReq (v: MobileHttp.Api.Exchange.Request) = encode v
 
+    // -- API response encoders --
+    let inline mobileHttpSignoutResponse (v: MobileHttp.Api.Signout.Response) = encode v
+    let inline mobileHttpExchangeResponse (v: MobileHttp.Api.Exchange.Response) = encode v
+    let inline mobileHttpMeResponse (v: MobileHttp.Api.Me.Response) = encode v
+    let inline mobileHttpBootstrapResponse (v: MobileHttp.Api.Bootstrap.Response) = encode v
+
     // -- WebSocket event encoders --
 
 module Decode =

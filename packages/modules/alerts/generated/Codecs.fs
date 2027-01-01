@@ -21,6 +21,12 @@ module Encode =
     let inline alertsApproveReq (v: Alerts.Api.Approve.Request) = encode v
     let inline alertsQueueReq (v: Alerts.Api.Queue.Request) = encode v
 
+    // -- API response encoders --
+    let inline alertsEditFramingResponse (v: Alerts.Api.EditFraming.Response) = encode v
+    let inline alertsDismissResponse (v: Alerts.Api.Dismiss.Response) = encode v
+    let inline alertsApproveResponse (v: Alerts.Api.Approve.Response) = encode v
+    let inline alertsQueueResponse (v: Alerts.Api.Queue.Response) = encode v
+
     // -- WebSocket event encoders --
 
 module Decode =

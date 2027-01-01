@@ -7,8 +7,8 @@ open Hedge.Workers
 open Hedge.Router
 open Articles.Codecs
 
-// The decoded-argument delegates for each endpoint, bound by Composition.bind over the
-// module's Services. No Server.Env dependency: the host supplies behaviour via Services.
+// The decoded-argument delegates for each endpoint, bound once by an authored Composition.bind:
+// a module's over its Services, an app's own over its Env. Nothing here depends on Server.Env.
 // A POST that carries a body is a Hedge.Access.Bound: its handler together with who may
 // send that body and how large it may be. Dispatch asks that first and reads the body after.
 type Handlers = {

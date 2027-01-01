@@ -4,8 +4,6 @@ module Codecs
 open Thoth.Json
 open Hedge.Interface
 open Hedge.Codec
-open Models.Domain
-open Models.Api
 
 /// Unwrap helpers — terse pattern matches used in Handlers.fs.
 let inline pk (PrimaryKey v) = v
@@ -22,30 +20,34 @@ let inline uq (Unique v) = v
 module Encode =
 
     // -- Domain types --
-    let inline page (v: Page) = encode v
-    let inline menuItem (v: MenuItem) = encode v
+    let inline page (v: Models.Domain.Page) = encode v
+    let inline menuItem (v: Models.Domain.MenuItem) = encode v
 
     // -- API view types --
-    let inline pageView (v: GetPage.PageView) = encode v
-    let inline menuNode (v: GetSite.MenuNode) = encode v
+    let inline pageView (v: Models.Api.GetPage.PageView) = encode v
+    let inline menuNode (v: Models.Api.GetSite.MenuNode) = encode v
 
     // -- API request encoders --
+
+    // -- API response encoders --
+    let inline getPageResponse (v: Models.Api.GetPage.Response) = encode v
+    let inline getSiteResponse (v: Models.Api.GetSite.Response) = encode v
 
     // -- WebSocket event encoders --
 
 module Decode =
 
     // -- Domain types --
-    let page : Decoder<Page> = decode<Page>()
-    let menuItem : Decoder<MenuItem> = decode<MenuItem>()
+    let page : Decoder<Models.Domain.Page> = decode<Models.Domain.Page>()
+    let menuItem : Decoder<Models.Domain.MenuItem> = decode<Models.Domain.MenuItem>()
 
     // -- API view types --
-    let pageView : Decoder<GetPage.PageView> = decode<GetPage.PageView>()
-    let menuNode : Decoder<GetSite.MenuNode> = decode<GetSite.MenuNode>()
+    let pageView : Decoder<Models.Api.GetPage.PageView> = decode<Models.Api.GetPage.PageView>()
+    let menuNode : Decoder<Models.Api.GetSite.MenuNode> = decode<Models.Api.GetSite.MenuNode>()
 
     // -- API response decoders --
-    let getPageResponse : Decoder<GetPage.Response> = decode<GetPage.Response>()
-    let getSiteResponse : Decoder<GetSite.Response> = decode<GetSite.Response>()
+    let getPageResponse : Decoder<Models.Api.GetPage.Response> = decode<Models.Api.GetPage.Response>()
+    let getSiteResponse : Decoder<Models.Api.GetSite.Response> = decode<Models.Api.GetSite.Response>()
 
     // -- API request decoders --
 

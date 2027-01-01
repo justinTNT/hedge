@@ -10,6 +10,8 @@
     <Compile Include="Handlers.fs" />
     <Compile Include="generated/AdminGen.fs" />
     <Compile Include="AdminConfig.fs" />
+    <Compile Include="generated/RouteContract.fs" />
+    <Compile Include="Composition.fs" />
     <Compile Include="generated/Routes.fs" />
     <Compile Include="Worker.fs" />
   </ItemGroup>

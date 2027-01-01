@@ -3,8 +3,6 @@ module Client.ClientGen
 
 open Fable.Core
 open Thoth.Json
-open Models.Api
-open Models.Ws
 open Codecs
 
 
@@ -14,10 +12,10 @@ open Codecs
 // composes them with Http.sendDecode; an offline outbox persists and replays them through the
 // same decorated transport, and a read cache keys on them, so nothing re-derives a path or body.
 type Requests = {
-    importPortraits: ImportPortraits.Request -> Hedge.Http.Request
-    withdrawElection: WithdrawElection.Request -> Hedge.Http.Request
-    importElection: ImportElection.Request -> Hedge.Http.Request
-    getParty: string -> GetParty.Query -> Hedge.Http.Request
+    importPortraits: Models.Api.ImportPortraits.Request -> Hedge.Http.Request
+    withdrawElection: Models.Api.WithdrawElection.Request -> Hedge.Http.Request
+    importElection: Models.Api.ImportElection.Request -> Hedge.Http.Request
+    getParty: string -> Models.Api.GetParty.Query -> Hedge.Http.Request
     getElectorate: string -> Hedge.Http.Request
     getJurisdiction: string -> Hedge.Http.Request
     getIndex: unit -> Hedge.Http.Request
@@ -34,13 +32,13 @@ let requests : Requests = {
 }
 
 type Client = {
-    importPortraits: ImportPortraits.Request -> JS.Promise<Result<ImportPortraits.Response, Hedge.Http.ApiError>>
-    withdrawElection: WithdrawElection.Request -> JS.Promise<Result<WithdrawElection.Response, Hedge.Http.ApiError>>
-    importElection: ImportElection.Request -> JS.Promise<Result<ImportElection.Response, Hedge.Http.ApiError>>
-    getParty: string -> GetParty.Query -> JS.Promise<Result<GetParty.Response, Hedge.Http.ApiError>>
-    getElectorate: string -> JS.Promise<Result<GetElectorate.Response, Hedge.Http.ApiError>>
-    getJurisdiction: string -> JS.Promise<Result<GetJurisdiction.Response, Hedge.Http.ApiError>>
-    getIndex: unit -> JS.Promise<Result<GetIndex.Response, Hedge.Http.ApiError>>
+    importPortraits: Models.Api.ImportPortraits.Request -> JS.Promise<Result<Models.Api.ImportPortraits.Response, Hedge.Http.ApiError>>
+    withdrawElection: Models.Api.WithdrawElection.Request -> JS.Promise<Result<Models.Api.WithdrawElection.Response, Hedge.Http.ApiError>>
+    importElection: Models.Api.ImportElection.Request -> JS.Promise<Result<Models.Api.ImportElection.Response, Hedge.Http.ApiError>>
+    getParty: string -> Models.Api.GetParty.Query -> JS.Promise<Result<Models.Api.GetParty.Response, Hedge.Http.ApiError>>
+    getElectorate: string -> JS.Promise<Result<Models.Api.GetElectorate.Response, Hedge.Http.ApiError>>
+    getJurisdiction: string -> JS.Promise<Result<Models.Api.GetJurisdiction.Response, Hedge.Http.ApiError>>
+    getIndex: unit -> JS.Promise<Result<Models.Api.GetIndex.Response, Hedge.Http.ApiError>>
 }
 
 let createClient (transport: Hedge.Http.Transport) : Client = {
