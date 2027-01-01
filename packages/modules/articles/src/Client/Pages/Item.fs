@@ -26,7 +26,7 @@ let connectEventsCmd (postId: string) : Cmd<Msg> =
         match currentWsClose with
         | Some close -> close ()
         | None -> ()
-        let url = sprintf "%s/api/events?itemId=%s" (Client.Api.wsBase()) postId
+        let url = sprintf "%s/api/events?topic=%s" (Client.Api.wsBase()) postId
         let close =
             Client.Api.openWebSocket
                 url

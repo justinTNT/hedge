@@ -627,16 +627,26 @@ let createWorker (config: WorkerConfig) =
             | GET path when matchPath "/api/events" path = Some (Exact "/api/events")
                           && isWebSocketUpgrade request ->
                 let events : DurableObjectNamespace = env?EVENTS
-                let itemId = getQueryParam request.url "itemId"
+                // Which events to listen to: the topic, the same word the publishing side uses
+                // (Hedge.Events.broadcast). What a topic is belongs to whoever publishes on it (a
+                // blog item's id, say). `itemId` is the name this parameter had when Blog was the
+                // only publisher; a client already out (a cached page, a shell bundled into a
+                // phone app) still sends it, so it is read when there is no `topic`.
+                let named (key: string) =
+                    match getQueryParam request.url key with
+                    | v when isNull v || v = "" -> None
+                    | v -> Some v
+                let topic = named "topic" |> Option.orElseWith (fun () -> named "itemId")
                 // An app that binds no event hub has no such route. (Without this the lookup
                 // below threw on the missing binding and the visitor got a 500.)
                 if isNull (box events) then
                     return notFound ()
-                elif isNull itemId || itemId = "" then
-                    return badRequest "Missing itemId query parameter"
                 else
-                    let doId = events.idFromName(itemId)
-                    return! events.get(doId).fetch(request)
+                    match topic with
+                    | None -> return badRequest "Missing topic query parameter"
+                    | Some topic ->
+                        let doId = events.idFromName(topic)
+                        return! events.get(doId).fetch(request)
             | _ ->
 
             // 5. Blob routes
