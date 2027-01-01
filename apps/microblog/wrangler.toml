@@ -44,8 +44,11 @@ bucket_name = "hedge-blobs"
 [assets]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+# Every HTML page goes through the Worker, which renders it for this site; the Worker also
+# answers a miss with the shell. Every other file is served directly.
+run_worker_first = ["/", "/*.html", "/admin", "/admin/"]
+html_handling = "none"
+not_found_handling = "none"
 
 # Custom domain for the DEFAULT deploy (darwin.news / the "hedge" worker). Created via the dashboard, so
 # `wrangler deploy` reported it as routes drift and could drop it; declaring it here makes local match
@@ -63,6 +66,15 @@ custom_domain = true
 # every deployed environment from its own dashboard secret.
 [vars]
 ENVIRONMENT = "production"
+# This site, as the Worker reads it for each request. A var named SITE_* is public: it is
+# handed to every page.
+SITE_TITLE = "Darwin News"
+ADMIN_TITLE = "DNews Admin"
+SITE_LOGO = "/public/darwinnews.png"
+SITE_SLUG = "darwinnews"
+SITE_STYLESHEET = "/styles/tenants/darwinnews.css"
+SITE_LOCALE = "en-AU"
+SITE_ORIGIN = "https://darwin.news"
 
 # ============================================================
 # Tenant deployments
@@ -72,8 +84,9 @@ ENVIRONMENT = "production"
 #   npm run deploy:wtfail     -> fail      wt.fail        (from main)
 #   npm run deploy:idealist   -> idealist  id-ea.li/st    (from alerts)
 #
-# Bindings are NOT inherited by environments, so each block repeats them.
-# Branding and BASE_PATH are build-time settings — see the npm scripts.
+# Bindings and vars are NOT inherited by environments, so each block repeats them.
+# A site's title, logo, slug, stylesheet and base path are its vars: one build serves them all
+# (idealist alone is built separately, because it compiles different code).
 # ============================================================
 
 # -- wt.fail (worker "fail") --
@@ -86,6 +99,13 @@ routes = [
 
 [env.wtfail.vars]
 ENVIRONMENT = "production"
+SITE_TITLE = "WT.Fail"
+ADMIN_TITLE = "WT.Fail Admin"
+SITE_LOGO = "/public/wtfail.png"
+SITE_SLUG = "wtfail"
+SITE_STYLESHEET = "/styles/tenants/wtfail.css"
+SITE_LOCALE = "en-AU"
+SITE_ORIGIN = "https://wt.fail"
 # Facebook Page attribution, for the "About this content" panel. Only this
 # tenant has a Page; the other envs omit these and emit no attribution tags.
 FB_PAGE_URL = "https://www.facebook.com/profile.php?id=61594154963067"
@@ -108,8 +128,11 @@ bindings = [
 [env.wtfail.assets]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+# Every HTML page goes through the Worker, which renders it for this site; the Worker also
+# answers a miss with the shell. Every other file is served directly.
+run_worker_first = ["/", "/*.html", "/admin", "/admin/"]
+html_handling = "none"
+not_found_handling = "none"
 
 # -- NT AI Centres (worker "ntaidc") — the blog at nt-ai-dc.info (+ www). blog.nt-ai-dc.info stays
 #    on as an alias: the blog lived there 20 Sep – 13 Oct 2026 while the naked domain carried a
@@ -126,6 +149,15 @@ routes = [
 
 [env.ntaidc.vars]
 ENVIRONMENT = "production"
+SITE_TITLE = "NT AI Centres"
+ADMIN_TITLE = "NT AI Centres Admin"
+SITE_LOGO = "/public/ntaidc.png"
+SITE_SLUG = "ntaidc"
+SITE_STYLESHEET = "/styles/tenants/ntaidc.css"
+SITE_LOCALE = "en-AU"
+SITE_ORIGIN = "https://nt-ai-dc.info"
+SITE_INFO_URL = "https://ares.nt-ai-dc.info"
+SITE_INFO_LABEL = "Project Ares"
 
 [[env.ntaidc.d1_databases]]
 binding = "DB"
@@ -144,8 +176,11 @@ bindings = [
 [env.ntaidc.assets]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+# Every HTML page goes through the Worker, which renders it for this site; the Worker also
+# answers a miss with the shell. Every other file is served directly.
+run_worker_first = ["/", "/*.html", "/admin", "/admin/"]
+html_handling = "none"
+not_found_handling = "none"
 
 # -- id-ea.li/st (worker "idealist"), served under a sub-path --
 [env.idealist]
@@ -163,6 +198,13 @@ crons = ["0 * * * *"]
 
 [env.idealist.vars]
 ENVIRONMENT = "production"
+SITE_TITLE = "id-ea.li/st"
+ADMIN_TITLE = "id-eAdmin"
+SITE_LOGO = "/public/idealist.jpg"
+SITE_SLUG = "idealist"
+SITE_STYLESHEET = "/styles/tenants/idealist.css"
+SITE_LOCALE = "en-AU"
+SITE_ORIGIN = "https://id-ea.li"
 BASE_PATH = "/st"
 
 [[env.idealist.d1_databases]]
@@ -182,8 +224,11 @@ bindings = [
 [env.idealist.assets]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+# Every HTML page goes through the Worker, which renders it for this site; the Worker also
+# answers a miss with the shell. Every other file is served directly.
+run_worker_first = ["/", "/*.html", "/admin", "/admin/"]
+html_handling = "none"
+not_found_handling = "none"
 
 # -- usba.se (worker "usbase") --
 [env.usbase]
@@ -195,6 +240,14 @@ routes = [
 
 [env.usbase.vars]
 ENVIRONMENT = "production"
+SITE_TITLE = "US Base"
+ADMIN_TITLE = "USBase Admin"
+SITE_LOGO = "/public/usbase.gif"
+SITE_SLUG = "usbase"
+SITE_STYLESHEET = "/styles/tenants/usbase.css"
+SITE_LOCALE = "en-AU"
+SITE_ORIGIN = "https://usba.se"
+SITE_FEATURES = "bigText"
 
 [[env.usbase.d1_databases]]
 binding = "DB"
@@ -213,8 +266,11 @@ bindings = [
 [env.usbase.assets]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+# Every HTML page goes through the Worker, which renders it for this site; the Worker also
+# answers a miss with the shell. Every other file is served directly.
+run_worker_first = ["/", "/*.html", "/admin", "/admin/"]
+html_handling = "none"
+not_found_handling = "none"
 
 # -- mtmuse (worker "mtmuse") — mtmu.se on Cloudflare, cut over 2026-09-08 --
 [env.mtmuse]
@@ -226,6 +282,14 @@ routes = [
 
 [env.mtmuse.vars]
 ENVIRONMENT = "production"
+SITE_TITLE = "MT Muse"
+ADMIN_TITLE = "MT Muse Admin"
+SITE_LOGO = "/public/mtmuse.jpg"
+SITE_SLUG = "mtmuse"
+SITE_STYLESHEET = "/styles/tenants/mtmuse.css"
+SITE_LOCALE = "en-AU"
+SITE_ORIGIN = "https://mtmu.se"
+SITE_FEATURES = "bigText"
 
 [[env.mtmuse.d1_databases]]
 binding = "DB"
@@ -244,8 +308,11 @@ bindings = [
 [env.mtmuse.assets]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+# Every HTML page goes through the Worker, which renders it for this site; the Worker also
+# answers a miss with the shell. Every other file is served directly.
+run_worker_first = ["/", "/*.html", "/admin", "/admin/"]
+html_handling = "none"
+not_found_handling = "none"
 
 # -- nonukes (worker "nonukes") — archive.ntne.ws, co-hosted on the ntne.ws zone --
 [env.nonukes]
@@ -257,6 +324,13 @@ routes = [
 
 [env.nonukes.vars]
 ENVIRONMENT = "production"
+SITE_TITLE = "No Nukes"
+ADMIN_TITLE = "No Nukes Admin"
+SITE_LOGO = "/public/nonukes.gif"
+SITE_SLUG = "nonukes"
+SITE_STYLESHEET = "/styles/tenants/nonukes.css"
+SITE_LOCALE = "en-AU"
+SITE_ORIGIN = "https://archive.ntne.ws"
 
 [[env.nonukes.d1_databases]]
 binding = "DB"
@@ -275,5 +349,8 @@ bindings = [
 [env.nonukes.assets]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+# Every HTML page goes through the Worker, which renders it for this site; the Worker also
+# answers a miss with the shell. Every other file is served directly.
+run_worker_first = ["/", "/*.html", "/admin", "/admin/"]
+html_handling = "none"
+not_found_handling = "none"

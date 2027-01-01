@@ -8,7 +8,7 @@ const name = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8')).name;
 const bundle = readdirSync(join(app, '_site', 'assets')).find(f => /^main-.*\.js$/.test(f));
 const site = {
   scaffolded: {base: '', title: name[0].toUpperCase() + name.slice(1), admin: name[0].toUpperCase() + name.slice(1) + ' Admin', slug: name, features: ''},
-  mounted: {base: '/st', title: 'Smoke Site', admin: 'Smoke Desk', slug: 'smoke', features: 'bigText'},
+  mounted: {base: '/st', title: 'Smoke Site', admin: 'Smoke Desk', slug: 'smoke', features: 'bigText', sheet: '/site-requests.css', label: 'About this site'},
 }[which];
 const get = (path, init) => fetch(origin + site.base + path, {redirect: 'manual', ...init});
 const settings = html => Object.fromEntries([...html.matchAll(/window\.([A-Z_]+)=("(?:[^"\\]|\\.)*"|true|false);/g)].map(m => [m[1], JSON.parse(m[2])]));
@@ -28,6 +28,13 @@ assert.equal(given.SITE_SLUG, site.slug);
 assert.equal(given.SITE_FEATURES, site.features);
 assert.equal(given.HEDGE_MANAGED_SIGN_IN, false);
 assert.ok(!html.includes('__SITE_TITLE__') && !html.includes('__BASE__'), 'no placeholder reaches a reader');
+// A setting reaches the page by being named SITE_*, and nothing else in the environment does.
+assert.equal(given.SITE_INFO_LABEL, site.label, 'a setting the site named SITE_* is handed over');
+assert.ok(!html.includes('not-for-any-page') && !('PRIVATE_NOTE' in given) && !('ADMIN_KEY' in given), 'nothing else is');
+// The site's own stylesheet comes after the shared ones, so it overrides them.
+const sheets = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]*)"/g)].map(m => m[1]);
+if (site.sheet) assert.equal(sheets.at(-1), site.base + site.sheet, 'the site\'s stylesheet is the last one');
+else assert.ok(!sheets.some(s => s.endsWith('/site-requests.css')), 'no stylesheet is added for a site that names none');
 
 // What the page loads is addressed under the site's base path, and is there.
 const sources = [...html.matchAll(/<(?:script|link)[^>]*\s(?:src|href)="(\/[^"]*)"/g)].map(m => m[1]);
@@ -53,8 +60,31 @@ for (const path of ['/admin', '/admin/', '/admin.html']) {
   assert.match(page, /data-hedge-owner-key/, 'an owner-key site keeps its key script');
 }
 
+// A page that is the app's own keeps the title and styling it was written with; it is handed the
+// settings, and its addresses are put under the base path.
+const own = await get('/own-page.html');
+assert.equal(own.status, 200);
+const ownHtml = await own.text();
+assert.equal(ownHtml.match(/<title>([^<]*)<\/title>/)[1], 'Its own title');
+assert.doesNotMatch(ownHtml, /class="[^"]*tenant-|<link[^>]*site-requests\.css/, 'neither the site\'s class nor its stylesheet');
+assert.equal(settings(ownHtml).SITE_TITLE, site.title);
+assert.match(ownHtml, new RegExp('<script src="' + site.base + '/lib/guest-session\\.js">'));
+
+// A site under a base path owns nothing at the root of its host: a reader there is sent to it.
+if (site.base) {
+  const root = await fetch(origin + '/', {redirect: 'manual'});
+  assert.equal(root.status, 302);
+  assert.equal(root.headers.get('location'), site.base + '/');
+}
+
 // The API is reached under the base path too: this is the admin API refusing a caller with no key.
 const types = await get('/api/admin/types');
 assert.equal(types.status, 401);
 assert.deepEqual(await types.json(), {error: 'Unauthorized'});
+// The pure parts of the renderer, which node can run: what counts as a site's stylesheet.
+const {stylesheet} = await import(new URL('../../packages/hedge/lib/tenant.mjs', import.meta.url));
+for (const good of ['/styles/tenants/wtfail.css', '/site.css']) assert.equal(stylesheet(good), good);
+for (const bad of ['//elsewhere.example/x.css', 'https://elsewhere.example/x.css', '/a/../b.css', '/x.css?y', '/x.js', '', undefined]) {
+  assert.equal(stylesheet(bad), '', String(bad));
+}
 console.log('  ' + which + ': ' + sources.length + ' assets, title "' + site.title + '", base "' + site.base + '"');
