@@ -27,13 +27,13 @@ let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContex
 
     | GET path ->
         match matchPath "/api/search/:id" path with
-        | Some (WithParam (_, id)) -> Some (handlers.search id)
+        | Some (WithParam (_, part)) -> Some (withPathValue part (fun id -> handlers.search id))
         | _ ->
         match matchPath "/api/article/:id" path with
-        | Some (WithParam (_, id)) -> Some (handlers.getArticle id)
+        | Some (WithParam (_, part)) -> Some (withPathValue part (fun id -> handlers.getArticle id))
         | _ ->
         match matchPath "/api/section/:id" path with
-        | Some (WithParam (_, id)) -> Some (handlers.getSection id)
+        | Some (WithParam (_, part)) -> Some (withPathValue part (fun id -> handlers.getSection id))
         | _ ->
         None
 

@@ -115,9 +115,8 @@ let private ftsExpr (q: string) : string =
     |> String.concat " "
 
 /// GET /api/search/:id — full-text search over title + body.
-let search (rawQ: string) (env: Env) : JS.Promise<WorkerResponse> =
+let search (q: string) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
-        let q = JS.decodeURIComponent rawQ
         let expr = ftsExpr q
         if expr = "" then
             let resp : Search.Response = { Query = q; Items = [] }

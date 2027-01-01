@@ -100,7 +100,6 @@ let getIndex (env: Env) : JS.Promise<WorkerResponse> =
 /// no party lines: it comes with everyone standing instead.
 let getJurisdiction (id: string) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
-        let id = JS.decodeURIComponent id
         let query = if id.Contains "-" then Sql.electionById else Sql.latestElection
         let! found = (bind (env.DB.prepare query) [| box id |]).all()
         if found.results.Length = 0 then
@@ -172,7 +171,6 @@ let getJurisdiction (id: string) (env: Env) : JS.Promise<WorkerResponse> =
 /// ("nsw-port-macquarie"); no jurisdiction's id has a hyphen in it.
 let getElectorate (id: string) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
-        let id = JS.decodeURIComponent id
         match id.IndexOf '-' with
         | cut when cut < 1 -> return notFound ()
         | cut ->
@@ -244,7 +242,6 @@ let getElectorate (id: string) (env: Env) : JS.Promise<WorkerResponse> =
 /// candidates stood under.
 let getParty (id: string) (query: GetParty.Query) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
-        let id = JS.decodeURIComponent id
         let db = env.DB
         let! found = (bind (db.prepare Sql.electionById) [| box id |]).all()
         if found.results.Length = 0 then

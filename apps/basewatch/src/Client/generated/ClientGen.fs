@@ -17,7 +17,7 @@ type Requests = {
 }
 
 let requests : Requests = {
-    getPage = fun id -> ({ Method = "GET"; Path = (sprintf "/api/page/%s" id); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
+    getPage = fun id -> ({ Method = "GET"; Path = (sprintf "/api/page/%s" (Hedge.Http.pathPart id)); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
     getSite = fun () -> ({ Method = "GET"; Path = "/api/site"; Query = []; Headers = []; Body = None }: Hedge.Http.Request)
 }
 

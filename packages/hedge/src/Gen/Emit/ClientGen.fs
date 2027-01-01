@@ -77,14 +77,14 @@ let generateClientGenFs (endpoints: ParsedEndpoint list) (wsTypes: (Type * strin
                 emit (sprintf "    %s = fun () -> ({ Method = \"GET\"; Path = \"%s\"; Query = []; Headers = []; Body = None }: Hedge.Http.Request)" funcName ep.Path)
             | EGetBy ->
                 let pathTemplate = ep.Path.Replace(":id", "%s")
-                emit (sprintf "    %s = fun id -> ({ Method = \"GET\"; Path = (sprintf \"%s\" id); Query = []; Headers = []; Body = None }: Hedge.Http.Request)" funcName pathTemplate)
+                emit (sprintf "    %s = fun id -> ({ Method = \"GET\"; Path = (sprintf \"%s\" (Hedge.Http.pathPart id)); Query = []; Headers = []; Body = None }: Hedge.Http.Request)" funcName pathTemplate)
             | EGetQuery ->
                 let pairs = "List.choose (fun p -> p) [ " + String.concat "; " (queryItems "query" ep.QueryType.Value) + " ]"
                 emit (sprintf "    %s = fun query -> ({ Method = \"GET\"; Path = \"%s\"; Query = (%s); Headers = []; Body = None }: Hedge.Http.Request)" funcName ep.Path pairs)
             | EGetByQuery ->
                 let pathTemplate = ep.Path.Replace(":id", "%s")
                 let pairs = "List.choose (fun p -> p) [ " + String.concat "; " (queryItems "query" ep.QueryType.Value) + " ]"
-                emit (sprintf "    %s = fun id query -> ({ Method = \"GET\"; Path = (sprintf \"%s\" id); Query = (%s); Headers = []; Body = None }: Hedge.Http.Request)" funcName pathTemplate pairs)
+                emit (sprintf "    %s = fun id query -> ({ Method = \"GET\"; Path = (sprintf \"%s\" (Hedge.Http.pathPart id)); Query = (%s); Headers = []; Body = None }: Hedge.Http.Request)" funcName pathTemplate pairs)
             | EPost ->
                 emit (sprintf "    %s = fun req -> ({ Method = \"POST\"; Path = \"%s\"; Query = []; Headers = []; Body = Some (Encode.%s req |> Encode.toString 0) }: Hedge.Http.Request)" funcName ep.Path reqName)
             | EPostEmpty ->

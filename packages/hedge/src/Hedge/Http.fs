@@ -25,6 +25,13 @@ type Request =
       Headers: (string * string) list
       Body: string option }
 
+/// One value as one part of a request path. A generated client puts a path argument through this and
+/// the generated dispatch reads it back (Router.pathValue), so a handler is handed the value the caller
+/// gave, whatever characters it holds. The two values no path can carry are "." and "..": an address
+/// reads them as directions, encoded or not.
+[<Emit("encodeURIComponent($0)")>]
+let pathPart (value: string) : string = jsNative
+
 /// A completed HTTP response, still in text form — decoding is the generated client's job.
 type Response =
     { Status: int

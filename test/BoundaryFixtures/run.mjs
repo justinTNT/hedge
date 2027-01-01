@@ -17,6 +17,31 @@ test('a generated GET binding preserves request, environment, context and parame
     }
   }
 });
+test('a path argument reaches its handler as the value the client was given, whatever characters it holds',async()=>{
+  let captured=null;
+  const client=createClient(async req=>{captured=req;return {tag:0,fields:[{Status:200,Headers:[],Body:JSON.stringify({value:'ok'})}]};});
+  const query=await import('./dist/packages/hedge/src/Client/Api.js');
+  for(const value of ['plant','lucas heights','C#','50%','rock/pop','why?','a&b=c','%41','café','v1.2','...']) {
+    for(const dispatch of [runtime.site,runtime.contract]) {
+      await client.by(value);
+      assert.equal(captured.Path.split('/').length,3,'one path part: '+captured.Path);
+      const by=await dispatch(new Request('https://test'+captured.Path,{headers:{Cookie:'signed'}}),{marker:'ctx'});
+      assert.equal((await by.json()).value,value+':signed:fixture:ctx');
+      await client.both(value,{Q:'red'});
+      const both=await dispatch(new Request('https://test'+captured.Path+query.buildQuery(captured.Query),{headers:{Cookie:'signed'}}),{marker:'ctx'});
+      assert.equal((await both.json()).value,value+':red:signed:fixture:ctx');
+    }
+  }
+});
+test('a path part that is not a valid encoding is a 400, not the handler\'s to trip over',async()=>{
+  for(const dispatch of [runtime.site,runtime.contract]) {
+    for(const path of ['/by/50%','/both/%E0%A4%A?q=red']) {
+      const result=await dispatch(new Request('https://test'+path,{headers:{Cookie:'signed'}}),{marker:'ctx'});
+      assert.equal(result.status,400);
+      assert.deepEqual(await result.json(),{error:'Malformed path'});
+    }
+  }
+});
 test('generated POST decodes a body; parameterless POST dispatches with no body (absent and {})',async()=>{
   for(const dispatch of [runtime.site,runtime.contract]) {
     const sub=await dispatch(new Request('https://test/submit',{method:'POST',headers:{Cookie:'signed'},body:JSON.stringify({note:'hi'})}),{marker:'ctx'});

@@ -42,12 +42,12 @@ let requests : Requests = {
     deleteNote = fun req -> ({ Method = "POST"; Path = "/api/plants/v2/notes/delete"; Query = []; Headers = []; Body = Some (Encode.deleteNoteReq req |> Encode.toString 0) }: Hedge.Http.Request)
     saveNote = fun req -> ({ Method = "POST"; Path = "/api/plants/v2/notes/save"; Query = []; Headers = []; Body = Some (Encode.saveNoteReq req |> Encode.toString 0) }: Hedge.Http.Request)
     getReview = fun query -> ({ Method = "GET"; Path = "/api/plants/v2/review"; Query = (List.choose (fun p -> p) [ (match query.Page with Some v -> Some ("page", v) | None -> None) ]); Headers = []; Body = None }: Hedge.Http.Request)
-    getPersonal = fun id -> ({ Method = "GET"; Path = (sprintf "/api/plants/v2/personal/%s" id); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
+    getPersonal = fun id -> ({ Method = "GET"; Path = (sprintf "/api/plants/v2/personal/%s" (Hedge.Http.pathPart id)); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
     getAccess = fun () -> ({ Method = "GET"; Path = "/api/plants/v2/access"; Query = []; Headers = []; Body = None }: Hedge.Http.Request)
     searchPlants = fun query -> ({ Method = "GET"; Path = "/api/plants/search"; Query = (List.choose (fun p -> p) [ (match query.Q with Some v -> Some ("q", v) | None -> None); (match query.Family with Some v -> Some ("family", v) | None -> None); (match query.Genus with Some v -> Some ("genus", v) | None -> None); (match query.Form with Some v -> Some ("form", v) | None -> None); (match query.Sun with Some v -> Some ("sun", v) | None -> None); (match query.Water with Some v -> Some ("water", v) | None -> None); (match query.Feature with Some v -> Some ("feature", v) | None -> None); (match query.Wildlife with Some v -> Some ("wildlife", v) | None -> None); (match query.Endemic with Some v -> Some ("endemic", v) | None -> None); (match query.Photos with Some v -> Some ("photos", v) | None -> None); (match query.Photographer with Some v -> Some ("photographer", v) | None -> None) ]); Headers = []; Body = None }: Hedge.Http.Request)
     getRevision = fun () -> ({ Method = "GET"; Path = "/api/plants/revision"; Query = []; Headers = []; Body = None }: Hedge.Http.Request)
     getAccounts = fun () -> ({ Method = "GET"; Path = "/api/plants/accounts"; Query = []; Headers = []; Body = None }: Hedge.Http.Request)
-    getPlant = fun id -> ({ Method = "GET"; Path = (sprintf "/api/plants/plant/%s" id); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
+    getPlant = fun id -> ({ Method = "GET"; Path = (sprintf "/api/plants/plant/%s" (Hedge.Http.pathPart id)); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
     getCatalogue = fun () -> ({ Method = "GET"; Path = "/api/plants/catalogue"; Query = []; Headers = []; Body = None }: Hedge.Http.Request)
 }
 

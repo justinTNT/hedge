@@ -27,7 +27,7 @@ let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContex
 
     | GET path ->
         match matchPath "/api/articles/post/:id" path with
-        | Some (WithParam (_, id)) -> Some (handlers.getPost id)
+        | Some (WithParam (_, part)) -> Some (withPathValue part (fun id -> handlers.getPost id))
         | _ ->
         None
 

@@ -25,9 +25,9 @@ let requests : Requests = {
     importPortraits = fun req -> ({ Method = "POST"; Path = "/api/import/portraits"; Query = []; Headers = []; Body = Some (Encode.importPortraitsReq req |> Encode.toString 0) }: Hedge.Http.Request)
     withdrawElection = fun req -> ({ Method = "POST"; Path = "/api/import/withdraw"; Query = []; Headers = []; Body = Some (Encode.withdrawElectionReq req |> Encode.toString 0) }: Hedge.Http.Request)
     importElection = fun req -> ({ Method = "POST"; Path = "/api/import/election"; Query = []; Headers = []; Body = Some (Encode.importElectionReq req |> Encode.toString 0) }: Hedge.Http.Request)
-    getParty = fun id query -> ({ Method = "GET"; Path = (sprintf "/api/election/%s/party" id); Query = (List.choose (fun p -> p) [ Some ("party", query.Party) ]); Headers = []; Body = None }: Hedge.Http.Request)
-    getElectorate = fun id -> ({ Method = "GET"; Path = (sprintf "/api/electorate/%s" id); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
-    getJurisdiction = fun id -> ({ Method = "GET"; Path = (sprintf "/api/jurisdiction/%s" id); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
+    getParty = fun id query -> ({ Method = "GET"; Path = (sprintf "/api/election/%s/party" (Hedge.Http.pathPart id)); Query = (List.choose (fun p -> p) [ Some ("party", query.Party) ]); Headers = []; Body = None }: Hedge.Http.Request)
+    getElectorate = fun id -> ({ Method = "GET"; Path = (sprintf "/api/electorate/%s" (Hedge.Http.pathPart id)); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
+    getJurisdiction = fun id -> ({ Method = "GET"; Path = (sprintf "/api/jurisdiction/%s" (Hedge.Http.pathPart id)); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
     getIndex = fun () -> ({ Method = "GET"; Path = "/api/index"; Query = []; Headers = []; Body = None }: Hedge.Http.Request)
 }
 
