@@ -1,6 +1,10 @@
 module BoundaryFixtures.Generate
 open System.IO
-open Gen.Program
+open Gen.Model
+open Gen.Emit.Codecs
+open Gen.Emit.Routes
+open Gen.Emit.ClientGen
+open Gen.Emit.Handlers
 [<EntryPoint>]
 let main _ =
     let asm = typeof<Probe.Api.ReadPublic.Response>.Assembly

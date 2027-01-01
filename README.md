@@ -19,7 +19,7 @@ packages/
 │   │                 #   Schema, Validate, Codec, Router, Workers, OAuth,
 │   │                 #   Admin (schema-driven CRUD), EventHub/Events (WS)
 │   ├── src/Admin/    # Generic admin client + admin.css baseline
-│   ├── src/Gen/      # The code generator (Program.fs) + Scaffold.fs
+│   ├── src/Gen/      # The code generator (its files listed in Gen.props) + Scaffold.fs
 │   ├── src/Client/   # Shared client helpers: Api.fs (HTTP), GuestSession.fs
 │   └── tools/        # check_sql.py (SQL-vs-schema drift checker)
 ├── modules/          # Composable content modules (shared across apps)
@@ -50,9 +50,10 @@ apps/<app>/
 ## Start here
 
 **microblog** is the golden model — the reference implementation the framework is
-validated against. To understand Hedge, read `apps/microblog/src/Models/Domain.fs`
-(the model), then its `Server/Handlers.fs`, then run `npm run gen` and look at what
-appears under `generated/`.
+validated against. It composes modules (`apps/microblog/gen-modules.json` lists them), so
+its model lives in one: to understand Hedge, read `packages/modules/blog/src/Models/Domain.fs`
+(the model), then that module's `src/Server/Handlers.fs`, then run `npm run gen` in
+`apps/microblog` and look at what appears under the `generated/` folders.
 
 ## Quick start
 
@@ -72,6 +73,18 @@ npm run deploy               # build + wrangler deploy (per-env: deploy:<env>)
 
 Remote D1 migrations are never applied automatically — `migrate` writes the
 migration for review; you apply it deliberately.
+
+A migration discards nothing it was not asked to. A field renamed in the model looks,
+from the database, exactly like one field deleted and another added, so `migrate`
+writes nothing until it is told which:
+
+```bash
+npm run migrate -- --rename blog_items.owner_note=owner_comment   # the values stay, under the new name
+npm run migrate -- --drop blog_items.legacy                       # the values go
+```
+
+It names the column and prints the options when it stops. (A renamed *type* is not
+covered: the new table is created empty and the old one is left alone, untouched.)
 
 ## Modules & composition
 

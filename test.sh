@@ -10,7 +10,7 @@ echo "=== Step 1: Gen stability (every app) ==="
 # hid — the check used to run for microblog only). Every app with a generator is
 # checked, so committed generated code can't silently lag the generator.
 cd "$ROOT"
-for app in microblog articles archive basewatch music calendar flare native-plants; do
+for app in microblog articles archive basewatch music calendar flare native-plants auspol; do
     [ -f "apps/$app/src/Gen/Gen.fsproj" ] || continue
     ( cd "apps/$app" && npm run gen >/dev/null 2>&1 )
     # git diff considers only tracked files, so an app's untracked generated output
@@ -210,6 +210,22 @@ else
 fi
 
 echo ""
+echo "=== Step 1f-ii: A migration discards nothing unasked (renames, drops) ==="
+# A field renamed in the model looks, from the database, like one field deleted and another
+# added, and the generator used to treat it so: the table rebuilt without the old column, the
+# new one filled with '' or 0, and nothing in the SQL to say it. It now writes no migration
+# until told which was meant (--rename keeps the values, --drop lets them go). This runs its
+# ACTUAL diff against real SQLite DBs aged to an earlier model, applies what it writes, and
+# checks the values are where they should be.
+cd "$ROOT"
+if command -v sqlite3 >/dev/null 2>&1; then
+    ./test/rename/run.sh
+    echo "--- Migration intent OK ---"
+else
+    echo "--- SKIP: sqlite3 not on PATH (migration intent check needs it) ---"
+fi
+
+echo ""
 node --test "$ROOT/test/guest-session-runtime.test.mjs"
 echo "=== Step 1f2: Platform assertions, plans and site features ==="
 sh "$ROOT/test/Platform/run.sh"
@@ -318,6 +334,21 @@ rm -rf "$RF_OUT"
 echo "--- CP-A reorder fixtures OK (stale/late completions handled; drafts preserved) ---"
 
 echo ""
+echo "=== Step 1k: ausmap module (projection vs PROJ; compiles in its host) ==="
+# The module's geometry is projected by QGIS, and what a host places on it (markers, quick views)
+# by AusMap.Projection: the fixture holds the two within a metre on points QGIS transformed. The
+# module has no project of its own to build (a client .props and a Models assembly), so its host,
+# auspol, is the compile check for its Geometry/Layer/Map.
+cd "$ROOT"
+dotnet run --project packages/modules/ausmap/test/ProjectionFixture 2>/dev/null | grep -q "^ok:" \
+    || { echo "!!! FAIL: AusMap.Projection disagrees with the PROJ reference points"; exit 1; }
+dotnet build apps/auspol/src/Client/Client.fsproj -v q >/dev/null 2>&1 \
+    || { echo "!!! FAIL: apps/auspol client (the ausmap module's host) did not compile"; exit 1; }
+dotnet build apps/auspol/src/Server/Server.fsproj -v q >/dev/null 2>&1 \
+    || { echo "!!! FAIL: apps/auspol server did not compile"; exit 1; }
+echo "--- ausmap OK (projection within a metre of PROJ; auspol client + server compile) ---"
+
+echo ""
 echo "=== Step 2: Scaffold pipeline ==="
 cd "$ROOT"
 rm -rf "$ROOT/apps/_test-app"
@@ -339,6 +370,8 @@ echo "--- scaffold matches expected snapshot ---"
 
 cd "$ROOT/apps/_test-app"
 dotnet run --project src/Gen/Gen.fsproj
+# The migrate command must fail when its apply fails (it used to print "applied" and exit 0).
+"$ROOT/test/migrate-status/run.sh" "$ROOT/apps/_test-app" || { rm -rf "$ROOT/apps/_test-app"; exit 1; }
 dotnet build src/Server/Server.fsproj
 dotnet build src/Client/Client.fsproj
 
@@ -354,6 +387,11 @@ done
 ls "$ROOT/apps/_test-app/_site/assets"/main-*.js  >/dev/null 2>&1 || { echo "!!! FAIL: no client bundle in _site/assets"; exit 1; }
 ls "$ROOT/apps/_test-app/_site/assets"/admin-*.js >/dev/null 2>&1 || { echo "!!! FAIL: no admin bundle in _site/assets"; exit 1; }
 echo "--- Scaffold OK (prod build assembles a shippable _site) ---"
+
+# The build above proves the files exist. This sends requests through the built Worker, in
+# workerd: the shell rendered per request by Hedge.Site.createWorker, at the root and under a
+# base path, from the one build.
+bash "$ROOT/test/site-requests/run.sh" "$ROOT/apps/_test-app" || { rm -rf "$ROOT/apps/_test-app"; exit 1; }
 
 echo ""
 echo "=== Cleanup ==="

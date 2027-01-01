@@ -121,6 +121,15 @@ let run () = promise {
     check "keyringFrom parses one retiring key" (match ring with [ (k, r) ] -> k.KeyId = "k0" && k.Secret = oldKey.Secret && r = t0 + 100000 | _ -> false)
     let weakRejected = try keyringFrom """[{"keyId":"k0","secret":"short","retireAt":1}]""" |> ignore; false with _ -> true
     check "keyringFrom rejects a weak entry secret (fail closed)" weakRejected
+    // Only an array is a keyring, and a refusal says it is the keyring that is wrong. (An object, the
+    // {"active":…,"keys":{…}} shape of an early note, used to be refused with a bare "not iterable".)
+    let refusedByName (value: string) = try keyringFrom value |> ignore; false with ex -> ex.Message.Contains "GUEST_KEYRING"
+    check "keyringFrom rejects an object-shaped keyring, naming it (fail closed)"
+        (refusedByName (sprintf """{"active":"k2","keys":{"k1":{"secret":"%s","retireAt":%d}}}""" oldKey.Secret (t0 + 100000)))
+    check "keyringFrom rejects null, a string and a number, naming it (fail closed)"
+        (refusedByName "null" && refusedByName "\"k1\"" && refusedByName "7")
+    check "keyringFrom rejects what is not JSON, naming it (fail closed)" (refusedByName "[{")
+    check "keyringFrom accepts an empty array" (keyringFrom "[]" = [])
 
     if failures = 0 then printfn "guest-session: all %d checks OK" checks
     else eprintfn "guest-session: %d of %d checks FAILED" failures checks

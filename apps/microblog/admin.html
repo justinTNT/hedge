@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>__SITE_TITLE__</title>
-    <!-- Admin CSS (framework admin + shared chrome + app admin) is injected + bundled by vite. -->
+    <!-- Admin CSS (framework admin + shared chrome + app admin), bundled by vite. -->
+    <link rel="stylesheet" href="./styles/admin.css">
 </head>
 <body>
     <div id="app"></div>
-    <script>
+    <script data-hedge-owner-key>
       var m = window.location.hash.match(/key=([^&]*)/);
       if (m) {
         localStorage.setItem('adminKey', decodeURIComponent(m[1]));

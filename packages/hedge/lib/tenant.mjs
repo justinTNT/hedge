@@ -1,5 +1,5 @@
-// Only these public settings cross into HTML. The manifest, Worker and Vite
-// all start with this same list, even before an app has built its server.
+// The package's defaults for a site's settings. The manifest, Worker and Vite
+// all start with these, even before an app has built its server.
 export function defaults(pkg) {
   const title = pkg.displayName ?? pkg.name[0].toUpperCase() + pkg.name.slice(1);
   const { slug = pkg.name, logo = '/public/logo.png', features = [] } = pkg.hedge ?? {};
@@ -9,8 +9,6 @@ export function defaults(pkg) {
     SITE_FEATURES: features.join(','), SITE_INFO_URL: '', SITE_INFO_LABEL: '',
   };
 }
-
-const settings = Object.keys(defaults({ name: 'hedge' }));
 
 export function siteFeatures(env) {
   return (env.SITE_FEATURES ?? '').split(',').map(name => name.trim()).filter(Boolean);
@@ -30,12 +28,36 @@ export function atRoot(request, base) {
   return new Request(url, request);
 }
 
+// A site mounted under a base path owns nothing at the root: a reader who arrives there is sent
+// to the site. (A build made for one base path used to do this with a _redirects file.)
+export function home(request, base) {
+  const prefix = mount(base);
+  if (!prefix || !['GET', 'HEAD'].includes(request.method)) return null;
+  if (new URL(request.url).pathname !== '/') return null;
+  return new Response(null, { status: 302, headers: { Location: prefix + '/' } });
+}
+
+// A site's own stylesheet: a local path to a .css file, or nothing.
+export function stylesheet(value) {
+  return typeof value === 'string' && /^(?:\/[A-Za-z0-9_.-]+)+\.css$/.test(value) && !value.includes('..') ? value : '';
+}
+
+// What a page is handed. The names are a namespace, not a list: every setting a site names SITE_*
+// is public and reaches the page. Nothing outside that prefix does, bar what is worked out here
+// (the base path, the features, the sign-in mode) and a phone shell's API origin. So a site adds a
+// setting by naming it, and a secret cannot be handed over by being left in the environment.
 export function bootstrap(env, features, managed) {
-  const values = Object.fromEntries(settings.map(name => [name, env[name]]));
-  values.BASE_PATH = mount(env.BASE_PATH);
+  const values = { BASE_PATH: mount(env.BASE_PATH) };
+  for (const name of Object.keys(env).filter(name => name.startsWith('SITE_')).sort()) {
+    // A setting the package declares with no default is in the environment as ''. A site names
+    // a setting by giving it a value, so an empty one is not handed over.
+    if (typeof env[name] === 'string' && env[name]) values[name] = env[name];
+  }
   values.SITE_FEATURES = features.join(',');
   values.HEDGE_MANAGED_SIGN_IN = managed;
   if (managed && env.SAASAAS_ADMISSION) values.HEDGE_ADMISSION = env.SAASAAS_ADMISSION;
+  // Only a shell bundled into a phone app names the API's origin; a browser's is the page's own.
+  if (typeof env.API_ORIGIN === 'string' && env.API_ORIGIN) values.API_ORIGIN = env.API_ORIGIN.replace(/\/$/, '');
   // JSON quoting protects the JS string. Escape every '<' for the HTML script tokenizer.
   const script = Object.entries(values).map(([key, value]) =>
     'window.' + key + '=' + JSON.stringify(value).replaceAll('<', '\\u003c') + ';').join('');
@@ -43,14 +65,28 @@ export function bootstrap(env, features, managed) {
 }
 
 // Workers HTMLRewriter callbacks share the script encoder with Vite.
-export function render(response, env, features, managed, admin) {
-  const title = admin ? env.ADMIN_TITLE : env.SITE_TITLE;
+//
+// `kind` says whose page this is. The framework has two shells, and it dresses those: 'site'
+// (index.html) gets the site's title, its class on the body and its stylesheet after the shared
+// ones; 'admin' gets the admin title. Any other HTML file is a 'page' of the app's own (a mounted
+// view, say): it is handed the settings and has its addresses put under the base path, and its
+// title and styling are left as the app wrote them.
+export function render(response, env, features, managed, kind) {
+  const admin = kind === 'admin';
+  const site = kind === 'site';
   const prefix = mount(env.BASE_PATH);
+  const sheet = site ? stylesheet(env.SITE_STYLESHEET) : '';
   const rewrite = new HTMLRewriter()
-    .on('head', { element(el) { el.prepend(bootstrap(env, features, managed), { html: true }); } })
-    .on('title', { element(el) { el.setInnerContent(title); } });
+    .on('head', { element(el) {
+      el.prepend(bootstrap(env, features, managed), { html: true });
+      if (sheet) el.append('<link rel="stylesheet" href="' + prefix + sheet + '">', { html: true });
+    } });
+  if (admin || site) {
+    const title = admin ? env.ADMIN_TITLE : env.SITE_TITLE;
+    rewrite.on('title', { element(el) { el.setInnerContent(title); } });
+  }
   if (managed) rewrite.on('script[data-hedge-owner-key]', { element(el) { el.remove(); } });
-  if (!admin && env.SITE_SLUG) {
+  if (site && env.SITE_SLUG) {
     rewrite.on('body', { element(el) {
       const classes = [el.getAttribute('class'), 'tenant-' + env.SITE_SLUG].filter(Boolean);
       el.setAttribute('class', classes.join(' ').replaceAll('&', '&amp;'));

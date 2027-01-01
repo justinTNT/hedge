@@ -1,0 +1,76 @@
+{
+  "parties": {
+    "Labor": [
+      "Australian Labor Party NT Branch",
+      "ALP"
+    ],
+    "Country Liberal": [
+      "Country Liberal Party of the Northern Territory",
+      "CLP"
+    ],
+    "Greens": [
+      "The Greens",
+      "NT Greens",
+      "GRN"
+    ],
+    "Independent": [
+      "Ind"
+    ],
+    "Territory Alliance": [
+      "TA"
+    ],
+    "Animal Justice": [
+      "Animal Justice Party",
+      "AJP"
+    ],
+    "Federation": [
+      "Federation Party Northern Territory",
+      "FP"
+    ],
+    "Ban Fracking Fix Crime Protect Water": [
+      "BFFCPW"
+    ]
+  },
+  "vacancies": [
+    {
+      "electorate": "Daly",
+      "heldOn": "2021-09-11",
+      "cause": "Resignation of Ian Sloan",
+      "replaces": "Ian Sloan"
+    },
+    {
+      "electorate": "Fannie Bay",
+      "heldOn": "2022-08-20",
+      "cause": "Resignation of Michael Gunner",
+      "replaces": "Michael Gunner"
+    },
+    {
+      "electorate": "Arafura",
+      "heldOn": "2023-03-18",
+      "cause": "Death of Lawrence Costa",
+      "replaces": "Lawrence Costa"
+    },
+    {
+      "electorate": "Mulka",
+      "heldOn": "2026-09-12",
+      "cause": "Resignation of Yingiya Mark Guyula",
+      "replaces": "Yingiya Mark Guyula"
+    },
+    {
+      "electorate": "Nightcliff",
+      "heldOn": "2026-03-07",
+      "cause": "Resignation of Kat McNamara",
+      "replaces": "Kat McNamara"
+    }
+  ],
+  "differences": [
+    {
+      "election": "nt-2024",
+      "electorate": "Barkly",
+      "of": "enrolled",
+      "page": 6113,
+      "summary": 6112,
+      "why": "NTEC's own pages are an elector apart: Barkly's page (last updated 10 September 2024) has 6,113, both summaries (6 and 9 September 2024) 6,112. The division's page is kept."
+    }
+  ]
+}

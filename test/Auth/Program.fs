@@ -121,6 +121,37 @@ let run () =
         let! v3 = Email.verifyEmailToken secret tokExp
         check "token: expired rejected" (match v3 with Error _ -> true | _ -> false)
 
+        // ---- Signatures are checked one way (Workers.hmacVerify): altered or malformed is refused ----
+        // A token is base64url of its fields joined by '|', the mac last. Rewrite one field and re-encode.
+        let rewrite (tok: string) (index: int) (f: string -> string) : string =
+            let parts = (Workers.base64urlDecode tok).Split('|')
+            let at = if index < 0 then parts.Length + index else index
+            parts |> Array.mapi (fun i part -> if i = at then f part else part) |> String.concat "|" |> Workers.base64urlEncode
+        let refused r = match r with Error _ -> true | Ok _ -> false
+        let flipLast (mac: string) = mac.Substring(0, mac.Length - 1) + (if mac.EndsWith "0" then "1" else "0")
+        let! e1 = Email.verifyEmailToken secret (rewrite tok 1 (fun _ -> "other@x.com"))
+        check "token: another email under the same mac is refused" (refused e1)
+        let! e2 = Email.verifyEmailToken secret (rewrite tok -1 flipLast)
+        check "token: a mac one digit out is refused" (refused e2)
+        let! e3 = Email.verifyEmailToken secret (rewrite tok -1 (fun _ -> "not-hex"))
+        check "token: a mac that is not hex is refused, not thrown" (refused e3)
+        let! e4 = Email.verifyEmailToken secret (rewrite tok -1 (fun mac -> mac.ToUpperInvariant()))
+        check "token: a mac in upper case is refused (the signer writes lower case)" (refused e4)
+
+        let! state = OAuth.generateState secret "guest-1" "/back"
+        let! s1 = OAuth.verifyState secret state
+        check "state: round-trip returns guest + returnTo" (s1 = Ok ("guest-1", "/back"))
+        let! s2 = OAuth.verifyState "different-secret-at-least-32-bytes-long!!" state
+        check "state: wrong secret refused" (refused s2)
+        let! s3 = OAuth.verifyState secret (rewrite state 1 (fun _ -> "guest-2"))
+        check "state: another guest under the same mac is refused" (refused s3)
+        let! s4 = OAuth.verifyState secret (rewrite state -1 flipLast)
+        check "state: a mac one digit out is refused" (refused s4)
+        let! s5 = OAuth.verifyState secret (rewrite state -1 (fun _ -> ""))
+        check "state: an empty mac is refused, not thrown" (refused s5)
+        let! s6 = OAuth.verifyState secret "not a token"
+        check "state: rubbish is refused, not thrown" (refused s6)
+
         // ---- Bounded JSON body guard (identity HTTP preflight primitives) ----
         // readBodyCapped reads the raw request stream once with a byte cap (so a body with no
         // Content-Length is still bounded), returning null past the cap; rebuildRequest re-attaches the

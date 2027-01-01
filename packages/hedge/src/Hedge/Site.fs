@@ -10,7 +10,10 @@ let private mount (value: string) : string = jsNative
 let atRoot (request: WorkerRequest) (basePath: string) : WorkerRequest = jsNative
 [<Import("render", "../../lib/tenant.mjs")>]
 let private render (response: WorkerResponse) (env: obj) (features: string array)
-                   (managed: bool) (admin: bool) : WorkerResponse = jsNative
+                   (managed: bool) (kind: string) : WorkerResponse = jsNative
+/// The redirect for a reader at the root of a host whose site is mounted under a base path; null otherwise.
+[<Import("home", "../../lib/tenant.mjs")>]
+let private home (request: WorkerRequest) (basePath: string) : WorkerResponse = jsNative
 [<Emit("new URL($0.url).pathname")>]
 let private path (request: WorkerRequest) : string = jsNative
 [<Emit("new Request(new URL($1, $0.url), {method:$0.method})")>]
@@ -33,11 +36,15 @@ let tenantAssets (env: obj) features managed =
                 elif name = "/" then index ()
                 elif name.EndsWith(".html") then fetch (template request name)
                 else fetch request
-            let! page =
-                if response.status = 404 && (request.method = "GET" || request.method = "HEAD") then
-                    index ()
-                else Promise.lift response
-            if page.ok && isHtml page then return render page env features managed admin
+            let missed = response.status = 404 && (request.method = "GET" || request.method = "HEAD")
+            let! page = if missed then index () else Promise.lift response
+            // Whose page it is (see render): the two shells are the framework's to title and
+            // style; any other HTML file is the app's own page.
+            let kind =
+                if admin then "admin"
+                elif missed || name = "/" || name = "/index.html" then "site"
+                else "page"
+            if page.ok && isHtml page then return render page env features managed kind
             else return page
         }
     |}
@@ -45,6 +52,8 @@ let tenantAssets (env: obj) features managed =
 [<Emit("Object.assign({}, $0, $1)")>]
 let private scope (settings: obj) (env: obj) : obj = jsNative
 
+/// A site's settings are read when a request arrives, so one build serves every site an app
+/// deploys: each names its title, slug, stylesheet and base path in its own vars.
 /// A fresh copy for each invocation. Only prepared bindings reach the router.
 let internal createWith (prepare: WorkerRequest option -> obj -> JS.Promise<Result<bool * string array, WorkerResponse>>)
                         (routes: Router.WorkerConfig) =
@@ -53,13 +62,16 @@ let internal createWith (prepare: WorkerRequest option -> obj -> JS.Promise<Resu
         promise {
             let scoped = scope Manifest.defaults env
             scoped?HedgeMount <- mount scoped?BASE_PATH
-            let routed = atRoot request scoped?HedgeMount
-            let! prepared = prepare (Some routed) scoped
-            match prepared with
-            | Error response -> return response
-            | Ok (managed, enabled) ->
-                scoped?ASSETS <- tenantAssets scoped enabled managed
-                return! worker.fetch routed scoped ctx
+            let elsewhere = home request scoped?HedgeMount
+            if not (isNull (box elsewhere)) then return elsewhere
+            else
+                let routed = atRoot request scoped?HedgeMount
+                let! prepared = prepare (Some routed) scoped
+                match prepared with
+                | Error response -> return response
+                | Ok (managed, enabled) ->
+                    scoped?ASSETS <- tenantAssets scoped enabled managed
+                    return! worker.fetch routed scoped ctx
         }
     {| fetch = fun (request: WorkerRequest) (env: obj) (ctx: ExecutionContext) -> fetch request env ctx
        scheduled = fun (controller: ScheduledController) (env: obj) (ctx: ExecutionContext) ->

@@ -1,8 +1,10 @@
 # Microblog styles
 
-Each Microblog deployment ships **one** tenant stylesheet — its own visual
-choices — on top of the shared base. The app assembles the selected tenant's
-CSS at build time from `SITE_SLUG`; nothing else's CSS is shipped.
+Each Microblog site is styled by **one** tenant stylesheet — its own visual
+choices — on top of the shared base. One build serves every site, so the build
+carries every tenant file; a site's pages link only its own, the one its
+`SITE_STYLESHEET` var names (`wrangler.toml`), added by the Worker after the
+shared styles when it serves the page.
 
 ## Layout
 
@@ -37,34 +39,39 @@ styles/
 
 ## Selection
 
-`SITE_SLUG` selects the tenant, for both dev and build — there is no separate
-theme setting.
+A site is a wrangler environment, and two of its vars select its styling:
 
-| `SITE_SLUG`                     | Public site gets                         |
-| ------------------------------- | ---------------------------------------- |
-| absent or empty                 | base.css only; no tenant, no body class  |
-| a known slug (e.g. `usbase`)    | base.css + `tenants/usbase.css`          |
-| unknown / malformed / no file   | build & dev **fail** with a clear error  |
+| var               | does                                                        |
+| ----------------- | ----------------------------------------------------------- |
+| `SITE_SLUG`       | stamps `tenant-<slug>` on the public `<body>`               |
+| `SITE_STYLESHEET` | names the tenant file, e.g. `/styles/tenants/usbase.css`    |
 
-Adding a tenant = drop a `tenants/<slug>.css` file and deploy with that
-`SITE_SLUG`. No Vite edit, no base edit, no other tenant edit. A new theme does
-not itself provision a deployment (that's the wrangler env + DB).
+A site with no `SITE_STYLESHEET` renders on base.css alone. One that names a
+file the build does not have is stopped before it is deployed: every `deploy*`
+script runs `npm run check:site`.
+
+Adding a tenant = drop a `tenants/<slug>.css` file and name it in that site's
+vars. No Vite edit, no base edit, no other tenant edit. A new theme does not
+itself provision a deployment (that's the wrangler env + DB).
 
 ## Commands (run from `apps/microblog`)
 
 ```sh
-SITE_SLUG=usbase npm run dev      # dev the usba.se theme
-SITE_SLUG=usbase npm run build    # build it
-SITE_SLUG= npm run dev            # shared-only (no tenant)
+npm run dev                          # dev as darwin.news (the top-level vars)
+CLOUDFLARE_ENV=usbase npm run dev    # dev as usba.se: its theme, title, logo and features
+npm run build                        # the one build, for every site
 ```
 
-Switching `SITE_SLUG` requires **restarting** the dev server (it's read at
-startup). Editing the *selected* tenant file (or base.css) hot-reloads normally.
+`CLOUDFLARE_ENV` is wrangler's own variable, so Vite's dev server and the
+`wrangler dev` beside it are the same site. Switching it requires
+**restarting** the dev server (it's read at startup). Editing the site's tenant
+file (or base.css) hot-reloads normally.
 
 ## Override order & cascade
 
-Vite bundles `base.css` first, then the selected `tenants/<slug>.css`, so tenant
-rules come after base and win. Tenant selectors are `body.tenant-<slug> …`, which
+Vite bundles `base.css`; the site's `tenants/<slug>.css` is a separate file,
+linked after it, so tenant rules come after base and win. Tenant selectors are
+`body.tenant-<slug> …`, which
 also out-specify the base `.class` rules, so appearance does not depend on load
 order for those. The one equal-specificity area is the dormant `html.dark …`
 block in base.css: Microblog does not toggle `html.dark` today, but if it ever

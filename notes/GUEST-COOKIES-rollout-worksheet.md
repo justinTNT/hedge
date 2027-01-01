@@ -113,6 +113,16 @@ runtime host automatically, so the table value is documentation, not config.)
   *previous* (retiring) key onto the active key. Fixtures: an old-key token verifies until retirement,
   a token verified by a previous key is re-signed onto the active key, and a new-key token signs.
 
+  > **Superseded: this is not what was built.** The paragraph below is the design as first decided.
+  > What `Hedge.GuestSession.keyringFrom` parses, and what a rotation therefore has to set, is three
+  > bindings: `GUEST_SECRET` (the active key's secret, as before), `GUEST_KEY_ID` (the active key's
+  > id, default `k1`) and `GUEST_KEYRING`, a JSON **array** of the *retiring* keys only:
+  > `[{"keyId":"k1","secret":"…","retireAt":<epoch>}]`. To rotate: set a new `GUEST_SECRET`, set
+  > `GUEST_KEY_ID` to a new id, and list the outgoing id and secret in `GUEST_KEYRING` with
+  > `retireAt = now + window`; drop the entry after the window. The procedure is recorded beside the
+  > bindings in `apps/microblog/src/Server/Env.fs`. A `GUEST_KEYRING` in the object shape below is
+  > refused (it is not an array), and every guest operation fails until it is put right.
+
   **Decided storage shape:** one JSON secret `GUEST_KEYRING` (a Cloudflare *secret*, all of it
   sensitive), e.g. `{"active":"k2","keys":{"k2":{"secret":"…"},"k1":{"secret":"…","retireAt":<epoch>}}}`.
   One encrypted binding, atomic rotation (put the new ring + deploy), no dynamic `env["GUEST_SECRET_"+id]`

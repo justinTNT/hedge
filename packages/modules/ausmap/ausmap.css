@@ -1,0 +1,191 @@
+/* The map of Australia — owned by the ausmap module, scoped under .ausmap.
+
+   A host colours it through custom properties, set on the class names it hands the module
+   (RegionClass, Features.Class, Features.Dots; they land on a shape, its name, its callout or a dot):
+     --ausmap-fill    the fill
+     --ausmap-label   the colour of a name printed on that fill
+   and, on .ausmap itself, the map's own inks:
+     --ausmap-ink / --ausmap-ink-soft / --ausmap-surface / --ausmap-land / --ausmap-marker */
+
+.ausmap {
+  --ausmap-ink: #191919;
+  --ausmap-ink-soft: #666666;
+  --ausmap-surface: #ffffff;
+  /* A shape the host gives no fill. */
+  --ausmap-land: #dcdcdc;
+  width: 100%;
+}
+
+/* The controls sit in one row above the map, never over it. */
+.ausmap-bar {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  margin-bottom: 8px;
+  font-size: 13px; line-height: 1;
+}
+.ausmap-places { display: flex; flex-wrap: wrap; gap: 6px; }
+.ausmap-zoom { display: flex; gap: 6px; flex: none; }
+.ausmap-place,
+.ausmap-step {
+  min-height: 28px; padding: 0 10px;
+  border: 1px solid rgba(11, 11, 11, 0.18); border-radius: 14px;
+  background: var(--ausmap-surface); color: var(--ausmap-ink);
+  font: inherit; cursor: pointer;
+}
+.ausmap-step { width: 28px; padding: 0; font-size: 16px; }
+.ausmap-place:hover,
+.ausmap-step:hover:not(:disabled) { border-color: var(--ausmap-ink-soft); }
+.ausmap-place.is-current { border-color: var(--ausmap-ink); box-shadow: inset 0 0 0 1px var(--ausmap-ink); }
+.ausmap-step:disabled { color: rgba(11, 11, 11, 0.3); cursor: default; }
+.ausmap-place:focus-visible,
+.ausmap-step:focus-visible { outline: 2px solid var(--ausmap-ink); outline-offset: 2px; }
+
+.ausmap-canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 880;
+  overflow: hidden;
+  container-type: inline-size;
+  /* A drag or a double click on the map moves the map; it never selects its names. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Zoomed in, a drag belongs to the map; at the widest view it stays the page's, so a finger on
+   the map still scrolls the page. */
+.ausmap-canvas.is-zoomed { touch-action: none; cursor: grab; }
+.ausmap-canvas.is-zoomed:active { cursor: grabbing; }
+
+.ausmap-shapes {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+}
+
+/* Neighbours are parted by a hairline of the surface, not by a drawn border. Strokes keep their
+   width in screen pixels however far the map is scaled. */
+.ausmap-shape,
+.ausmap-feature {
+  fill: var(--ausmap-fill, var(--ausmap-land));
+  fill-rule: evenodd;
+  stroke: var(--ausmap-surface);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.ausmap-shape { stroke-width: 1.5px; }
+.ausmap-feature { stroke-width: var(--ausmap-hairline, 1px); }
+.ausmap-hit { fill: transparent; stroke: none; pointer-events: all; }
+
+.ausmap-region { outline: none; }
+a.ausmap-region,
+.ausmap-region[role="button"],
+.ausmap-feature { cursor: pointer; }
+.ausmap-canvas.is-zoomed .ausmap-feature { cursor: inherit; }
+a.ausmap-region:hover .ausmap-shape,
+.ausmap-region[role="button"]:hover .ausmap-shape,
+.ausmap-feature:hover { filter: brightness(1.1); }
+/* Keyboard focus: the half of this stroke inside the region shows; neighbours cover the rest. */
+.ausmap-region:focus-visible .ausmap-shape { stroke: var(--ausmap-ink); stroke-width: 4px; }
+
+.ausmap-outline,
+.ausmap-ring {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.ausmap-outline { stroke: none; }
+.ausmap-outline.is-selected { stroke: var(--ausmap-ink); stroke-width: 2.5px; }
+.ausmap-ring { stroke: var(--ausmap-ink); }
+.ausmap-ring.is-selected { stroke-width: 2.5px; }
+.ausmap-ring.is-highlighted { stroke-width: 1.5px; }
+
+.ausmap-leader {
+  stroke: var(--ausmap-ink-soft);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* Names, dots and markers: HTML over the shapes, so type keeps its size while the shapes scale. */
+.ausmap-names {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  font-size: 12px; line-height: 1;
+}
+@container (max-width: 440px) {
+  .ausmap-names { font-size: 10.5px; }
+}
+
+.ausmap-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  color: var(--ausmap-label, var(--ausmap-ink));
+  font-weight: 600; letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* Dots under a name: one mark each, ringed in the surface so they read over any fill. */
+.ausmap-dots { display: flex; gap: 4px; }
+.ausmap-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--ausmap-fill, var(--ausmap-ink-soft));
+  box-shadow: 0 0 0 2px var(--ausmap-surface);
+}
+
+/* A callout stands in open sea: its name is in ink, and a swatch beside it carries the fill. */
+.ausmap-callout {
+  position: absolute;
+  transform: translate(0, -50%);
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 24px; padding: 0 7px 0 5px;
+  border: 0; border-radius: 4px;
+  background: var(--ausmap-surface);
+  color: var(--ausmap-ink);
+  font: inherit; font-weight: 600; letter-spacing: 0.02em;
+  text-decoration: none; white-space: nowrap;
+  pointer-events: auto;
+}
+.ausmap-callout::before {
+  content: "";
+  width: 10px; height: 10px; border-radius: 2px;
+  background: var(--ausmap-fill, var(--ausmap-land));
+}
+a.ausmap-callout,
+button.ausmap-callout { cursor: pointer; }
+a.ausmap-callout:hover,
+button.ausmap-callout:hover { box-shadow: inset 0 0 0 1px var(--ausmap-ink-soft); }
+
+/* A marker is a point: the dot is centred on it and ringed in the surface so it reads over any
+   fill; the name sits on a chip of the surface for the same reason. */
+.ausmap-marker { position: absolute; width: 0; height: 0; }
+.ausmap-marker-dot {
+  position: absolute; left: -5px; top: -5px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--ausmap-marker, var(--ausmap-ink));
+  box-shadow: 0 0 0 2px var(--ausmap-surface);
+}
+.ausmap-marker-name {
+  position: absolute; left: 11px; top: 0;
+  transform: translateY(-50%);
+  padding: 3px 6px; border-radius: 3px;
+  background: var(--ausmap-surface);
+  box-shadow: 0 0 0 1px rgba(11, 11, 11, 0.1);
+  color: var(--ausmap-ink);
+  font-weight: 500; white-space: nowrap;
+}
+.ausmap-marker.is-west .ausmap-marker-name { left: auto; right: 11px; }
+
+/* What the pointer is over: a card beside it, kept clear of the pointer and inside the map. */
+.ausmap-tip {
+  position: absolute; z-index: 2;
+  transform: translate(14px, 14px);
+  max-width: 260px; padding: 8px 10px; border-radius: 6px;
+  background: var(--ausmap-surface);
+  box-shadow: 0 0 0 1px rgba(11, 11, 11, 0.12), 0 4px 14px rgba(11, 11, 11, 0.14);
+  color: var(--ausmap-ink);
+  font-size: 13px; line-height: 1.35;
+  pointer-events: none;
+}
+.ausmap-tip.is-left { transform: translate(calc(-100% - 14px), 14px); }
+.ausmap-tip.is-up { transform: translate(14px, calc(-100% - 14px)); }
+.ausmap-tip.is-left.is-up { transform: translate(calc(-100% - 14px), calc(-100% - 14px)); }

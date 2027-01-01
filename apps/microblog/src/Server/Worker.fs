@@ -41,20 +41,29 @@ let private authRoutes (request: WorkerRequest) (env: Env) (ctx: ExecutionContex
         | Some p -> Some p
         | None -> Server.ModuleServices.identityHttp env request ctx
 
+/// The pages this site mounts beside the blog. Any further one is site-selected (idealist's curator
+/// page), as the dispatch is.
+let private mounts : Mount list =
+    { On = OnPath "/rhymes"; Shell = "/rhyming.html"; When = fun _ -> true } :: Server.ModuleServices.mounts
+
+/// The first path segment of each, which is therefore no item's address.
+let private mountedSegments : Set<string> =
+    mounts |> List.choose (fun m -> match m.On with OnPath p -> Some (p.TrimStart('/')) | OnHost _ -> None) |> Set.ofList
+
 [<ExportDefault>]
-let exports = createWorker {
+let exports = Hedge.Site.createWorker {
     Routes = fun request env ctx ->
         let e = env :?> Env
         match authRoutes request e ctx with
         | Some p -> Some p
         | None ->
-        // After the API routes, before the framework's SPA fallback: item URLs
-        // get the shell with Open Graph tags, everything else falls through.
+        // After the API routes, before the framework's SPA fallback: the blog's pages get the
+        // shell with their preview tags (an item's own, else the site's); everything else falls through.
         // C3/C6: the composed site dispatch is site-selected in Server.ModuleServices (default =
         // blog only; idealist = blog + alerts), so this Worker stays site-agnostic.
         match Server.ModuleServices.dispatch e request ctx with
         | Some p -> Some p
-        | None -> Server.Meta.handleRequest request e
+        | None -> Server.Meta.handleRequest mountedSegments request e
     Admin = Some (fun request env route ->
         Hedge.Admin.handleRequest Server.AdminConfig.adminConfig request (env :?> Env) route)
     OAuth = Some (fun env ->
@@ -84,7 +93,7 @@ let exports = createWorker {
     GuestSession = Some (fun env request -> Server.GuestConfig.deps (env :?> Env) request)
     AllowGuestUploads = true
     // darwin.news/rhymes: a second view over the same items, paired by rhyme-* tags.
-    Mounts = [ { On = OnPath "/rhymes"; Shell = "/rhyming.html"; When = fun _ -> true } ]
+    Mounts = mounts
     // C4: blog snapshot HTML lives under the blog feature's own private prefix — never served
     // through the public /blobs/ route (only via the sandboxed /archive/<id> feature route).
     // CP-D: the prefix is owned by the feature (Blog.Snapshots.privatePrefix), not a literal here.

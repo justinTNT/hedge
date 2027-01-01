@@ -1,0 +1,85 @@
+[
+  {
+    "id": "tas-2025",
+    "heldOn": "2025-07-19",
+    "seats": 35,
+    "government": "Liberal",
+    "governmentKey": "lib",
+    "status": "minority",
+    "head": "Jeremy Rockliff",
+    "summary": "The Liberals govern in minority. Each of the five divisions elects seven members.",
+    "twoPartyPreferred": "",
+    "nextDue": "By mid-2029",
+    "sourceUrl": "https://www.tec.tas.gov.au/house-of-assembly/elections-2025/results/index.html",
+    "boundaries": "tas-2025",
+    "parties": [
+      { "party": "Liberal", "key": "lib", "seats": 14 },
+      { "party": "Labor", "key": "alp", "seats": 10 },
+      { "party": "Greens", "key": "grn", "seats": 5 },
+      { "party": "Shooters, Fishers and Farmers", "key": "sff", "seats": 1 },
+      { "party": "Independents", "key": "ind", "seats": 5, "counts": ["Independent"] }
+    ]
+  },
+  {
+    "id": "tas-2024",
+    "heldOn": "2024-03-23",
+    "seats": 35,
+    "electorates": 5,
+    "sourceUrl": "https://www.tec.tas.gov.au/house-of-assembly/elections-2024/results/index.html"
+  },
+  {
+    "id": "tas-2021",
+    "heldOn": "2021-05-01",
+    "seats": 25,
+    "electorates": 5,
+    "sourceUrl": "https://www.tec.tas.gov.au/house-of-assembly/StateElection2021/index.html"
+  },
+  {
+    "id": "tas-2018",
+    "heldOn": "2018-03-03",
+    "seats": 25,
+    "electorates": 5,
+    "sourceUrl": "https://www.tec.tas.gov.au/house-of-assembly/StateElection2018/index.html"
+  },
+  {
+    "id": "tas-2014",
+    "heldOn": "2014-03-15",
+    "seats": 25,
+    "electorates": 5,
+    "sourceUrl": "https://www.tec.tas.gov.au/info/Publications/ElectionReports/Report%20on%20Parliamentary%20elections%202011%20to%202014.pdf"
+  },
+  {
+    "id": "tas-2010",
+    "heldOn": "2010-03-20",
+    "seats": 25,
+    "electorates": 5,
+    "sourceUrl": "https://www.tec.tas.gov.au/info/Publications/ElectionReports/2007-2010ParlReport/2007-2010BlueBook.pdf"
+  },
+  {
+    "id": "tas-2006",
+    "heldOn": "2006-03-18",
+    "seats": 25,
+    "electorates": 5,
+    "sourceUrl": "https://www.tec.tas.gov.au/info/Publications/ElectionReports/2003-2006/2003-2006ParlReportFull.pdf"
+  },
+  {
+    "id": "tas-2002",
+    "heldOn": "2002-07-20",
+    "seats": 25,
+    "sourceUrl": "https://www.tec.tas.gov.au/info/Publications/ElectionReports/1999-2002.pdf"
+  },
+  {
+    "id": "tas-1998",
+    "heldOn": "1998-08-29",
+    "seats": 25,
+    "electorates": 5,
+    "sourceUrl": "https://www.tec.tas.gov.au/info/Publications/ElectionReports/1998.pdf"
+  },
+  {
+    "id": "tas-1996",
+    "heldOn": "1996-02-24",
+    "seats": 35,
+    "electorates": 5,
+    "sourceUrl": "https://www.tec.tas.gov.au/info/Publications/ElectionReports/1995-1997.pdf"
+  }
+]

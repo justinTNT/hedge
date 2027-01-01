@@ -1,3 +1,8 @@
+=== .dev.vars ===
+# Local development only: `wrangler dev` reads this file and git ignores it.
+# A deployment gets its own key: npx wrangler secret put ADMIN_KEY
+ADMIN_KEY=dev-admin-key
+
 === .nvmrc ===
 stable
 
@@ -203,9 +208,7 @@ Program.mkProgram init update view
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="../../../../packages/hedge/src/Gen/Program.fs" />
-  </ItemGroup>
+  <Import Project="../../../../packages/hedge/src/Gen/Gen.props" />
   <ItemGroup>
     <ProjectReference Include="../Models/Models.fsproj" />
   </ItemGroup>
@@ -286,11 +289,15 @@ open Hedge.Admin
 open Server.Env
 
 /// Everything admin-generic - the AdminTable type and the schema-driven CRUD -
-/// lives in Hedge.Admin. This module just wires the app in: which tables (from
-/// generated AdminGen), how to reach the D1 database, and how to authorise a
-/// request against this app's admin key.
+/// lives in Hedge.Admin. This module just wires the app in: which tables, how to
+/// reach the D1 database, and how to authorise a request against this app's admin key.
+///
+/// Generating a table does not put it in the admin. It is there once it is listed
+/// here, with the operations it allows: list one as Gen made it for full CRUD, or
+/// narrow it, e.g. `{ Server.AdminGen.post with SupportedOps = [ OpList; OpRead ] }`.
+/// The list binds whoever holds the key.
 let adminConfig : AdminConfig<Env> =
-    { Tables = Server.AdminGen.tables
+    { Tables = [ Server.AdminGen.post ]
       GetDb = fun env -> env.DB
       // Owner-key-only authorization (the default). Apps that add delegated roles supply a richer
       // Authorize returning Hedge.Admin.AdminSubject with a per-(resource, operation) permits matrix.
@@ -440,15 +447,30 @@ bucket_name = "_test-app-blobs"
 
 # Static assets
 [assets]
-# Serve real static files directly. Hedge renders the shells and handles SPA misses.
-run_worker_first = ["/", "/index.html", "/admin", "/admin/", "/admin.html"]
+# Every HTML page goes through the Worker, which renders it for the site it is serving; the
+# Worker also answers a miss with the shell. Every other file is served directly.
+run_worker_first = ["/", "/*.html", "/admin", "/admin/"]
 directory = "./_site"
 binding = "ASSETS"
 html_handling = "none"
 not_found_handling = "none"
 
 # Environment variables
+# ADMIN_KEY is a secret, so it is not here: local dev reads it from .dev.vars (git ignores
+# that file), and a deployment sets it with `npx wrangler secret put ADMIN_KEY`. A plain var
+# here would be deployed as written and would shadow that secret. Until the secret is set,
+# nobody holds the key and the deployed admin stays shut.
+#
+# A site's own settings are vars too, read when a request arrives, so one build serves every
+# site this app deploys (each [env.<name>.vars] is a site). Unset, they come from package.json.
+#   SITE_TITLE, ADMIN_TITLE   the titles of the site and of its admin
+#   SITE_SLUG                 stamped on the site's <body> as tenant-<slug>
+#   SITE_LOGO                 a path under the site (default /public/logo.png)
+#   SITE_STYLESHEET           a .css path under the site, linked after the shared styles
+#   SITE_FEATURES             a comma list, asked about with Hedge.Tenant.hasFeature
+#   BASE_PATH                 where the site is mounted, e.g. /blog
+# Every var named SITE_* is handed to the site's pages, so it is public; no other var is.
+# `CLOUDFLARE_ENV=<name> npm run dev` runs local development as that site.
 [vars]
 ENVIRONMENT = "development"
-ADMIN_KEY = "dev-admin-key"
 

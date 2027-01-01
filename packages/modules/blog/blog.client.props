@@ -13,7 +13,6 @@
     <Compile Include="$(MSBuildThisFileDirectory)src/Client/Shared.fs" />
     <Compile Include="$(MSBuildThisFileDirectory)src/Client/Pages/Feed.fs" />
     <Compile Include="$(MSBuildThisFileDirectory)src/Client/Pages/Item.fs" />
-    <Compile Include="$(MSBuildThisFileDirectory)src/Client/Pages/NewItem.fs" />
     <Compile Include="$(MSBuildThisFileDirectory)src/Client/Pages/TagItems.fs" />
     <Compile Include="$(MSBuildThisFileDirectory)src/Client/App.fs" />
   </ItemGroup>

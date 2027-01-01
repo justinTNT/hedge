@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    The ausmap module's client: the generated state and territory geometry (AusMap.Client.Geometry),
+    the reader for a host's own layer files (AusMap.Client.Layer) and the map itself
+    (AusMap.Client.Map.view). The map keeps its own view (zoom, pan, what the pointer is over) and
+    nothing else: it owns no router and no data; the host hands it props.
+    Paths are $(MSBuildThisFileDirectory)-rooted so they resolve the same from any consumer. The
+    consuming Client project also references src/Models/AusMapModels.fsproj (the Region vocabulary and
+    the projection) and needs Feliz, Fable.Browser.Dom and Thoth.Json, which every hedge client
+    already has. Import before the host's own files.
+  -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)src/Client/Geometry.fs" />
+    <Compile Include="$(MSBuildThisFileDirectory)src/Client/Layer.fs" />
+    <Compile Include="$(MSBuildThisFileDirectory)src/Client/Map.fs" />
+  </ItemGroup>
+</Project>

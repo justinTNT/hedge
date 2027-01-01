@@ -107,3 +107,6 @@ let mobileHttp (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.
 
 /// No cron on the default microblog tenants (idealist runs the alerts cron — see the .idealist variant).
 let scheduled : (ScheduledController -> obj -> ExecutionContext -> JS.Promise<unit>) option = None
+
+/// Pages of this site's own beyond the ones every site has: none.
+let mounts : Mount list = []

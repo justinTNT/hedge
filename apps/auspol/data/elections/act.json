@@ -1,0 +1,79 @@
+[
+  {
+    "id": "act-2024",
+    "heldOn": "2024-10-19",
+    "seats": 25,
+    "government": "Labor",
+    "governmentKey": "alp",
+    "status": "minority",
+    "head": "Andrew Barr",
+    "summary": "Labor governs in minority, with confidence and supply from the Greens. Each of the five electorates elects five members.",
+    "twoPartyPreferred": "",
+    "nextDue": "21 October 2028",
+    "sourceUrl": "https://www.elections.act.gov.au/elections_and_voting/past_act_legislative_assembly_elections/2024-election/2024-election-results",
+    "boundaries": "act-2024",
+    "parties": [
+      { "party": "Labor", "key": "alp", "seats": 10 },
+      { "party": "Liberal", "key": "lib", "seats": 9 },
+      { "party": "Greens", "key": "grn", "seats": 4 },
+      { "party": "Independents for Canberra", "key": "ind", "seats": 1 },
+      { "party": "Fiona Carrick Independent", "key": "ind", "seats": 1 }
+    ]
+  },
+  {
+    "id": "act-2020",
+    "heldOn": "2020-10-17",
+    "seats": 25,
+    "electorates": 5,
+    "sourceUrl": "https://www.elections.act.gov.au/elections/previous-assembly-elections/2020-election"
+  },
+  {
+    "id": "act-2016",
+    "heldOn": "2016-10-15",
+    "seats": 25,
+    "electorates": 5,
+    "sourceUrl": "https://www.elections.act.gov.au/elections/previous-assembly-elections/2016-election"
+  },
+  {
+    "id": "act-2012",
+    "heldOn": "2012-10-20",
+    "seats": 17,
+    "electorates": 3,
+    "sourceUrl": "https://www.elections.act.gov.au/elections/previous-assembly-elections/2012-election"
+  },
+  {
+    "id": "act-2008",
+    "heldOn": "2008-10-18",
+    "seats": 17,
+    "electorates": 3,
+    "sourceUrl": "https://www.elections.act.gov.au/elections/previous-assembly-elections/2008-election"
+  },
+  {
+    "id": "act-2004",
+    "heldOn": "2004-10-16",
+    "seats": 17,
+    "electorates": 3,
+    "sourceUrl": "https://www.elections.act.gov.au/elections/previous-assembly-elections/2004-election"
+  },
+  {
+    "id": "act-2001",
+    "heldOn": "2001-10-20",
+    "seats": 17,
+    "electorates": 3,
+    "sourceUrl": "https://www.elections.act.gov.au/elections/previous-assembly-elections/2001-election"
+  },
+  {
+    "id": "act-1998",
+    "heldOn": "1998-02-21",
+    "seats": 17,
+    "electorates": 3,
+    "sourceUrl": "https://www.elections.act.gov.au/elections/previous-assembly-elections/1998-election"
+  },
+  {
+    "id": "act-1995",
+    "heldOn": "1995-02-18",
+    "seats": 17,
+    "electorates": 3,
+    "sourceUrl": "https://www.elections.act.gov.au/elections/previous-assembly-elections/1995-election"
+  }
+]

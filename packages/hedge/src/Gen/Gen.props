@@ -1,0 +1,19 @@
+<Project>
+  <!-- The generator's sources, in compile order. An app's Gen.fsproj imports this file, so a
+       source added, split or renamed here reaches every app without touching any of them. -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Model.fs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Emit/Names.fs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Emit/AdminGen.fs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Emit/Db.fs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Emit/SchemaSql.fs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Emit/Codecs.fs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Emit/ClientGen.fs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Emit/Routes.fs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Emit/Handlers.fs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Site.fs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Migrate.fs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Manifest.fs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Program.fs" />
+  </ItemGroup>
+</Project>

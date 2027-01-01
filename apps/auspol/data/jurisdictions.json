@@ -1,0 +1,11 @@
+[
+  { "id": "cth", "name": "Commonwealth of Australia", "level": "federal", "region": "", "chamber": "House of Representatives", "headTitle": "Prime Minister" },
+  { "id": "nsw", "name": "New South Wales", "level": "state", "region": "NSW", "chamber": "Legislative Assembly", "headTitle": "Premier" },
+  { "id": "vic", "name": "Victoria", "level": "state", "region": "VIC", "chamber": "Legislative Assembly", "headTitle": "Premier" },
+  { "id": "qld", "name": "Queensland", "level": "state", "region": "QLD", "chamber": "Legislative Assembly", "headTitle": "Premier" },
+  { "id": "wa", "name": "Western Australia", "level": "state", "region": "WA", "chamber": "Legislative Assembly", "headTitle": "Premier" },
+  { "id": "sa", "name": "South Australia", "level": "state", "region": "SA", "chamber": "House of Assembly", "headTitle": "Premier" },
+  { "id": "tas", "name": "Tasmania", "level": "state", "region": "TAS", "chamber": "House of Assembly", "headTitle": "Premier" },
+  { "id": "act", "name": "Australian Capital Territory", "level": "territory", "region": "ACT", "chamber": "Legislative Assembly", "headTitle": "Chief Minister" },
+  { "id": "nt", "name": "Northern Territory", "level": "territory", "region": "NT", "chamber": "Legislative Assembly", "headTitle": "Chief Minister" }
+]

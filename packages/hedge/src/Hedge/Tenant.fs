@@ -1,7 +1,9 @@
 module Hedge.Tenant
 
-// Read the public settings injected by the Worker or Vite.
-// Use Tenant.hasFeature for behaviour and the slug for styling.
+// Per-tenant config, as the page was handed it: the Worker writes the site's SITE_* settings
+// into each page it serves and stamps body.tenant-<slug> on the shell (lib/tenant.mjs), and this
+// reads them into one typed accessor. Per-tenant *behaviour* gates on a
+// feature flag (Tenant.hasFeature "x") rather than hardcoded tenant-slug checks.
 
 open Fable.Core
 
