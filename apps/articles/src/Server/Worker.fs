@@ -7,7 +7,7 @@ open Hedge.Router
 open Server.Env
 
 [<ExportDefault>]
-let exports = createWorker {
+let exports = Hedge.Site.createWorker {
     Routes = fun request env ctx ->
         let e = env :?> Env
         // Identity lifecycle (/api/auth/{identities,disconnect,revert,activate}) — typed, generated dispatch

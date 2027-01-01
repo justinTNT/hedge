@@ -4,13 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>__SITE_TITLE__</title>
-    <!-- Theme CSS (base + selected tenant) is injected + bundled by vite (see vite.config.js). -->
+    <!-- The shared styles, bundled by vite; the blog mount's only where the site composes the blog
+         (see vite.config.js). A site's own stylesheet (styles/tenants/<slug>.css) is not here: the
+         Worker links the one the site names, after these, when it serves the page. -->
+    <link rel="stylesheet" href="./styles/base.css">
+    __BLOG_STYLES__
     <script src="__BASE__/lib/guest-session.js"></script>
 </head>
 <body>
     <div id="app"></div>
     <script type="module" src="/lib/rich-text/bootstrap.js"></script>
-    <!-- Client entry, resolved per site at build (see vite.config.js): the unified shell
+    <!-- Client entry, resolved per composition at build (see vite.config.js): the unified shell
          (Shell/Main.js) for Justat/default; the articles standalone entry
          (Articles/Main.js) for ndct. -->
     <script type="module" src="/dist/client/__CLIENT_MAIN__"></script>

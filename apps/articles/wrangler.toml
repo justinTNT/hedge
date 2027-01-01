@@ -29,12 +29,14 @@ new_sqlite_classes = ["EventHub"]
 binding = "BLOBS"
 bucket_name = "justat-blobs"
 
-# Static assets
+# Static assets. Pages go through the Worker, which reads the site's settings when a request
+# arrives (Hedge.Site): the two shells, and any other HTML file.
 [assets]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+run_worker_first = ["/", "/*.html", "/admin", "/admin/"]
+html_handling = "none"
+not_found_handling = "none"
 
 # ADMIN_KEY is deliberately absent from [vars]: a plain-text var here would
 # override a same-named dashboard secret on deploy. Local dev reads it from
@@ -64,6 +66,16 @@ routes = [
 [env.justat.vars]
 ENVIRONMENT = "production"
 SITE = "justat"
+# This site, as the Worker reads it for each request. A var named SITE_* is public: it is
+# written into the page. (These were build-time settings in the deploy script.)
+SITE_TITLE = "just@justat.at"
+ADMIN_TITLE = "just@justat.at admin"
+SITE_SLUG = "justat"
+SITE_STYLESHEET = "/styles/tenants/justat.css"
+SITE_LOGO = "/public/justat.png"
+SITE_LOCALE = "en-AU"
+SITE_ORIGIN = "https://justat.at"
+SITE_FEATURES = "blog"
 
 [[env.justat.d1_databases]]
 binding = "DB"
@@ -82,8 +94,9 @@ bindings = [
 [env.justat.assets]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+run_worker_first = ["/", "/*.html", "/admin", "/admin/"]
+html_handling = "none"
+not_found_handling = "none"
 
 # -- nowdochemtrails.net (worker "ndct") — cut over to Cloudflare 2026-09-08 --
 [env.ndct]
@@ -97,6 +110,15 @@ routes = [
 [env.ndct.vars]
 ENVIRONMENT = "production"
 SITE = "ndct"
+# This site, as the Worker reads it for each request. A var named SITE_* is public: it is
+# written into the page. (These were build-time settings in the deploy script.)
+SITE_TITLE = "Now Do Chemtrails"
+ADMIN_TITLE = "NDCT admin"
+SITE_SLUG = "ndct"
+SITE_STYLESHEET = "/styles/tenants/ndct.css"
+SITE_LOGO = "/public/ndct.png"
+SITE_LOCALE = "en-AU"
+SITE_ORIGIN = "https://nowdochemtrails.net"
 
 [[env.ndct.d1_databases]]
 binding = "DB"
@@ -115,5 +137,6 @@ bindings = [
 [env.ndct.assets]
 directory = "./_site"
 binding = "ASSETS"
-html_handling = "auto-trailing-slash"
-not_found_handling = "single-page-application"
+run_worker_first = ["/", "/*.html", "/admin", "/admin/"]
+html_handling = "none"
+not_found_handling = "none"
