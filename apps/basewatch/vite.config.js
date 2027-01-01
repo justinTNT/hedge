@@ -1,51 +1,12 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
 
-// -- Per-deployment configuration --
-// Set at build time so one branch can produce every tenant's site:
-//   BASE_PATH=/x SITE_TITLE=... SITE_SLUG=... npm run build
-const basePath = (process.env.BASE_PATH || '').replace(/\/$/, '');
-const siteTitle = process.env.SITE_TITLE || 'Articles';
-const adminTitle = process.env.ADMIN_TITLE || 'Articles Admin';
-const siteLogo = process.env.SITE_LOGO || '/public/logo.png';
-// Per-tenant CSS hook: adds `tenant-<slug>` to <body> so styles.css can scope
-// deploy-specific rules.
-const siteSlug = process.env.SITE_SLUG || '';
-
-/// Resolves the __BASE__ / __SITE_TITLE__ placeholders in the HTML entry points
-/// and hands the client its runtime config on window.
-function siteConfig() {
-  return {
-    name: 'hedge-site-config',
-    // 'pre' for one prescriptive CSS delivery across hedge (matches the other apps). basewatch's
-    // theme is an inline <style> in index.html, so there's no external stylesheet to bundle here —
-    // this is config uniformity; the built output is unchanged.
-    transformIndexHtml: {
-    order: 'pre',
-    handler(html, ctx) {
-      const isAdmin = ctx.filename.endsWith('admin.html');
-      const injected =
-        `<script>window.BASE_PATH=${JSON.stringify(basePath)};` +
-        `window.SITE_LOGO=${JSON.stringify(siteLogo)};` +
-        `window.SITE_SLUG=${JSON.stringify(siteSlug)};` +
-        `window.SITE_TITLE=${JSON.stringify(siteTitle)};</script>`;
-      return html
-        .replace(/__SITE_TITLE__/g, isAdmin ? adminTitle : siteTitle)
-        .replace(/__BASE__/g, basePath)
-        .replace('<head>', `<head>\n    ${injected}`)
-        // Tenant theme is for the public site only — never the shared admin tool,
-        // or the tenant's marketing CSS leaks onto every admin control.
-        .replace('<body>', (siteSlug && !isAdmin) ? `<body class="tenant-${siteSlug}">` : '<body>');
-      }
-    }
-  };
-}
+import { hedgeSite } from '../../packages/hedge/tools/platform-build.mjs';
 
 export default defineConfig({
-  base: basePath + '/',
-  plugins: [siteConfig()],
+  plugins: [hedgeSite()],
   build: {
-    outDir: '_site' + basePath,
+    outDir: '_site',
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),

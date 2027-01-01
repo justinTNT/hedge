@@ -9,7 +9,7 @@ open Server.Env
 // Read-only archive: just the generated API routes + the generic admin. No
 // OAuth, no guest/comment routes, no Open Graph rewriter (yet).
 [<ExportDefault>]
-let exports = createWorker {
+let exports = Hedge.Site.createWorker {
     Routes = fun request env ctx ->
         Server.Routes.dispatch request (env :?> Env) ctx
     Admin = Some (fun request env route ->
