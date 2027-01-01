@@ -4,10 +4,12 @@
 Shared across apps (each has a thin check-sql.sh wrapper). It covers the app's own
 src/Server/Sql.fs (app glue, plain-literal SQL; optional — an app composing the
 shared identity module may keep none), the shared identity module's plain-literal
-SQL (packages/modules/identity, when composed), AND the SQL of every content
-module the app composes (from gen-modules.json). Module SQL is
-Tables-driven — `sprintf "... %s ..." Tables.item` — so it is resolved through
-the generated Server.Db.Tables constants before EXPLAIN, exactly as it runs.
+SQL (packages/modules/identity: one file for each of its slices the app composes),
+AND the SQL of every content module the app composes. What an app composes is read
+from its manifest: gen-modules.json, or the one --manifest names for an app built
+in more than one composition (each composition is checked against its own schema).
+Module SQL is Tables-driven — `sprintf "... %s ..." Tables.item` — so it is resolved
+through the generated Server.Db.Tables constants before EXPLAIN, exactly as it runs.
 
 Every statement must EXPLAIN-prepare cleanly on the fresh schema (schema.sql).
 With --migrations, a second "migrated" schema is built by replaying the
@@ -17,9 +19,22 @@ apps whose DB is actually built by replaying migrations from scratch).
 
 Usage (from the app directory):
   python3 <hedge>/tools/check_sql.py [--migrations 'migrations/*.sql'] \
-      [--schema schema.sql] [--allow-extra-migrated table:col ...]
+      [--schema schema.sql] [--manifest gen-modules.json] \
+      [--allow-extra-migrated table:col ...]
 """
 import argparse, re, sqlite3, sys, glob, json, os
+
+
+# The shared identity module's server code, and the file that holds the SQL of each of its slices
+# (a manifest names a slice by its models assembly). A slice added to the module is added here: a
+# manifest that names one this table lacks fails the check.
+IDENTITY_MODULE = "../../packages/modules/identity"
+IDENTITY_SERVER = IDENTITY_MODULE + "/src/Server"
+IDENTITY_SQL = {
+    "IdentityModels": ("Sql.fs", "Identity.Sql"),
+    "GrantModels": ("Grants.fs", "Identity.Grants"),
+    "MobileModels": ("Mobile.fs", "Identity.Mobile"),
+}
 
 
 def build(path_sqls):
@@ -46,10 +61,13 @@ def extract_plain(path, label):
 
 
 def extract_module(path, label, tables):
-    """Module statements: sprintf "template" Tables.a Tables.b ..., %s-resolved."""
+    """Module statements: sprintf "template" Tables.a Tables.b ..., %s-resolved.
+
+    The Tables arguments follow the template on its line or on the lines after it.
+    """
     src = open(path).read()
     out = []
-    for m in re.finditer(r'let (\w+)\s*=\s*sprintf\s+"([^"\n]*)"([^\n]*)', src):
+    for m in re.finditer(r'let (\w+)\s*=\s*sprintf\s+"([^"\n]*)"((?:\s+Tables\.\w+)*)', src):
         name, template, argstr = m.group(1), m.group(2), m.group(3)
         args = re.findall(r'Tables\.(\w+)', argstr)
         if template.count("%s") != len(args):
@@ -82,6 +100,7 @@ def lint_inline_sql(server_dir, failures):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--schema", default="schema.sql")
+    ap.add_argument("--manifest", default="gen-modules.json", help="the composition to check: which modules and identity slices")
     ap.add_argument("--migrations", default=None, help="glob; when set, also check migrated schema + equivalence")
     ap.add_argument("--allow-extra-migrated", action="append", default=[], help="table:col permitted only in migrated schema")
     args = ap.parse_args()
@@ -99,24 +118,23 @@ def main():
     #   {"module": "../../packages/modules/blog"}  -> read its module.json for the namespace
     #   {"namespace": "...", "tablePrefix": "..."}  -> legacy inline entry
     # (an {"identity": true} / prefix-less entry is the shared base, not a content module)
-    manifest = json.load(open("gen-modules.json"))
+    manifest = json.load(open(args.manifest))
     modules = []  # each: (namespace, module_dir)
-    # The shared identity module's server dir, when this app composes the extracted identity slice
-    # ({"identity": true, "assembly": "IdentityModels"} — its persistence SQL moved out of the app's
-    # own Server.Sql into packages/modules/identity). None for a self-contained/legacy identity app.
-    identity_server_dir = None
-    # The identity module's OPTIONAL grants sub-surface (Identity.Grants) — composed only when the app
-    # adds the GrantModels identity slice; its grant SQL lives in the module, not copied into the app.
-    grants_server_file = None
+    # The shared identity module's slices this app composes ({"identity": true, "assembly": ...}):
+    # each is (file, label) in IDENTITY_SERVER. An app with its own, older identity composes none.
+    identity_files = []
     for m in manifest:
         if m.get("module"):
             d = m["module"]
             ns = json.load(open(os.path.join(d, "module.json"))).get("namespace", "")
             modules.append((ns, d))
-        elif m.get("identity") and m.get("assembly") == "IdentityModels":
-            identity_server_dir = "../../packages/modules/identity/src/Server"
-        elif m.get("identity") and m.get("assembly") == "GrantModels":
-            grants_server_file = "../../packages/modules/identity/src/Server/Grants.fs"
+        elif m.get("identity") and m.get("assembly") in IDENTITY_SQL:
+            identity_files.append(IDENTITY_SQL[m["assembly"]])
+        elif m.get("identity") and glob.glob(os.path.join(IDENTITY_MODULE, "src", "*", f"{m.get('assembly')}.fsproj")):
+            # A slice of the shared module (its models project is there) that this checker has no
+            # file for: say so, not skip it. An app's own identity models are not the module's.
+            print(f"FAIL: identity slice {m['assembly']} in {args.manifest} has no entry in IDENTITY_SQL (check_sql.py)")
+            failures[0] += 1
         elif m.get("tablePrefix"):
             modules.append((m["namespace"], f"../../packages/modules/{m['namespace'].lower()}"))
     module_dirs = [d for _, d in modules]
@@ -129,8 +147,8 @@ def main():
 
     # Lint app + composed-module server code for inline SQL.
     lint_inline_sql("src/Server", failures)
-    if identity_server_dir:
-        lint_inline_sql(identity_server_dir, failures)
+    if identity_files:
+        lint_inline_sql(IDENTITY_SERVER, failures)
     for d in module_dirs:
         lint_inline_sql(os.path.join(d, "src/Server"), failures)
 
@@ -138,10 +156,8 @@ def main():
     # identity module may keep no app-level Sql.fs at all) + the shared identity module's plain-literal
     # SQL + each content module's Tables-resolved SQL.
     stmts = extract_plain("src/Server/Sql.fs", "Sql") if os.path.exists("src/Server/Sql.fs") else []
-    if identity_server_dir:
-        stmts += extract_plain(os.path.join(identity_server_dir, "Sql.fs"), "Identity.Sql")
-    if grants_server_file:
-        stmts += extract_plain(grants_server_file, "Identity.Grants")
+    for file, label in identity_files:
+        stmts += extract_plain(os.path.join(IDENTITY_SERVER, file), label)
     for ns, d in modules:
         stmts += extract_module(os.path.join(d, "src/Server/Sql.fs"), f"{ns}.Sql", tables)
     if not stmts:
@@ -187,7 +203,8 @@ def main():
         print(f"check-sql: {failures[0]} failure(s)"); sys.exit(1)
     mods = ", ".join(ns for ns, _ in modules) or "none"
     scope = "fresh + migrated" if migrated is not None else "fresh"
-    print(f"check-sql: {len(stmts)} statements OK against {scope} (app + modules: {mods})"
+    slices = ", ".join(label for _, label in identity_files) or "none"
+    print(f"check-sql: {len(stmts)} statements OK against {scope} (app + modules: {mods}; identity: {slices})"
           + ("; schemas agree" if migrated is not None else ""))
 
 

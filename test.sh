@@ -114,6 +114,13 @@ cd "$ROOT/apps/articles"
 ./check-sql.sh
 echo "--- Articles SQL OK ---"
 
+# Calendar's SQL, in each app that hosts the module (each against its own schema and migrations).
+for app in calendar flare; do
+    cd "$ROOT/apps/$app"
+    ./check-sql.sh
+done
+echo "--- Calendar and Flare SQL OK ---"
+
 echo ""
 echo "=== Step 1e: Admin schema JSON boundary (SchemaCodec round-trip) ==="
 # The admin /api/admin/types handler encodes every registered schema via
