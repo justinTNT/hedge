@@ -103,8 +103,10 @@ let verifyState (secret: string) (state: string) : JS.Promise<Result<string * st
                 let returnTo = parts.[2]
                 let receivedHmac = parts.[3]
                 let payload = sprintf "%s|%s|%s" timestamp guestId returnTo
-                let! expectedHmac = hmacSha256 secret payload
-                if receivedHmac <> expectedHmac then
+                // Checked as the guest cookie's is (Hedge.Workers.hmacVerify): by WebCrypto, in
+                // constant time, and a mac that is not hex fails without throwing.
+                let! genuine = hmacVerify secret payload receivedHmac
+                if not genuine then
                     return Error "Invalid state signature"
                 else
                     let ts = int timestamp

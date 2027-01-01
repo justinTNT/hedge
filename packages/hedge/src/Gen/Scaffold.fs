@@ -121,11 +121,15 @@ open Hedge.Admin
 open Server.Env
 
 /// Everything admin-generic - the AdminTable type and the schema-driven CRUD -
-/// lives in Hedge.Admin. This module just wires the app in: which tables (from
-/// generated AdminGen), how to reach the D1 database, and how to authorise a
-/// request against this app's admin key.
+/// lives in Hedge.Admin. This module just wires the app in: which tables, how to
+/// reach the D1 database, and how to authorise a request against this app's admin key.
+///
+/// Generating a table does not put it in the admin. It is there once it is listed
+/// here, with the operations it allows: list one as Gen made it for full CRUD, or
+/// narrow it, e.g. `{ Server.AdminGen.post with SupportedOps = [ OpList; OpRead ] }`.
+/// The list binds whoever holds the key.
 let adminConfig : AdminConfig<Env> =
-    { Tables = Server.AdminGen.tables
+    { Tables = [ Server.AdminGen.post ]
       GetDb = fun env -> env.DB
       // Owner-key-only authorization (the default). Apps that add delegated roles supply a richer
       // Authorize returning Hedge.Admin.AdminSubject with a per-(resource, operation) permits matrix.
@@ -281,9 +285,18 @@ html_handling = "none"
 not_found_handling = "none"
 
 # Environment variables
+# ADMIN_KEY is a secret, so it is not here: local dev reads it from .dev.vars (git ignores
+# that file), and a deployment sets it with `npx wrangler secret put ADMIN_KEY`. A plain var
+# here would be deployed as written and would shadow that secret. Until the secret is set,
+# nobody holds the key and the deployed admin stays shut.
 [vars]
 ENVIRONMENT = "development"
-ADMIN_KEY = "dev-admin-key"
+"""
+
+/// Local development's own settings: read by `wrangler dev`, ignored by git, never deployed.
+let devVars = """# Local development only: `wrangler dev` reads this file and git ignores it.
+# A deployment gets its own key: npx wrangler secret put ADMIN_KEY
+ADMIN_KEY=dev-admin-key
 """
 
 let wranglerToml (appName: string) = wranglerTomlTmpl.Replace("{{APP}}", appName)
@@ -546,6 +559,7 @@ let main (argv: string array) =
             writeFile root "admin.html" adminHtml
             writeFile root "package.json" (packageJson appName)
             writeFile root "wrangler.toml" (wranglerToml appName)
+            writeFile root ".dev.vars" devVars
 
             // Starter content
             writeFile root "src/Models/Domain.fs" domainFs

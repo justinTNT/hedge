@@ -51,7 +51,7 @@ test('resource operation ceiling bounds owner and subject in discovery and direc
   const call=(path,access,method='GET')=>runtime.admin(new Request('https://test/api/admin/'+path,{method,headers:{'X-Test-Access':access}}),db);
   for(const access of ['owner','reader']) {
     const response=await call('types',access);const types=(await response.json()).types;
-    assert.deepEqual(types.map(t=>t.name),['Protected']);
+    assert.deepEqual(types.map(t=>t.name),['Protected','Editable','Queue']);
     assert.deepEqual(types[0].ops,access==='owner'?['list','read']:['list']);
     for(const method of ['POST','PUT','DELETE']) assert.equal((await call(method==='POST'?'Protected':'Protected/x',access,method)).status,403);
   }
@@ -60,6 +60,51 @@ test('resource operation ceiling bounds owner and subject in discovery and direc
   assert.equal((await call('Hidden','owner')).status,403);
   assert.equal((await call('Protected','anonymous')).status,401);
   assert.equal((await call('Protected','reader')).headers.get('set-cookie'),'renewed-cookie');assert.equal(writes,0);
+});
+test('a failed admin write answers with an error status, never a 200 carrying an error as the record',async()=>{
+  let rows=[],writes=0;
+  const statement={bind(){return this},async all(){return {results:rows}},async run(){writes++;return {}}};
+  const db={prepare(){return statement}};
+  const call=(path,method,body)=>runtime.admin(new Request('https://test/api/admin/'+path,{method,body,headers:{'X-Test-Access':'owner'}}),db);
+  // A body that is not JSON: refused before anything is written, and the reason is itself valid JSON.
+  for(const [path,method] of [['Editable','POST'],['Editable/x','PUT']]) {
+    const response=await call(path,method,'{"title": "unterminated');
+    assert.equal(response.status,400);assert.equal(typeof (await response.json()).error,'string');
+  }
+  assert.equal(writes,0);
+  // An update of an id nothing has: the statement runs, changes no row, and there is nothing to read back.
+  const missing=await call('Editable/nothing','PUT','{"title":"t"}');
+  assert.equal(missing.status,404);assert.equal((await missing.json()).record,undefined);
+  // A create whose row cannot be read back is the server's failure, not a saved record.
+  const lost=await call('Editable','POST','{"title":"t"}');
+  assert.equal(lost.status,500);assert.equal((await lost.json()).record,undefined);
+  // And a write that worked still answers 200 with the record.
+  rows=[{id:'x',title:'t'}];
+  for(const [path,method] of [['Editable','POST'],['Editable/x','PUT']]) {
+    const response=await call(path,method,'{"title":"t"}');
+    assert.equal(response.status,200);assert.deepEqual((await response.json()).record,{id:'x',title:'t'});
+  }
+});
+test('an unregistered admin resource is not found, and only a caller who may ask is told so',async()=>{
+  // Each of these used to be no answer from the admin API: the request went on to the app's routes.
+  const db={prepare(){throw Error('nothing here reaches the database')}};
+  const ask=(method,path,access)=>runtime.admin(new Request('https://test/api/admin/'+path,{method,headers:{'X-Test-Access':access},body:method==='POST'||method==='PUT'?'{}':undefined}),db);
+  const absent=[['GET','Nothing'],['GET','Nothing/1'],['GET','Protected/1/extra'],['POST','Nothing'],['POST','Protected/1'],
+    ['PUT','Nothing/1'],['PUT','Protected'],['DELETE','Nothing/1'],['DELETE','Protected']];
+  for(const [method,path] of absent) {
+    const label=method+' '+path;
+    const owner=await ask(method,path,'owner');assert.equal(owner.status,404,label);assert.deepEqual(await owner.json(),{error:'Not found'},label);
+    const reader=await ask(method,path,'reader');assert.equal(reader.status,404,label);assert.equal(reader.headers.get('set-cookie'),'renewed-cookie',label);
+    assert.equal((await ask(method,path,'anonymous')).status,401,label);
+  }
+});
+test('the events route does not exist on an app that binds no event hub',async()=>{
+  const upgrade=()=>new Request('https://test/api/events?itemId=x',{headers:{Upgrade:'websocket'}});
+  assert.equal((await runtime.bare(upgrade(),{})).status,404);
+  // With a hub bound the request still reaches it, by the item's name.
+  let asked;const hub={idFromName:n=>(asked=n,'id'),get:()=>({fetch:async()=>new Response('hub')})};
+  const response=await runtime.bare(upgrade(),{EVENTS:hub});
+  assert.equal(await response.text(),'hub');assert.equal(asked,'x');
 });
 test('credential changes notify this document and other tabs without exposing the key; disposal and storage failures work',()=>{
   let changed=0;const dispose=runtime.subscribeCredentials(()=>changed++);

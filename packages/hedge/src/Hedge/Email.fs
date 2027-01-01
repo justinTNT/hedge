@@ -150,8 +150,10 @@ let verifyEmailToken (secret: string) (token: string) : JS.Promise<Result<{| Gue
             else
                 let guestId, email, returnTo, expiry, mac = parts.[0], parts.[1], parts.[2], parts.[3], parts.[4]
                 let payload = sprintf "%s|%s|%s|%s" guestId email returnTo expiry
-                let! expected = hmacSha256 secret payload
-                if mac <> expected then return Error "Invalid token signature"
+                // Checked as the guest cookie's is (Hedge.Workers.hmacVerify): by WebCrypto, in
+                // constant time, and a mac that is not hex fails without throwing.
+                let! genuine = hmacVerify secret payload mac
+                if not genuine then return Error "Invalid token signature"
                 elif int expiry < epochNow () then return Error "Token expired"
                 else return Ok {| GuestId = guestId; Email = email; ReturnTo = returnTo |}
         with _ -> return Error "Invalid token"

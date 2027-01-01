@@ -590,7 +590,11 @@ let createWorker (config: WorkerConfig) =
                           && isWebSocketUpgrade request ->
                 let events : DurableObjectNamespace = env?EVENTS
                 let itemId = getQueryParam request.url "itemId"
-                if isNull itemId || itemId = "" then
+                // An app that binds no event hub has no such route. (Without this the lookup
+                // below threw on the missing binding and the visitor got a 500.)
+                if isNull (box events) then
+                    return notFound ()
+                elif isNull itemId || itemId = "" then
                     return badRequest "Missing itemId query parameter"
                 else
                     let doId = events.idFromName(itemId)

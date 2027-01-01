@@ -9,12 +9,6 @@ open Hedge.Interface
 open Blog.Api
 open Blog.ClientGen
 
-type ItemForm = {
-    Title: string
-    Link: string
-    Tags: string
-}
-
 type Model = {
     Route: string list
     Feed: GetFeed.Response option
@@ -29,7 +23,6 @@ type Model = {
     /// the view renders it via Hedge.Http.renderError. Identity failures are wrapped as HttpFailure.
     Error: Hedge.Http.ApiError option
     GuestSession: GuestSession.GuestSessionData
-    ItemForm: ItemForm
     CollapsedComments: Set<string>
     ReplyingTo: {| ItemId: string; ParentId: string option |} option
     /// C1b: the in-progress comment as model state. The editor reports edits via onChange
@@ -65,11 +58,6 @@ type Msg =
     | GotMoreTagItems of gen: int * cursor: string option * Result<GetItemsByTag.Response, Hedge.Http.ApiError>
     | SubmitComment
     | GotSubmitComment of rev: int * Result<SubmitComment.Response, Hedge.Http.ApiError>
-    | SetNewItemTitle of string
-    | SetNewItemLink of string
-    | SetNewItemTags of string
-    | SubmitItem
-    | GotSubmitItem of Result<SubmitItem.Response, Hedge.Http.ApiError>
     | ToggleCollapse of string
     | SetReplyTo of itemId: string * parentId: string option
     | SetCommentDraft of string
@@ -83,4 +71,3 @@ type Deps = {
     Api: Blog.ClientGen.Client
 }
 
-let emptyItemForm = { Title = ""; Link = ""; Tags = "" }

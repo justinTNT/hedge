@@ -8,8 +8,10 @@ module Blog.Sql
 
 open Blog.Db
 
+// One item by its slug. Its row goes to the generated parseItemRow, so it selects every column
+// that reads: the same list, in the same order, as the generated selectItem (by id).
 let itemBySlug =
-    sprintf "SELECT id, title, link, image, extract, owner_comment, slug, created_at, updated_at, view_count, deleted_at FROM %s WHERE slug = ? AND deleted_at IS NULL" Tables.item
+    sprintf "SELECT id, title, link, image, extract, owner_comment, article_date, slug, created_at, updated_at, view_count, deleted_at FROM %s WHERE slug = ? AND deleted_at IS NULL" Tables.item
 
 // Cursor-paginated feed (infinite scroll). Ordered by (article_date, id) so the
 // compound cursor is stable even when many items share a date, and so backdated

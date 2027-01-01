@@ -50,9 +50,10 @@ apps/<app>/
 ## Start here
 
 **microblog** is the golden model — the reference implementation the framework is
-validated against. To understand Hedge, read `apps/microblog/src/Models/Domain.fs`
-(the model), then its `Server/Handlers.fs`, then run `npm run gen` and look at what
-appears under `generated/`.
+validated against. It composes modules (`apps/microblog/gen-modules.json` lists them), so
+its model lives in one: to understand Hedge, read `packages/modules/blog/src/Models/Domain.fs`
+(the model), then that module's `src/Server/Handlers.fs`, then run `npm run gen` in
+`apps/microblog` and look at what appears under the `generated/` folders.
 
 ## Quick start
 

@@ -368,6 +368,8 @@ echo "--- scaffold matches expected snapshot ---"
 
 cd "$ROOT/apps/_test-app"
 dotnet run --project src/Gen/Gen.fsproj
+# The migrate command must fail when its apply fails (it used to print "applied" and exit 0).
+"$ROOT/test/migrate-status/run.sh" "$ROOT/apps/_test-app" || { rm -rf "$ROOT/apps/_test-app"; exit 1; }
 dotnet build src/Server/Server.fsproj
 dotnet build src/Client/Client.fsproj
 
@@ -383,6 +385,11 @@ done
 ls "$ROOT/apps/_test-app/_site/assets"/main-*.js  >/dev/null 2>&1 || { echo "!!! FAIL: no client bundle in _site/assets"; exit 1; }
 ls "$ROOT/apps/_test-app/_site/assets"/admin-*.js >/dev/null 2>&1 || { echo "!!! FAIL: no admin bundle in _site/assets"; exit 1; }
 echo "--- Scaffold OK (prod build assembles a shippable _site) ---"
+
+# The build above proves the files exist. This sends requests through the built Worker, in
+# workerd: the shell rendered per request by Hedge.Site.createWorker, at the root and under a
+# base path, from the one build.
+bash "$ROOT/test/site-requests/run.sh" "$ROOT/apps/_test-app" || { rm -rf "$ROOT/apps/_test-app"; exit 1; }
 
 echo ""
 echo "=== Cleanup ==="
