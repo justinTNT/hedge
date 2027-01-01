@@ -79,14 +79,14 @@ test('protected writes queued before logout are cancelled rather than sent with 
 
 // --- Mobile (Capacitor) bearer session ---
 // `returnTo` is the address the app's sign-in comes back to, which the shell names; null leaves it unnamed.
-function mobileFixture(fetch,caps,seed,sharedStore,returnTo='app://auth') {
+function mobileFixture(fetch,caps,seed,sharedStore,returnTo='app://auth',uploadPath) {
   const store=sharedStore||new Map();               // pass a shared store to simulate an app restart
   if(seed) store.set('hedge_mobile_bearer',seed);   // pre-seed before boot (secure-store load reads it)
   const context={Promise,Math,Date,JSON,Array,Uint8Array,TextEncoder,URL,encodeURIComponent,fetch,setTimeout,
     crypto:globalThis.crypto,navigator:{},
     CustomEvent:class {constructor(t){this.type=t}},
     localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},
-    window:{API_ORIGIN:'https://wt.fail',...(returnTo?{HEDGE_MOBILE_RETURN_URL:returnTo}:{}),addEventListener(){},dispatchEvent(){},Capacitor:{Plugins:caps}}};
+    window:{API_ORIGIN:'https://wt.fail',...(returnTo?{HEDGE_MOBILE_RETURN_URL:returnTo}:{}),...(uploadPath?{HEDGE_MOBILE_UPLOAD_PATH:uploadPath}:{}),addEventListener(){},dispatchEvent(){},Capacitor:{Plugins:caps}}};
   vm.runInNewContext(code,context);
   return {api:context.window.HedgeGuest,store};
 }
@@ -287,4 +287,29 @@ test('mobile sign-in with no return address named is refused before a browser op
     new Promise(resolve=>setTimeout(()=>resolve('went ahead and is waiting on the browser'),200))]);
   assert.match(outcome,/return address \(HEDGE_MOBILE_RETURN_URL\)/);
   assert.equal(c.opened,null);assert.equal(c.urlFn,null);
+});
+
+// --- where a guest's upload goes ---
+// The library runs in its own context, so what it returns is compared as plain data.
+const plain=value=>JSON.parse(JSON.stringify(value));
+test('a guest upload in a browser goes to the endpoint it was given, with nothing added, once the session is ready',async()=>{
+  let calls=0;const f=fixture(async()=>{calls++;return response()});
+  assert.deepEqual(plain(await f.api.guestUpload('/guide/api/blobs/guest')),{url:'/guide/api/blobs/guest',headers:{}});
+  assert.equal(calls,1);   // the session was bootstrapped first
+  const down=fixture(async()=>({ok:false}));
+  assert.equal(await down.api.guestUpload('/guide/api/blobs/guest'),null);   // no session: nowhere to send it
+});
+test('a guest upload in a phone shell goes to the route the shell names, with the bearer',async()=>{
+  const fetch=async url=>url.endsWith('/api/mobile/bootstrap')?{ok:true,json:async()=>({token:'anon-bearer'})}
+    :url.endsWith('/api/mobile/me')?{ok:true,json:async()=>({guest:{guestId:'g',identity:null}})}:{ok:false};
+  const named=mobileFixture(fetch,mkCaps().plugins,null,null,'app://auth','/api/app/upload');
+  assert.deepEqual(plain(await named.api.guestUpload('/api/blobs/guest')),
+    {url:'https://wt.fail/api/app/upload',headers:{Authorization:'Bearer anon-bearer'}});
+  // A shell that names no route has no guest upload: the framework's own route reads only a cookie.
+  const unnamed=mobileFixture(fetch,mkCaps().plugins);
+  assert.equal(await unnamed.api.guestUpload('/api/blobs/guest'),null);
+  for(const bad of ['api/app/upload','https://elsewhere.test/upload']) {
+    const f=mobileFixture(fetch,mkCaps().plugins,null,null,'app://auth',bad);
+    assert.equal(await f.api.guestUpload('/api/blobs/guest'),null);
+  }
 });

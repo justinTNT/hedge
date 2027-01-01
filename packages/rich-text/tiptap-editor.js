@@ -111,13 +111,10 @@ let placeholderId = 0
  */
 function uploadAndInsertImage(editor, file, container, insertPos) {
     const endpoint = container._hamletUploadEndpoint || '/api/blobs'
-    // Guest comment path authorizes with the httpOnly signed hedge_guest cookie (sent automatically
-    // same-origin), not an admin key. Computed up here so both the load handler and the send gate use it.
+    // A guest's upload (an image in a comment) is authorised by the guest's session, not an admin
+    // key. Where it goes and what is sent with it is the session library's to say (see the send
+    // below). Computed up here so both the load handler and the send use it.
     const isGuestUpload = /\/api\/blobs\/guest$/.test(endpoint)
-    // On a bundled mobile build the guest upload can't use the cookie route (capacitor://localhost isn't
-    // the API host, and that route is cookie-only) — target the bearer-aware app route on the API host.
-    const isMobileUpload = isGuestUpload && !!window.API_ORIGIN
-    const targetUrl = isMobileUpload ? (window.API_ORIGIN + '/api/mobile/blobs') : endpoint
     const id = `upload-${++placeholderId}`
 
     // Determine insert position
@@ -179,39 +176,40 @@ function uploadAndInsertImage(editor, file, container, insertPos) {
         removePlaceholder(editor, id)
     })
 
-    xhr.open('POST', targetUrl)
-    // Admin uploads authorize with the admin key from localStorage (present only in the owner's
-    // browser after signing into /admin). The guest comment path authorizes with the httpOnly signed
-    // hedge_guest cookie instead — sent automatically for this same-origin request — so never attach
-    // an admin key there.
-    if (!isGuestUpload) {
-        try { xhr.setRequestHeader('X-Admin-Key', (window.localStorage && localStorage.getItem('adminKey')) || '') } catch (e) {}
-    }
-    // A guest upload authorizes with the signed cookie, so bootstrap the session first (single-flight)
-    // and only send when it is READY — otherwise a first upload on a fresh page/deep link races
-    // /api/auth/me, and a failed bootstrap would upload with no credential. On not-ready, drop the
-    // placeholder rather than fire a doomed request; the user can retry once connectivity returns.
     if (isGuestUpload) {
-        const gate = (window.HedgeGuest && window.HedgeGuest.ensureSession)
-            ? window.HedgeGuest.ensureSession()
-            : Promise.resolve({ ready: true })
-        gate.then(function (res) {
-            if (res && res.ready) {
-                // Mobile: authorize with the bearer (read fresh after the session gate), not a cookie.
-                if (isMobileUpload) {
-                    var b = (window.HedgeGuest && window.HedgeGuest.currentBearer && window.HedgeGuest.currentBearer()) || ''
-                    try { xhr.setRequestHeader('Authorization', 'Bearer ' + b) } catch (e) {}
-                }
-                xhr.send(formData)
-            } else {
-                console.error('[hamlet-rt] Upload skipped: guest session not ready')
+        // The session library says where a guest's upload goes and what authorises it, once the
+        // session is READY: in a browser the endpoint itself, with the signed cookie riding along;
+        // in a phone shell the route the shell names, with its bearer. Asking first also means a
+        // first upload on a fresh page does not race the session's bootstrap, and a failed bootstrap
+        // does not upload with no credential. With nowhere to send it, drop the placeholder rather
+        // than fire a doomed request; the user can retry once connectivity returns.
+        const guest = window.HedgeGuest
+        const target = (guest && guest.guestUpload)
+            ? guest.guestUpload(endpoint)
+            // A page whose session library has no such answer (an older copy still cached beside
+            // this editor): the endpoint as it is, once the session is ready.
+            : (guest && guest.ensureSession ? guest.ensureSession() : Promise.resolve({ ready: true }))
+                .then(function (res) { return res && res.ready ? { url: endpoint, headers: {} } : null })
+        target.then(function (to) {
+            if (!to) {
+                console.error('[hamlet-rt] Upload skipped: the guest session is not ready, or this shell names no upload route')
                 removePlaceholder(editor, id)
+                return
             }
+            xhr.open('POST', to.url)
+            Object.keys(to.headers).forEach(function (name) {
+                try { xhr.setRequestHeader(name, to.headers[name]) } catch (e) {}
+            })
+            xhr.send(formData)
         }, function () {
             console.error('[hamlet-rt] Upload skipped: guest session bootstrap failed')
             removePlaceholder(editor, id)
         })
     } else {
+        xhr.open('POST', endpoint)
+        // Admin uploads authorize with the admin key from localStorage (present only in the owner's
+        // browser after signing into /admin). Never attached to a guest's upload.
+        try { xhr.setRequestHeader('X-Admin-Key', (window.localStorage && localStorage.getItem('adminKey')) || '') } catch (e) {}
         xhr.send(formData)
     }
 }

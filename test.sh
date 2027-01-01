@@ -121,6 +121,15 @@ for app in calendar flare; do
 done
 echo "--- Calendar and Flare SQL OK ---"
 
+# The other apps with SQL of their own or the shared identity's: auspol (its statements are
+# computed, so they are evaluated), Basewatch, Native Plants. Archive is left out: it is frozen,
+# and its search reads a table no schema here declares.
+for app in auspol basewatch native-plants; do
+    cd "$ROOT/apps/$app"
+    ./check-sql.sh
+done
+echo "--- auspol, Basewatch and Native Plants SQL OK ---"
+
 echo ""
 echo "=== Step 1e: Admin schema JSON boundary (SchemaCodec round-trip) ==="
 # The admin /api/admin/types handler encodes every registered schema via

@@ -8,8 +8,17 @@ SQL (packages/modules/identity: one file for each of its slices the app composes
 AND the SQL of every content module the app composes. What an app composes is read
 from its manifest: gen-modules.json, or the one --manifest names for an app built
 in more than one composition (each composition is checked against its own schema).
+An app with no manifest composes nothing, and only its own Sql.fs is checked.
 Module SQL is Tables-driven — `sprintf "... %s ..." Tables.item` — so it is resolved
 through the generated Server.Db.Tables constants before EXPLAIN, exactly as it runs.
+
+An app's Sql.fs is read as text: each binding that is one string literal is a
+statement. Where a Sql.fs computes its statements instead (fragments joined, a
+list of statements), --evaluate has the F# interpreter evaluate the module, and
+every public string it defines, and each string of a public list, is a statement.
+That needs a Sql.fs that stands alone (it opens nothing of the app's), and does
+not reach a function that builds a statement from arguments: those are named in
+the result line as not prepared.
 
 Every statement must EXPLAIN-prepare cleanly on the fresh schema (schema.sql).
 With --migrations, a second "migrated" schema is built by replaying the
@@ -19,10 +28,10 @@ apps whose DB is actually built by replaying migrations from scratch).
 
 Usage (from the app directory):
   python3 <hedge>/tools/check_sql.py [--migrations 'migrations/*.sql'] \
-      [--schema schema.sql] [--manifest gen-modules.json] \
+      [--schema schema.sql] [--manifest gen-modules.json] [--evaluate] \
       [--allow-extra-migrated table:col ...]
 """
-import argparse, re, sqlite3, sys, glob, json, os
+import argparse, re, sqlite3, sys, glob, json, os, shutil, subprocess, tempfile
 
 
 # The shared identity module's server code, and the file that holds the SQL of each of its slices
@@ -58,6 +67,51 @@ def extract_plain(path, label):
     src = open(path).read()
     pairs = re.findall(r'let (\w+) =\s*(?:"""(.*?)"""|"([^"\n]*)")', src, re.DOTALL)
     return [(f"{label}.{n}", tq if tq else sq) for n, tq, sq in pairs]
+
+
+EVALUATE_FSX = """#load "%s"
+open System
+open System.Reflection
+open Microsoft.FSharp.Reflection
+let say (kind: string) (name: string) (value: string) =
+    printfn "%%s\t%%s\t%%s" kind name (Text.Json.JsonSerializer.Serialize value)
+for t in AppDomain.CurrentDomain.GetAssemblies() |> Array.collect (fun a -> try a.GetTypes() with _ -> [||]) do
+    if FSharpType.IsModule t && t.Name = "Sql" then
+        for p in t.GetProperties(BindingFlags.Public ||| BindingFlags.Static) do
+            match p.GetValue(null) with
+            | :? string as s -> say "statement" p.Name s
+            | :? (string list) as ss -> ss |> List.iteri (fun i s -> say "statement" (sprintf "%%s[%%d]" p.Name i) s)
+            | _ -> say "other" p.Name ""
+        for m in t.GetMethods(BindingFlags.Public ||| BindingFlags.Static ||| BindingFlags.DeclaredOnly) do
+            if not m.IsSpecialName then say "function" m.Name ""
+"""
+
+
+def evaluate(path, label):
+    """The statements a Sql.fs computes: the module evaluated by the F# interpreter.
+
+    Returns (statements, names of what it defines that is not a statement: functions
+    that take arguments, and values that are neither a string nor a list of them).
+    """
+    work = tempfile.mkdtemp(prefix="check-sql-")
+    try:
+        script = os.path.join(work, "evaluate.fsx")
+        open(script, "w").write(EVALUATE_FSX % os.path.abspath(path).replace("\\", "/"))
+        run = subprocess.run(["dotnet", "fsi", "--quiet", "--exec", script], capture_output=True, text=True)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    if run.returncode != 0:
+        print(f"FAIL: {path} could not be evaluated (--evaluate needs a Sql.fs that stands alone):")
+        print("  " + (run.stderr or run.stdout).strip().replace("\n", "\n  ")[:2000])
+        return [(f"{label}.(evaluate)", None)], []
+    stmts, rest = [], []
+    for line in run.stdout.splitlines():
+        kind, name, value = line.split("\t", 2)
+        if kind == "statement":
+            stmts.append((f"{label}.{name}", json.loads(value)))
+        else:
+            rest.append(name)
+    return stmts, rest
 
 
 def extract_module(path, label, tables):
@@ -100,7 +154,8 @@ def lint_inline_sql(server_dir, failures):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--schema", default="schema.sql")
-    ap.add_argument("--manifest", default="gen-modules.json", help="the composition to check: which modules and identity slices")
+    ap.add_argument("--manifest", default=None, help="the composition to check: which modules and identity slices (default gen-modules.json; an app with none composes nothing)")
+    ap.add_argument("--evaluate", action="store_true", help="the app's Sql.fs computes its statements: evaluate it with the F# interpreter")
     ap.add_argument("--migrations", default=None, help="glob; when set, also check migrated schema + equivalence")
     ap.add_argument("--allow-extra-migrated", action="append", default=[], help="table:col permitted only in migrated schema")
     args = ap.parse_args()
@@ -118,7 +173,13 @@ def main():
     #   {"module": "../../packages/modules/blog"}  -> read its module.json for the namespace
     #   {"namespace": "...", "tablePrefix": "..."}  -> legacy inline entry
     # (an {"identity": true} / prefix-less entry is the shared base, not a content module)
-    manifest = json.load(open(args.manifest))
+    manifest_path = args.manifest or "gen-modules.json"
+    if os.path.exists(manifest_path):
+        manifest = json.load(open(manifest_path))
+    elif args.manifest:
+        print(f"FAIL: no manifest {args.manifest}"); sys.exit(1)
+    else:
+        manifest = []   # an app that composes no module and no shared identity
     modules = []  # each: (namespace, module_dir)
     # The shared identity module's slices this app composes ({"identity": true, "assembly": ...}):
     # each is (file, label) in IDENTITY_SERVER. An app with its own, older identity composes none.
@@ -133,7 +194,7 @@ def main():
         elif m.get("identity") and glob.glob(os.path.join(IDENTITY_MODULE, "src", "*", f"{m.get('assembly')}.fsproj")):
             # A slice of the shared module (its models project is there) that this checker has no
             # file for: say so, not skip it. An app's own identity models are not the module's.
-            print(f"FAIL: identity slice {m['assembly']} in {args.manifest} has no entry in IDENTITY_SQL (check_sql.py)")
+            print(f"FAIL: identity slice {m['assembly']} in {manifest_path} has no entry in IDENTITY_SQL (check_sql.py)")
             failures[0] += 1
         elif m.get("tablePrefix"):
             modules.append((m["namespace"], f"../../packages/modules/{m['namespace'].lower()}"))
@@ -155,7 +216,13 @@ def main():
     # Extract statements: app plain literals (Sql.fs is optional — an app that composes the shared
     # identity module may keep no app-level Sql.fs at all) + the shared identity module's plain-literal
     # SQL + each content module's Tables-resolved SQL.
-    stmts = extract_plain("src/Server/Sql.fs", "Sql") if os.path.exists("src/Server/Sql.fs") else []
+    unprepared = []   # with --evaluate: what the app's Sql.fs defines that is not a statement
+    if not os.path.exists("src/Server/Sql.fs"):
+        stmts = []
+    elif args.evaluate:
+        stmts, unprepared = evaluate("src/Server/Sql.fs", "Sql")
+    else:
+        stmts = extract_plain("src/Server/Sql.fs", "Sql")
     for file, label in identity_files:
         stmts += extract_plain(os.path.join(IDENTITY_SERVER, file), label)
     for ns, d in modules:
@@ -205,7 +272,8 @@ def main():
     scope = "fresh + migrated" if migrated is not None else "fresh"
     slices = ", ".join(label for _, label in identity_files) or "none"
     print(f"check-sql: {len(stmts)} statements OK against {scope} (app + modules: {mods}; identity: {slices})"
-          + ("; schemas agree" if migrated is not None else ""))
+          + ("; schemas agree" if migrated is not None else "")
+          + (f"; not prepared (built from arguments): {', '.join(unprepared)}" if unprepared else ""))
 
 
 if __name__ == "__main__":

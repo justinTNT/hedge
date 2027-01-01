@@ -4,7 +4,7 @@
   "version": "0.0.1",
   "description": "Capacitor POC shell for wt.fail (Android, browser-OAuth + opaque bearer session).",
   "scripts": {
-    "build:web": "cd .. && HEDGE_SITE= CLOUDFLARE_ENV=wtfail HEDGE_BAKE=1 API_ORIGIN=https://wt.fail MOBILE_RETURN_URL=wtfail://auth npm run build && rm -rf mobile/www && mkdir -p mobile/www && cp -r _site/* mobile/www/",
+    "build:web": "cd .. && HEDGE_SITE= CLOUDFLARE_ENV=wtfail HEDGE_BAKE=1 API_ORIGIN=https://wt.fail MOBILE_RETURN_URL=wtfail://auth MOBILE_UPLOAD_PATH=/api/mobile/blobs npm run build && rm -rf mobile/www && mkdir -p mobile/www && cp -r _site/* mobile/www/",
     "add:android": "cap add android && npm run patch:android",
     "sync": "cap sync android && npm run patch:android",
     "patch:android": "npm run deeplink && npm run gradle-jdk",

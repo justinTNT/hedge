@@ -49,11 +49,6 @@ module SubmitComment =
         Author: string option
     }
 
-    type ServerContext = {
-        FreshGuestId: string
-        FreshCommentId: string
-    }
-
     type Response = {
         Comment: CommentItem
     }
@@ -86,10 +81,6 @@ module SubmitItem =
         Extract: string option
         OwnerComment: string
         Tags: string list
-    }
-
-    type ServerContext = {
-        FreshTagIds: string list
     }
 
     type Response = {

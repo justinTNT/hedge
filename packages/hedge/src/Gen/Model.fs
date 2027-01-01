@@ -253,7 +253,6 @@ let discoverApiModules (ns: string) (namePrefix: string) (assembly: Assembly) (r
                         FSharpType.IsRecord(t, BindingFlags.Public ||| BindingFlags.Instance)
                         && t.Name <> "Request"
                         && t.Name <> "Response"
-                        && t.Name <> "ServerContext"
                         && t.Name <> "Query")   // Query is URL-encoded, not a JSON codec type
                     |> Array.toList
 

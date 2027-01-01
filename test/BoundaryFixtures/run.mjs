@@ -163,12 +163,25 @@ test('a body whose stream fails is a 400 that still carries the renewed session'
   assert.deepEqual(await r.json(),{error:'The request body could not be read'});
 });
 test('the events route does not exist on an app that binds no event hub',async()=>{
-  const upgrade=()=>new Request('https://test/api/events?itemId=x',{headers:{Upgrade:'websocket'}});
+  const upgrade=(query='topic=x')=>new Request('https://test/api/events?'+query,{headers:{Upgrade:'websocket'}});
   assert.equal((await runtime.bare(upgrade(),{})).status,404);
-  // With a hub bound the request still reaches it, by the item's name.
+  // With a hub bound the request reaches it, by its topic.
   let asked;const hub={idFromName:n=>(asked=n,'id'),get:()=>({fetch:async()=>new Response('hub')})};
   const response=await runtime.bare(upgrade(),{EVENTS:hub});
   assert.equal(await response.text(),'hub');assert.equal(asked,'x');
+});
+test('the events route is asked for a topic; a client already out may still call it itemId',async()=>{
+  const upgrade=query=>new Request('https://test/api/events?'+query,{headers:{Upgrade:'websocket'}});
+  let asked;const hub={idFromName:n=>(asked=n,'id'),get:()=>({fetch:async()=>new Response('hub')})};
+  const reach=async query=>{asked=undefined;const r=await runtime.bare(upgrade(query),{EVENTS:hub});return [r.status,asked];};
+  assert.deepEqual(await reach('topic=a'),[200,'a']);
+  assert.deepEqual(await reach('itemId=b'),[200,'b']);           // the earlier name
+  assert.deepEqual(await reach('topic=a&itemId=b'),[200,'a']);   // the topic wins
+  assert.deepEqual(await reach('topic=&itemId=b'),[200,'b']);
+  for(const query of ['','topic=','itemId=','other=x']) {
+    const r=await runtime.bare(upgrade(query),{EVENTS:hub});
+    assert.equal(r.status,400);assert.deepEqual(await r.json(),{error:'Missing topic query parameter'});
+  }
 });
 test('credential changes notify this document and other tabs without exposing the key; disposal and storage failures work',()=>{
   let changed=0;const dispose=runtime.subscribeCredentials(()=>changed++);
