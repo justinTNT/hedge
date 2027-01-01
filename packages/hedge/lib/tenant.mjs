@@ -44,8 +44,9 @@ export function stylesheet(value) {
 
 // What a page is handed. The names are a namespace, not a list: every setting a site names SITE_*
 // is public and reaches the page. Nothing outside that prefix does, bar what is worked out here
-// (the base path, the features, the sign-in mode) and a phone shell's API origin. So a site adds a
-// setting by naming it, and a secret cannot be handed over by being left in the environment.
+// (the base path, the features, the sign-in mode) and a phone shell's API origin and return
+// address. So a site adds a setting by naming it, and a secret cannot be handed over by being left
+// in the environment.
 export function bootstrap(env, features, managed) {
   const values = { BASE_PATH: mount(env.BASE_PATH) };
   for (const name of Object.keys(env).filter(name => name.startsWith('SITE_')).sort()) {
@@ -57,7 +58,12 @@ export function bootstrap(env, features, managed) {
   values.HEDGE_MANAGED_SIGN_IN = managed;
   if (managed && env.SAASAAS_ADMISSION) values.HEDGE_ADMISSION = env.SAASAAS_ADMISSION;
   // Only a shell bundled into a phone app names the API's origin; a browser's is the page's own.
-  if (typeof env.API_ORIGIN === 'string' && env.API_ORIGIN) values.API_ORIGIN = env.API_ORIGIN.replace(/\/$/, '');
+  // Such a shell also names the address its sign-in comes back to (MOBILE_RETURN_URL, the custom
+  // scheme the app registered), which lib/guest-session.js waits for.
+  if (typeof env.API_ORIGIN === 'string' && env.API_ORIGIN) {
+    values.API_ORIGIN = env.API_ORIGIN.replace(/\/$/, '');
+    if (typeof env.MOBILE_RETURN_URL === 'string' && env.MOBILE_RETURN_URL) values.HEDGE_MOBILE_RETURN_URL = env.MOBILE_RETURN_URL;
+  }
   // JSON quoting protects the JS string. Escape every '<' for the HTML script tokenizer.
   const script = Object.entries(values).map(([key, value]) =>
     'window.' + key + '=' + JSON.stringify(value).replaceAll('<', '\\u003c') + ';').join('');

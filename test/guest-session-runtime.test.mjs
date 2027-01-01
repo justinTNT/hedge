@@ -78,14 +78,15 @@ test('protected writes queued before logout are cancelled rather than sent with 
 });
 
 // --- Mobile (Capacitor) bearer session ---
-function mobileFixture(fetch,caps,seed,sharedStore) {
+// `returnTo` is the address the app's sign-in comes back to, which the shell names; null leaves it unnamed.
+function mobileFixture(fetch,caps,seed,sharedStore,returnTo='app://auth') {
   const store=sharedStore||new Map();               // pass a shared store to simulate an app restart
   if(seed) store.set('hedge_mobile_bearer',seed);   // pre-seed before boot (secure-store load reads it)
   const context={Promise,Math,Date,JSON,Array,Uint8Array,TextEncoder,URL,encodeURIComponent,fetch,setTimeout,
     crypto:globalThis.crypto,navigator:{},
     CustomEvent:class {constructor(t){this.type=t}},
     localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},
-    window:{API_ORIGIN:'https://wt.fail',addEventListener(){},dispatchEvent(){},Capacitor:{Plugins:caps}}};
+    window:{API_ORIGIN:'https://wt.fail',...(returnTo?{HEDGE_MOBILE_RETURN_URL:returnTo}:{}),addEventListener(){},dispatchEvent(){},Capacitor:{Plugins:caps}}};
   vm.runInNewContext(code,context);
   return {api:context.window.HedgeGuest,store};
 }
@@ -114,7 +115,7 @@ test('mobile session bootstraps an anonymous bearer then browser-OAuth exchanges
   assert.ok(calls.some(x=>x[0].endsWith('/api/mobile/bootstrap')));
   const done=f.api.signIn('google');await settle(()=>c.opened&&c.urlFn);
   assert.ok(c.opened.url.includes('/api/auth/google/login?returnTo='));assert.ok(c.opened.url.includes('challenge%3D'));
-  c.urlFn({url:'wtfail://auth?code=abc123'});
+  c.urlFn({url:'app://auth?code=abc123'});
   await done;
   assert.equal(f.store.get('hedge_mobile_bearer'),'verified-bearer');   // rotated to the verified one
   const ex=calls.find(x=>x[0].endsWith('/api/mobile/exchange'));
@@ -159,7 +160,7 @@ test('a sign-out during login supersedes it: the verified bearer is discarded + 
   const c=mkCaps();const f=mobileFixture(fetch,c.plugins);
   await f.api.ensureSession();
   const login=f.api.signIn('google');await settle(()=>c.urlFn);
-  c.urlFn({url:'wtfail://auth?code=abc'});await turn();   // exchange now pending on releaseExchange
+  c.urlFn({url:'app://auth?code=abc'});await turn();   // exchange now pending on releaseExchange
   await f.api.signOut();                                  // sign out mid-exchange -> generation bumped
   releaseExchange();
   await assert.rejects(login,/superseded/);
@@ -198,7 +199,7 @@ test('a stale /me 401 for an old token does not clear the bearer replaced by log
   const c=mkCaps();const f=mobileFixture(fetch,c.plugins);
   await f.api.ensureSession();                    // anon-1 (/me #1 ok)
   const stale=f.api.refreshSession();await turn();// /me #2 (anon-1) held
-  const login=f.api.signIn('google');await settle(()=>c.urlFn);c.urlFn({url:'wtfail://auth?code=abc'});await login;
+  const login=f.api.signIn('google');await settle(()=>c.urlFn);c.urlFn({url:'app://auth?code=abc'});await login;
   assert.equal(f.store.get('hedge_mobile_bearer'),'verified');
   releaseStale();await stale;                      // stale 401 (anon-1) arrives after login
   assert.equal(f.store.get('hedge_mobile_bearer'),'verified');  // NOT cleared (token guard)
@@ -253,4 +254,37 @@ test('a sign-out failure queued during a boot-time revoke retry is not lost (#3-
   const pending=JSON.parse(store.get('hedge_pending_revoke')||'[]');
   assert.ok(pending.includes('cur'),'the sign-out failure queued during the retry survived');
   assert.ok(!pending.includes('old-tok'),'the confirmed-revoked token was removed');
+});
+
+test('mobile sign-in waits for the address the app named, and no other',async()=>{
+  const calls=[];
+  const fetch=async(url,opts)=>{
+    calls.push([url,opts]);
+    if(url.endsWith('/api/mobile/bootstrap')) return {ok:true,json:async()=>({token:'anon-bearer'})};
+    if(url.endsWith('/api/mobile/me')) return {ok:true,json:async()=>({guest:{guestId:'g',identity:null}})};
+    if(url.endsWith('/api/mobile/exchange')) return {ok:true,json:async()=>({token:'verified-bearer'})};
+    return {ok:false};
+  };
+  const exchanges=()=>calls.filter(x=>x[0].endsWith('/api/mobile/exchange')).length;
+  const c=mkCaps(); const f=mobileFixture(fetch,c.plugins,null,null,'plants://auth');
+  await f.api.ensureSession();
+  const done=f.api.signIn('google');await settle(()=>c.opened&&c.urlFn);
+  // Another app's address, this app's scheme on another host, and the old built-in default: none is ours.
+  c.urlFn({url:'app://auth?code=other-app'});c.urlFn({url:'plants://elsewhere?code=x'});c.urlFn({url:'wtfail://auth?code=old-default'});
+  await turn();assert.equal(exchanges(),0);
+  c.urlFn({url:'plants://auth?code=mine'});await done;
+  assert.equal(exchanges(),1);
+  assert.equal(JSON.parse(calls.find(x=>x[0].endsWith('/api/mobile/exchange'))[1].body).code,'mine');
+});
+test('mobile sign-in with no return address named is refused before a browser opens',async()=>{
+  const fetch=async url=>url.endsWith('/api/mobile/bootstrap')?{ok:true,json:async()=>({token:'anon-bearer'})}
+    :url.endsWith('/api/mobile/me')?{ok:true,json:async()=>({guest:{guestId:'g',identity:null}})}:{ok:false};
+  const c=mkCaps(); const f=mobileFixture(fetch,c.plugins,null,null,null);
+  await f.api.ensureSession();
+  // Raced against a timer: a sign-in that went ahead would wait on the browser for ever, and that must
+  // be a failure here, not a test run that never ends.
+  const outcome=await Promise.race([f.api.signIn('google').then(()=>'signed in',e=>e.message),
+    new Promise(resolve=>setTimeout(()=>resolve('went ahead and is waiting on the browser'),200))]);
+  assert.match(outcome,/return address \(HEDGE_MOBILE_RETURN_URL\)/);
+  assert.equal(c.opened,null);assert.equal(c.urlFn,null);
 });
