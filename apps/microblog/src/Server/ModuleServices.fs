@@ -14,10 +14,11 @@ open Hedge.GuestSession
 open Server.Env
 
 /// The blog module's Services, adapted from this app's Env. The guest check's signing policy is built
-/// only when a write asks, so a read never fails for want of a secret. The request is taken only so
+/// only when a write asks, so a read never fails for want of a secret. `mounted` is the names of the
+/// pages this site mounts beside the items, which the Worker knows. The request is taken only so
 /// this has the idealist variant's shape (which the site-agnostic Worker calls); the guest check reads
 /// the request it is given.
-let blog (env: Env) (_request: WorkerRequest) : Blog.Services.Services =
+let blog (mounted: Set<string>) (env: Env) (_request: WorkerRequest) : Blog.Services.Services =
     { DB = env.DB
       Blobs = env.BLOBS
       Events = env.EVENTS
@@ -28,11 +29,12 @@ let blog (env: Env) (_request: WorkerRequest) : Blog.Services.Services =
       Guest = Identity.Services.guestService (Server.IdentityConfig.identity env)
       NewId = newId
       Now = epochNow
-      CaptureEnabled = true }
+      CaptureEnabled = true
+      MountedNames = mounted }
 
 /// The site dispatch (blog only) — moved here from Worker.fs so the Worker stays site-agnostic.
-let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
-    Server.Routes.dispatch (Blog.Composition.bind (blog env request)) request ctx
+let dispatch (mounted: Set<string>) (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
+    Server.Routes.dispatch (Blog.Composition.bind (blog mounted env request)) request ctx
 
 /// Identity lifecycle HTTP (/api/auth/{identities,disconnect,revert,activate}), through the composed
 /// IdentityHttp module's generated routes. Who may call each write, and how much they may send, is said

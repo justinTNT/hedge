@@ -30,4 +30,9 @@ type Services =
       Now: unit -> int
       /// C4: whether source-snapshot capture is enabled for this host (microblog: true;
       /// Justat: false → POST /api/blog/snapshot returns 404 and writes nothing).
-      CaptureEnabled: bool }
+      CaptureEnabled: bool
+      /// The names the host has taken where this module's items are addressed: the first path segment
+      /// of each page it mounts beside them. No item may take one as its slug, or its address would
+      /// open the host's page. The module refuses its own routes' names itself (Handlers.reservedSlugs);
+      /// a host that mounts nothing beside the items gives the empty set.
+      MountedNames: Set<string> }

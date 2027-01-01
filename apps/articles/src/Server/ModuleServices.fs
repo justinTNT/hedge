@@ -24,7 +24,9 @@ let private blog (env: Env) : Blog.Services.Services =
     // returns 404, no write; the /archive route is not mounted below).
     { DB = env.DB; Blobs = env.BLOBS; Events = env.EVENTS; AdminKey = env.ADMIN_KEY
       Author = Identity.Content.authorResolver env.DB; Guest = Identity.Services.guestService (Server.IdentityConfig.identity env)
-      NewId = newId; Now = epochNow; CaptureEnabled = false }
+      NewId = newId; Now = epochNow; CaptureEnabled = false
+      // Blog's items are addressed under /blog here, and this host mounts nothing beside them.
+      MountedNames = Set.empty }
 
 /// Compose every composed content module's dispatch (articles + blog) over records bound from
 /// `env`, in the order the generated site Routes expects (articles then blog).

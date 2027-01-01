@@ -12,7 +12,7 @@ open Hedge.Router
 open Hedge.GuestSession
 open Server.Env
 
-let blog (env: Env) (request: WorkerRequest) : Blog.Services.Services =
+let blog (mounted: Set<string>) (env: Env) (request: WorkerRequest) : Blog.Services.Services =
     { DB = env.DB
       Blobs = env.BLOBS
       Events = env.EVENTS
@@ -23,7 +23,9 @@ let blog (env: Env) (request: WorkerRequest) : Blog.Services.Services =
       Guest = Hedge.GuestSession.service (fun () -> Identity.Services.guests (Server.IdentityConfig.identity env) request)
       NewId = newId
       Now = epochNow
-      CaptureEnabled = true }
+      CaptureEnabled = true
+      // The names of the pages this site mounts beside the items, which the Worker knows.
+      MountedNames = mounted }
 
 /// alerts → blog bridge. Build blog's item + topic-tag inserts (UNEXECUTED) and return them with the
 /// new item id, so the alerts module batches them together with its own alerts_promotions row (one
@@ -65,9 +67,9 @@ let private alertsServices (env: Env) : Alerts.Services.Services =
           } }
 
 /// Site dispatch = blog + alerts (alerts contributes no routes, so this just falls through to blog).
-let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
+let dispatch (mounted: Set<string>) (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
     Server.Routes.dispatch
-        (Blog.Composition.bind (blog env request))
+        (Blog.Composition.bind (blog mounted env request))
         (Alerts.Composition.bind (alertsServices env))
         request ctx
 

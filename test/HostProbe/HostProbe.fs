@@ -41,7 +41,8 @@ let private probeGuest : Hedge.GuestSession.Service =
 let blogHandlers (env: ProbeEnv) : Blog.RouteContract.Handlers =
     Blog.Composition.bind
         ({ DB = env.Db; Blobs = env.Blobs; Events = env.Events; AdminKey = env.Key
-           Author = probeAuthor; Guest = probeGuest; NewId = newId; Now = epochNow; CaptureEnabled = true }
+           Author = probeAuthor; Guest = probeGuest; NewId = newId; Now = epochNow; CaptureEnabled = true
+           MountedNames = Set.empty }
          : Blog.Services.Services)
 
 /// Articles' handler record, likewise.

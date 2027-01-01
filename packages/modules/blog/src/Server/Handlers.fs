@@ -48,9 +48,13 @@ let private isUuid (s: string) = uuidPattern.IsMatch(s)
 
 let private slugPattern = System.Text.RegularExpressions.Regex("^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
-let private reservedSlugs = set [ "tag"; "new"; "feed"; "api"; "blobs"; "public"; "admin"; "archive" ]
+/// The names that are not items where items are addressed: this module's own routes and the
+/// framework's paths. No slug may be one. A host that serves an item's page by its slug reads this
+/// rather than keeping a copy; the names of pages the host itself mounts there come the other way
+/// (Services.MountedNames).
+let reservedSlugs = set [ "tag"; "new"; "feed"; "api"; "blobs"; "public"; "admin"; "archive" ]
 
-let private validateSlug (slug: string option) =
+let private validateSlug (mounted: Set<string>) (slug: string option) =
     match slug with
     | None | Some "" -> Ok None
     | Some s ->
@@ -61,7 +65,7 @@ let private validateSlug (slug: string option) =
             Error "Slug must be at least 2 characters"
         elif s.Length > 80 then
             Error "Slug must be 80 characters or fewer"
-        elif Set.contains s reservedSlugs then
+        elif Set.contains s reservedSlugs || Set.contains s mounted then
             Error (sprintf "Slug '%s' is reserved" s)
         else Ok (Some s)
 
@@ -261,7 +265,7 @@ let submitItem (req: SubmitItem.Request)
         | Error errors ->
             return validationErrorResponse errors
         | Ok req ->
-        match validateSlug req.Slug with
+        match validateSlug services.MountedNames req.Slug with
         | Error msg ->
             return validationErrorResponse [ { Field = "Slug"; Message = msg } ]
         | Ok validatedSlug ->
