@@ -1,0 +1,296 @@
+{ "jurisdiction": "nt",
+  "election": "nt-2020",
+  "contests": [
+    { "electorate": "Arafura", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5183, "formal": 2591, "informal": 142, "turnout": 2733, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/arafura",
+      "candidates": [
+        { "name": "Gibson Illortaminni", "party": "Country Liberal", "votes": 1041, "pct": "40.18", "swing": "", "elected": false, "order": null, "finalVotes": 1203, "finalPct": "46.43" },
+        { "name": "George Laughton", "party": "Territory Alliance", "votes": 82, "pct": "3.16", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Lawrence Costa", "party": "Labor", "votes": 1269, "pct": "48.98", "swing": "", "elected": true, "order": null, "finalVotes": 1388, "finalPct": "53.57" },
+        { "name": "Tristan James Mungatopi", "party": "Independent", "votes": 199, "pct": "7.68", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Arafura", "heldOn": "2023-03-18", "kind": "by-election", "cause": "Death of Lawrence Costa", "replaces": "Lawrence Costa", "seats": 1,
+      "enrolled": 5536, "formal": 3055, "informal": 159, "turnout": 3214, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2023-division-of-arafura-by-election/results",
+      "candidates": [
+        { "name": "Leslie Tungatalum", "party": "Country Liberal", "votes": 897, "pct": "29.36", "swing": "", "elected": false, "order": null, "finalVotes": 942, "finalPct": "30.83" },
+        { "name": "Manuel Brown", "party": "Labor", "votes": 2038, "pct": "66.71", "swing": "", "elected": true, "order": null, "finalVotes": 2113, "finalPct": "69.17" },
+        { "name": "Alan Middleton", "party": "Federation", "votes": 120, "pct": "3.93", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Araluen", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5742, "formal": 4364, "informal": 157, "turnout": 4521, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/araluen",
+      "candidates": [
+        { "name": "Bernard Hickey", "party": "Greens", "votes": 455, "pct": "10.43", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Domenico Pecorari", "party": "Federation", "votes": 114, "pct": "2.61", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Wayne Wright", "party": "Independent", "votes": 71, "pct": "1.63", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jackson Ankers", "party": "Labor", "votes": 789, "pct": "18.08", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Damien Ryan", "party": "Country Liberal", "votes": 1659, "pct": "38.02", "swing": "", "elected": false, "order": null, "finalVotes": 2161, "finalPct": "49.52" },
+        { "name": "Robyn Lambley", "party": "Territory Alliance", "votes": 1276, "pct": "29.24", "swing": "", "elected": true, "order": null, "finalVotes": 2203, "finalPct": "50.48" }
+      ] },
+    { "electorate": "Arnhem", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5431, "formal": 2924, "informal": 232, "turnout": 3156, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/arnhem",
+      "candidates": [
+        { "name": "Selena Uibo", "party": "Labor", "votes": 1207, "pct": "41.28", "swing": "", "elected": true, "order": null, "finalVotes": 1504, "finalPct": "51.44" },
+        { "name": "Lance Lawrence", "party": "Independent", "votes": 243, "pct": "8.31", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jerry Amato", "party": "Country Liberal", "votes": 487, "pct": "16.66", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ian Mongunu Gumbula", "party": "Independent", "votes": 987, "pct": "33.76", "swing": "", "elected": false, "order": null, "finalVotes": 1420, "finalPct": "48.56" }
+      ] },
+    { "electorate": "Barkly", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5690, "formal": 3441, "informal": 156, "turnout": 3597, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/barkly",
+      "candidates": [
+        { "name": "Steve Edgington", "party": "Country Liberal", "votes": 1431, "pct": "41.59", "swing": "", "elected": true, "order": null, "finalVotes": 1723, "finalPct": "50.07" },
+        { "name": "Daniel Mulholland", "party": "Independent", "votes": 109, "pct": "3.17", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Gadrian Hoosan", "party": "Independent", "votes": 663, "pct": "19.27", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Sid Vashist", "party": "Labor", "votes": 1238, "pct": "35.98", "swing": "", "elected": false, "order": null, "finalVotes": 1718, "finalPct": "49.93" }
+      ] },
+    { "electorate": "Blain", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5695, "formal": 4177, "informal": 138, "turnout": 4315, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/blain",
+      "candidates": [
+        { "name": "Mark Turner", "party": "Labor", "votes": 1729, "pct": "41.39", "swing": "", "elected": true, "order": null, "finalVotes": 2095, "finalPct": "50.16" },
+        { "name": "Terry Mills", "party": "Territory Alliance", "votes": 959, "pct": "22.96", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Matthew Kerle", "party": "Country Liberal", "votes": 1489, "pct": "35.65", "swing": "", "elected": false, "order": null, "finalVotes": 2082, "finalPct": "49.84" }
+      ] },
+    { "electorate": "Braitling", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5830, "formal": 4395, "informal": 137, "turnout": 4532, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/braitling",
+      "candidates": [
+        { "name": "Joshua Burgoyne", "party": "Country Liberal", "votes": 1548, "pct": "35.22", "swing": "", "elected": true, "order": null, "finalVotes": 2256, "finalPct": "51.33" },
+        { "name": "Scott McConnell", "party": "Independent", "votes": 199, "pct": "4.53", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Dale Wakefield", "party": "Labor", "votes": 993, "pct": "22.59", "swing": "", "elected": false, "order": null, "finalVotes": 2139, "finalPct": "48.67" },
+        { "name": "Marli Banks", "party": "Federation", "votes": 140, "pct": "3.19", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Kim Hopper", "party": "Independent", "votes": 648, "pct": "14.74", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Dale McIver", "party": "Territory Alliance", "votes": 488, "pct": "11.10", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Chris Tomlins", "party": "Greens", "votes": 379, "pct": "8.62", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Brennan", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5746, "formal": 4380, "informal": 146, "turnout": 4526, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/brennan",
+      "candidates": [
+        { "name": "Marie-Clare Boothby", "party": "Country Liberal", "votes": 1730, "pct": "39.50", "swing": "", "elected": true, "order": null, "finalVotes": 2242, "finalPct": "51.19" },
+        { "name": "Abraham Mbemap", "party": "Territory Alliance", "votes": 477, "pct": "10.89", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Tony Sievers", "party": "Labor", "votes": 1760, "pct": "40.18", "swing": "", "elected": false, "order": null, "finalVotes": 2138, "finalPct": "48.81" },
+        { "name": "Peter Chandler", "party": "Independent", "votes": 413, "pct": "9.43", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Casuarina", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5647, "formal": 4601, "informal": 117, "turnout": 4718, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/casuarina",
+      "candidates": [
+        { "name": "Danial Kelly", "party": "Territory Alliance", "votes": 730, "pct": "15.87", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Kendall Trudgen", "party": "Greens", "votes": 552, "pct": "12.00", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Tony Schelling", "party": "Country Liberal", "votes": 1012, "pct": "22.00", "swing": "", "elected": false, "order": null, "finalVotes": 1568, "finalPct": "34.08" },
+        { "name": "Lauren Moss", "party": "Labor", "votes": 2307, "pct": "50.14", "swing": "", "elected": true, "order": null, "finalVotes": 3033, "finalPct": "65.92" }
+      ] },
+    { "electorate": "Daly", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5622, "formal": 3874, "informal": 257, "turnout": 4131, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/daly",
+      "candidates": [
+        { "name": "Will Kemp", "party": "Greens", "votes": 324, "pct": "8.36", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ian Sloan", "party": "Country Liberal", "votes": 1386, "pct": "35.78", "swing": "", "elected": true, "order": null, "finalVotes": 1984, "finalPct": "51.21" },
+        { "name": "Regina McCarthy", "party": "Territory Alliance", "votes": 708, "pct": "18.28", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Mick Denigan", "party": "Independent", "votes": 135, "pct": "3.48", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Anthony Venes", "party": "Labor", "votes": 1321, "pct": "34.10", "swing": "", "elected": false, "order": null, "finalVotes": 1890, "finalPct": "48.79" }
+      ] },
+    { "electorate": "Daly", "heldOn": "2021-09-11", "kind": "by-election", "cause": "Resignation of Ian Sloan", "replaces": "Ian Sloan", "seats": 1,
+      "enrolled": 5706, "formal": 3604, "informal": 177, "turnout": 3781, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2021-division-of-daly-by-election/results",
+      "candidates": [
+        { "name": "Wayne Connop", "party": "Independent", "votes": 203, "pct": "5.63", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Dheran Young", "party": "Labor", "votes": 1629, "pct": "45.20", "swing": "", "elected": true, "order": null, "finalVotes": 2022, "finalPct": "56.10" },
+        { "name": "Rebecca Jennings", "party": "Independent", "votes": 545, "pct": "15.12", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Kris Civitarese", "party": "Country Liberal", "votes": 1227, "pct": "34.05", "swing": "", "elected": false, "order": null, "finalVotes": 1582, "finalPct": "43.90" }
+      ] },
+    { "electorate": "Drysdale", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5828, "formal": 3905, "informal": 204, "turnout": 4109, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/drysdale",
+      "candidates": [
+        { "name": "Danielle Eveleigh", "party": "Independent", "votes": 211, "pct": "5.40", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Eva Lawler", "party": "Labor", "votes": 1648, "pct": "42.20", "swing": "", "elected": true, "order": null, "finalVotes": 2263, "finalPct": "57.95" },
+        { "name": "Fiona Lynch", "party": "Territory Alliance", "votes": 533, "pct": "13.65", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Lash Lisson", "party": "Ban Fracking Fix Crime Protect Water", "votes": 226, "pct": "5.79", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Leanne Butler", "party": "Country Liberal", "votes": 1023, "pct": "26.20", "swing": "", "elected": false, "order": null, "finalVotes": 1642, "finalPct": "42.05" },
+        { "name": "Raj Samson Rajwin", "party": "Independent", "votes": 179, "pct": "4.58", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Brendan Killalea", "party": "Independent", "votes": 85, "pct": "2.18", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Fannie Bay", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5473, "formal": 4345, "informal": 85, "turnout": 4430, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/fannie-bay",
+      "candidates": [
+        { "name": "Mark Mackenzie", "party": "Independent", "votes": 54, "pct": "1.24", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Peter Robertson", "party": "Greens", "votes": 444, "pct": "10.22", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Tracey Hayes", "party": "Country Liberal", "votes": 1510, "pct": "34.75", "swing": "", "elected": false, "order": null, "finalVotes": 1756, "finalPct": "40.41" },
+        { "name": "Rebecca Jennings", "party": "Territory Alliance", "votes": 242, "pct": "5.57", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Michael Gunner", "party": "Labor", "votes": 2095, "pct": "48.22", "swing": "", "elected": true, "order": null, "finalVotes": 2589, "finalPct": "59.59" }
+      ] },
+    { "electorate": "Fannie Bay", "heldOn": "2022-08-20", "kind": "by-election", "cause": "Resignation of Michael Gunner", "replaces": "Michael Gunner", "seats": 1,
+      "enrolled": 5439, "formal": 3506, "informal": 76, "turnout": 3582, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2022-division-of-fannie-bay-by-election/results",
+      "candidates": [
+        { "name": "Brent Potter", "party": "Labor", "votes": 1139, "pct": "32.49", "swing": "", "elected": true, "order": null, "finalVotes": 1845, "finalPct": "52.62" },
+        { "name": "George Mamouzellos", "party": "Independent", "votes": 30, "pct": "0.86", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Raj Samson Rajwin", "party": "Independent", "votes": 84, "pct": "2.40", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jonathan Parry", "party": "Greens", "votes": 699, "pct": "19.94", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Leah Potter", "party": "Independent", "votes": 103, "pct": "2.94", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ben Hosking", "party": "Country Liberal", "votes": 1451, "pct": "41.39", "swing": "", "elected": false, "order": null, "finalVotes": 1661, "finalPct": "47.38" }
+      ] },
+    { "electorate": "Fong Lim", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5555, "formal": 4175, "informal": 130, "turnout": 4305, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/fong-lim",
+      "candidates": [
+        { "name": "Amye Un", "party": "Independent", "votes": 434, "pct": "10.40", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Mark Monaghan", "party": "Labor", "votes": 1756, "pct": "42.06", "swing": "", "elected": true, "order": null, "finalVotes": 2197, "finalPct": "52.62" },
+        { "name": "Jeff Collins", "party": "Territory Alliance", "votes": 497, "pct": "11.90", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Kylie Bonanni", "party": "Country Liberal", "votes": 1488, "pct": "35.64", "swing": "", "elected": false, "order": null, "finalVotes": 1978, "finalPct": "47.38" }
+      ] },
+    { "electorate": "Goyder", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5583, "formal": 4695, "informal": 189, "turnout": 4884, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/goyder",
+      "candidates": [
+        { "name": "Rachael Wright", "party": "Territory Alliance", "votes": 614, "pct": "13.08", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Ted Warren", "party": "Independent", "votes": 249, "pct": "5.30", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Phil Battye", "party": "Country Liberal", "votes": 1289, "pct": "27.45", "swing": "", "elected": false, "order": null, "finalVotes": 2030, "finalPct": "43.24" },
+        { "name": "Trevor Jenkins", "party": "Independent", "votes": 64, "pct": "1.36", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Kezia Purick", "party": "Independent", "votes": 1459, "pct": "31.08", "swing": "", "elected": true, "order": null, "finalVotes": 2665, "finalPct": "56.76" },
+        { "name": "Mick Taylor", "party": "Labor", "votes": 590, "pct": "12.57", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Karen Fletcher", "party": "Greens", "votes": 147, "pct": "3.13", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Pauline Cass", "party": "Independent", "votes": 283, "pct": "6.03", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Gwoja", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5313, "formal": 2658, "informal": 148, "turnout": 2806, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/gwoja",
+      "candidates": [
+        { "name": "Chansey Paech", "party": "Labor", "votes": 1612, "pct": "60.65", "swing": "", "elected": true, "order": null, "finalVotes": 1729, "finalPct": "65.05" },
+        { "name": "Phillip Alice", "party": "Country Liberal", "votes": 702, "pct": "26.41", "swing": "", "elected": false, "order": null, "finalVotes": 929, "finalPct": "34.95" },
+        { "name": "Kenny Lechleitner", "party": "Federation", "votes": 344, "pct": "12.94", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Johnston", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5556, "formal": 4284, "informal": 150, "turnout": 4434, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/johnston",
+      "candidates": [
+        { "name": "Aiya Goodrich Carttling", "party": "Greens", "votes": 736, "pct": "17.18", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Joel Bowden", "party": "Labor", "votes": 1940, "pct": "45.28", "swing": "", "elected": true, "order": null, "finalVotes": 2851, "finalPct": "66.55" },
+        { "name": "Gary Haslett", "party": "Country Liberal", "votes": 843, "pct": "19.68", "swing": "", "elected": false, "order": null, "finalVotes": 1433, "finalPct": "33.45" },
+        { "name": "Josh Thomas", "party": "Independent", "votes": 139, "pct": "3.24", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Steven Klose", "party": "Territory Alliance", "votes": 626, "pct": "14.61", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Karama", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5482, "formal": 4169, "informal": 124, "turnout": 4293, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/karama",
+      "candidates": [
+        { "name": "Caleb Cardno", "party": "Territory Alliance", "votes": 874, "pct": "20.96", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Brian O'Gallagher", "party": "Country Liberal", "votes": 1166, "pct": "27.97", "swing": "", "elected": false, "order": null, "finalVotes": 1678, "finalPct": "40.25" },
+        { "name": "Ngaree Ah Kit", "party": "Labor", "votes": 2129, "pct": "51.07", "swing": "", "elected": true, "order": null, "finalVotes": 2491, "finalPct": "59.75" }
+      ] },
+    { "electorate": "Katherine", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5749, "formal": 3886, "informal": 151, "turnout": 4037, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/katherine",
+      "candidates": [
+        { "name": "Clinton Booth", "party": "Independent", "votes": 209, "pct": "5.38", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Kate Ganley", "party": "Labor", "votes": 1281, "pct": "32.96", "swing": "", "elected": false, "order": null, "finalVotes": 1845, "finalPct": "47.48" },
+        { "name": "Melanie Usher", "party": "Territory Alliance", "votes": 1132, "pct": "29.13", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Jo Hersey", "party": "Country Liberal", "votes": 1264, "pct": "32.53", "swing": "", "elected": true, "order": null, "finalVotes": 2041, "finalPct": "52.52" }
+      ] },
+    { "electorate": "Mulka", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 6124, "formal": 4095, "informal": 96, "turnout": 4191, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/mulka",
+      "candidates": [
+        { "name": "Yingiya Mark Guyula", "party": "Independent", "votes": 2252, "pct": "54.99", "swing": "", "elected": true, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Lynne Walker", "party": "Labor", "votes": 1843, "pct": "45.01", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Namatjira", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5728, "formal": 3606, "informal": 180, "turnout": 3786, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/namatjira",
+      "candidates": [
+        { "name": "Tony Willis", "party": "Independent", "votes": 131, "pct": "3.63", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Nikki McCoy", "party": "Greens", "votes": 279, "pct": "7.74", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Sheralee Taylor", "party": "Labor", "votes": 977, "pct": "27.09", "swing": "", "elected": false, "order": null, "finalVotes": 1792, "finalPct": "49.69" },
+        { "name": "Bill Yan", "party": "Country Liberal", "votes": 1066, "pct": "29.56", "swing": "", "elected": true, "order": null, "finalVotes": 1814, "finalPct": "50.31" },
+        { "name": "Catherine Satour", "party": "Federation", "votes": 344, "pct": "9.54", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Matt Paterson", "party": "Territory Alliance", "votes": 809, "pct": "22.43", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Nelson", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5505, "formal": 4561, "informal": 146, "turnout": 4707, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/nelson",
+      "candidates": [
+        { "name": "Beverley Ratahi", "party": "Independent", "votes": 1351, "pct": "29.62", "swing": "", "elected": false, "order": null, "finalVotes": 1904, "finalPct": "41.75" },
+        { "name": "Gerard Maley", "party": "Country Liberal", "votes": 2302, "pct": "50.47", "swing": "", "elected": true, "order": null, "finalVotes": 2657, "finalPct": "58.25" },
+        { "name": "Steve Asher", "party": "Labor", "votes": 488, "pct": "10.70", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Andy Harley", "party": "Territory Alliance", "votes": 420, "pct": "9.21", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Nightcliff", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5621, "formal": 4425, "informal": 90, "turnout": 4515, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/nightcliff",
+      "candidates": [
+        { "name": "Melita McKinnon", "party": "Territory Alliance", "votes": 336, "pct": "7.59", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Natasha Fyles", "party": "Labor", "votes": 2353, "pct": "53.18", "swing": "", "elected": true, "order": null, "finalVotes": 3286, "finalPct": "74.26" },
+        { "name": "Steve Doherty", "party": "Country Liberal", "votes": 836, "pct": "18.89", "swing": "", "elected": false, "order": null, "finalVotes": 1139, "finalPct": "25.74" },
+        { "name": "Billee McGinley", "party": "Greens", "votes": 822, "pct": "18.58", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Shelley Landmark", "party": "Animal Justice", "votes": 78, "pct": "1.76", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Port Darwin", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5699, "formal": 4301, "informal": 112, "turnout": 4413, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/port-darwin",
+      "candidates": [
+        { "name": "Toby George", "party": "Country Liberal", "votes": 1625, "pct": "37.78", "swing": "", "elected": false, "order": null, "finalVotes": 2068, "finalPct": "48.08" },
+        { "name": "Timothy Parish", "party": "Greens", "votes": 315, "pct": "7.32", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Gary Strachan", "party": "Territory Alliance", "votes": 540, "pct": "12.56", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Paul Kirby", "party": "Labor", "votes": 1611, "pct": "37.46", "swing": "", "elected": true, "order": null, "finalVotes": 2233, "finalPct": "51.92" },
+        { "name": "Leah Potter", "party": "Independent", "votes": 210, "pct": "4.88", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] },
+    { "electorate": "Sanderson", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5449, "formal": 4395, "informal": 107, "turnout": 4502, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/sanderson",
+      "candidates": [
+        { "name": "Derek Mayger", "party": "Country Liberal", "votes": 968, "pct": "22.03", "swing": "", "elected": false, "order": null, "finalVotes": 1351, "finalPct": "30.74" },
+        { "name": "Amelia Nuku", "party": "Territory Alliance", "votes": 795, "pct": "18.09", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Kate Worden", "party": "Labor", "votes": 2632, "pct": "59.89", "swing": "", "elected": true, "order": null, "finalVotes": 3044, "finalPct": "69.26" }
+      ] },
+    { "electorate": "Spillett", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 5863, "formal": 4949, "informal": 126, "turnout": 5075, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/spillett",
+      "candidates": [
+        { "name": "Tristan Sloan", "party": "Labor", "votes": 1594, "pct": "32.21", "swing": "", "elected": false, "order": null, "finalVotes": 1730, "finalPct": "34.96" },
+        { "name": "Vanessa Mounsey", "party": "Territory Alliance", "votes": 434, "pct": "8.77", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" },
+        { "name": "Lia Finocchiaro", "party": "Country Liberal", "votes": 2921, "pct": "59.02", "swing": "", "elected": true, "order": null, "finalVotes": 3219, "finalPct": "65.04" }
+      ] },
+    { "electorate": "Wanguri", "heldOn": "2020-08-22", "kind": "general", "cause": "", "replaces": "", "seats": 1,
+      "enrolled": 6111, "formal": 4976, "informal": 141, "turnout": 5117, "quota": null,
+      "outcome": "", "swing": "", "finalCount": "tcp",
+      "source": "https://ntec.nt.gov.au/elections/past-elections/legislative-assembly/2020-territory-election/results/wanguri",
+      "candidates": [
+        { "name": "Nicole Manison", "party": "Labor", "votes": 3129, "pct": "62.88", "swing": "", "elected": true, "order": null, "finalVotes": 3349, "finalPct": "67.30" },
+        { "name": "Jed Hansen", "party": "Country Liberal", "votes": 1235, "pct": "24.82", "swing": "", "elected": false, "order": null, "finalVotes": 1627, "finalPct": "32.70" },
+        { "name": "Michael Best", "party": "Territory Alliance", "votes": 612, "pct": "12.30", "swing": "", "elected": false, "order": null, "finalVotes": null, "finalPct": "" }
+      ] }
+  ] }

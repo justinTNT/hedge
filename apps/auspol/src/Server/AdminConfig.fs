@@ -1,18 +1,27 @@
 module Server.AdminConfig
 
-open Hedge.Workers
 open Hedge.Admin
 open Server.Env
 
-/// Everything admin-generic - the AdminTable type and the schema-driven CRUD -
-/// lives in Hedge.Admin. This module just wires the app in: which tables (from
-/// generated AdminGen), how to reach the D1 database, and how to authorise a
-/// request against this app's admin key.
+/// Listed for the admin to look at, and nothing more.
+let private readOnly (table: AdminTable) : AdminTable =
+    { table with SupportedOps = [ OpList; OpRead ] }
+
+/// What the admin shows, and what may be done to each. A table Gen makes is in the admin only if
+/// it is listed here, and the list binds whoever holds the key.
+///
+/// Portraits are the admin's to add, put right and delete: Models.Domain says what each of those
+/// does to the import. Everything else is the import's. It comes from the commissions' figures
+/// through the checks in scripts/, so an edit made here would skip those checks and be replaced
+/// by the next import.
 let adminConfig : AdminConfig<Env> =
-    { Tables = Server.AdminGen.tables
+    { Tables =
+        [ readOnly Server.AdminGen.jurisdiction
+          readOnly Server.AdminGen.election
+          readOnly Server.AdminGen.partyResult
+          readOnly Server.AdminGen.contest
+          readOnly Server.AdminGen.candidate
+          readOnly Server.AdminGen.seatResult
+          Server.AdminGen.portrait ]
       GetDb = fun env -> env.DB
-      // Owner-key-only authorization (the default). Apps that add delegated roles supply a richer
-      // Authorize returning Hedge.Admin.AdminSubject with a per-(resource, operation) permits matrix.
-      Authorize = Hedge.Admin.ownerKey (fun request env ->
-        let key = getHeader request "X-Admin-Key"
-        key <> "" && key = env.ADMIN_KEY) }
+      Authorize = Hedge.Admin.ownerKey Server.Access.holdsAdminKey }

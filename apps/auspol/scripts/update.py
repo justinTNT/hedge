@@ -6,7 +6,9 @@ a running site if anything has changed.
     python3 scripts/update.py all --raw <directory> --to https://...              # every parliament
 
 It runs the jurisdiction's loader (scripts/sources/<jurisdiction>.py) for the latest election in
-its register, asking the commission afresh: each run downloads into a new directory under --raw.
+its register whose result is in, asking the commission afresh: each run downloads into a new
+directory under --raw. (An election in progress is not kept up from here: its candidates and then
+its result are loaded by hand, see ELECTIONS.md.)
 A by-election the commission has listed since, or a figure it has corrected, changes the
 election's file under data/contests; the file is then checked as the seed checks it and sent
 through the site's import (scripts/push.py). Nothing is sent if the loader or a check objects,
@@ -35,7 +37,7 @@ def update(jurisdiction, raw, site, force):
     if not os.path.exists(loader):
         print("%s: there is no loader yet (scripts/sources/%s.py)" % (jurisdiction, jurisdiction))
         return 1
-    election = contest_data.register(jurisdiction)[0]["id"]
+    election = contest_data.parliament(contest_data.register(jurisdiction))["id"]
     path = contest_data.path_of(jurisdiction, election)
     with open(path, encoding="utf-8") as handle:
         before = handle.read()

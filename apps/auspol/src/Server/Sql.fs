@@ -2,7 +2,17 @@ module Server.Sql
 
 /// Hand-written SQL for the index: read-only. A parliament is a jurisdiction at one of its general
 /// elections, with the contests under it (that election in each electorate, and the by-elections
-/// before the next); unless an election is asked for by id, it is the jurisdiction's latest.
+/// before the next); unless an election is asked for by id, it is the jurisdiction's latest whose
+/// result is in.
+
+/// An election whose result is in: any but one still at nominations (its candidates declared,
+/// nothing counted). `e` is the elections table's name in the query.
+let private decided (e: string) = e + ".stage <> 'nominations'"
+
+/// The day of a jurisdiction's latest election whose result is in: the election its parliament
+/// came from. `jurisdiction` is the SQL for the jurisdiction's id.
+let private parliamentDay (jurisdiction: string) =
+    "(SELECT MAX(d.held_on) FROM elections d WHERE d.jurisdiction_id = " + jurisdiction + " AND " + decided "d" + ")"
 
 /// A jurisdiction joined to its elections.
 let private elections = """
@@ -11,27 +21,38 @@ let private elections = """
            e.id AS election_id, e.held_on AS held_on, e.seats AS seats, e.government AS government,
            e.government_key AS government_key, e.status AS status, e.head AS head, e.summary AS summary,
            e.two_party_preferred AS two_party_preferred, e.next_due AS next_due,
-           e.source_url AS source_url, e.boundaries AS boundaries
+           e.source_url AS source_url, e.boundaries AS boundaries, e.stage AS stage
     FROM jurisdictions j
     JOIN elections e ON e.jurisdiction_id = j.id"""
 
-/// A jurisdiction joined to its latest election.
+/// A jurisdiction joined to its latest election whose result is in.
 let private latest =
     elections + """
-    WHERE e.held_on = (SELECT MAX(held_on) FROM elections WHERE jurisdiction_id = j.id)"""
+    WHERE """ + decided "e" + " AND e.held_on = " + parliamentDay "j.id"
 
-/// Every jurisdiction with its latest election, in index order.
+/// Every jurisdiction with its latest election whose result is in, in index order.
 let latestElections = latest + " ORDER BY j.sort_order"
 
-/// One jurisdiction with its latest election. Bind: [jurisdiction id].
+/// One jurisdiction with its latest election whose result is in. Bind: [jurisdiction id].
 let latestElection = latest + " AND j.id = ?"
+
+/// The elections in progress, of every jurisdiction: each with how many electorates it is held in
+/// and how many candidates stand. One to a jurisdiction at most, and usually none at all.
+let upcoming = """
+    SELECT e.jurisdiction_id AS jurisdiction_id, e.id AS id, e.held_on AS held_on,
+           (SELECT COUNT(*) FROM contests c WHERE c.election_id = e.id) AS electorates,
+           (SELECT COUNT(*) FROM candidates k JOIN contests c ON c.id = k.contest_id
+            WHERE c.election_id = e.id) AS candidates
+    FROM elections e
+    WHERE NOT (""" + decided "e" + """)
+    ORDER BY e.held_on DESC"""
 
 /// One election, with its jurisdiction. Bind: [election id].
 let electionById = elections + " WHERE e.id = ?"
 
 /// The general elections held for a jurisdiction, the latest first. Bind: [jurisdiction id].
 let electionsOf = """
-    SELECT id, held_on FROM elections WHERE jurisdiction_id = ? ORDER BY held_on DESC"""
+    SELECT id, held_on, stage FROM elections WHERE jurisdiction_id = ? ORDER BY held_on DESC"""
 
 /// Every party line (the index is nine elections; filtering in the handler is cheaper than nine queries).
 let partyResults = """
@@ -46,11 +67,12 @@ let partyResultsOf = """
     WHERE election_id = ?
     ORDER BY sort_order"""
 
-/// A portrait is of the member of its name sitting for its electorate after its jurisdiction's
-/// latest election: joined to seat_results `s` and its election `e`, it matches no one else.
-let private portraitOfSitting = """
+/// A portrait is of the member of its name sitting for its electorate in its jurisdiction's
+/// parliament: joined to seat_results `s` and its election `e`, it matches no one else.
+let private portraitOfSitting =
+    """
     p.jurisdiction_id = e.jurisdiction_id AND p.electorate = s.electorate AND p.member = s.member
-    AND e.held_on = (SELECT MAX(held_on) FROM elections WHERE jurisdiction_id = e.jurisdiction_id)"""
+    AND e.held_on = """ + parliamentDay "e.jurisdiction_id"
 
 /// A portrait's picture for a list, and for a page: each stands in for the other if it is empty.
 let private listPhoto = "COALESCE(NULLIF(p.thumb, ''), p.image, '')"
@@ -88,7 +110,8 @@ let contestsOf = """
            c.held_on AS held_on, c.kind AS kind,
            c.cause AS cause, c.replaces AS replaces, c.seats AS seats, c.enrolled AS enrolled,
            c.formal AS formal, c.informal AS informal, c.turnout AS turnout, c.quota AS quota,
-           c.outcome AS outcome, c.swing AS swing, c.final_count AS final_count, c.source_url AS source_url
+           c.outcome AS outcome, c.swing AS swing, c.final_count AS final_count, c.source_url AS source_url,
+           e.stage AS stage
     FROM contests c
     JOIN elections e ON e.id = c.election_id
     WHERE e.jurisdiction_id = ?
@@ -120,6 +143,16 @@ let portraitsOf = """
       AND c.slug = ?
     ORDER BY s.sort_order"""
 
+/// Everyone standing at one election, electorate by electorate, each electorate's in the order
+/// its contest lists them. Bind: [election id].
+let nomineesOf = """
+    SELECT c.electorate AS electorate, c.slug AS slug, k.name AS name, k.party AS party,
+           k.party_key AS party_key
+    FROM candidates k
+    JOIN contests c ON c.id = k.contest_id
+    WHERE c.election_id = ?
+    ORDER BY c.electorate, c.held_on, k.sort_order"""
+
 // -- a party at an election --
 
 /// A contest of the general election itself, not one of the parliament that followed it.
@@ -138,7 +171,7 @@ let partiesAt = """
     JOIN contests c ON c.id = k.contest_id
     WHERE c.election_id = ?
     GROUP BY k.party, k.party_key
-    ORDER BY seats DESC, votes DESC, k.party"""
+    ORDER BY seats DESC, votes DESC, candidates DESC, k.party"""
 
 /// A party's candidates in every contest under one general election, each with its contest, how
 /// many stood there and where the candidate came among them on first preferences.
@@ -169,7 +202,7 @@ let decidersOf = """
 
 /// A party at each general election held for a jurisdiction, the latest first.
 let private showings (which: string) = """
-    SELECT e.id AS election_id, e.held_on AS held_on, e.seats AS chamber, k.party AS party,
+    SELECT e.id AS election_id, e.held_on AS held_on, e.stage AS stage, e.seats AS chamber, k.party AS party,
            COUNT(*) AS candidates, COUNT(DISTINCT c.id) AS contested, SUM(k.votes) AS votes,
            SUM(CASE WHEN k.elected > 0 THEN 1 ELSE 0 END) AS seats
     FROM candidates k
@@ -177,7 +210,7 @@ let private showings (which: string) = """
     JOIN elections e ON e.id = c.election_id
     WHERE e.jurisdiction_id = ? AND """ + first + " AND " + which + """
     GROUP BY e.id, k.party
-    ORDER BY e.held_on DESC, votes DESC"""
+    ORDER BY e.held_on DESC, votes DESC, candidates DESC"""
 
 /// The party known by its key: one that has a key of its own keeps it when its name changes.
 /// Bind: [jurisdiction id; party key].
@@ -219,6 +252,17 @@ let clearElection = [
     "DELETE FROM party_results WHERE election_id = ?"
     "DELETE FROM elections WHERE id = ?"
 ]
+
+/// An election as the site holds it, for taking it off: its stage, how many contests are under
+/// it, and how many other elections of its jurisdiction have a result. No row if the site does
+/// not hold it. Bind: [election id].
+let holding = """
+    SELECT e.stage AS stage,
+           (SELECT COUNT(*) FROM contests c WHERE c.election_id = e.id) AS contests,
+           (SELECT COUNT(*) FROM elections d
+            WHERE d.jurisdiction_id = e.jurisdiction_id AND d.id <> e.id AND """ + decided "d" + """) AS others
+    FROM elections e
+    WHERE e.id = ?"""
 
 /// A jurisdiction, new or as it now is.
 let putJurisdiction = """

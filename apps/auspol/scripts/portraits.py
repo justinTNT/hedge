@@ -487,12 +487,13 @@ def party_pictures(raw, jurisdiction, members, party_of):
 
 
 def sitting(jurisdiction):
-    """([(electorate, member)], {(electorate, member): party}) for the jurisdiction's latest
-    election, in the order they sit."""
+    """([(electorate, member)], {(electorate, member): party}) for the jurisdiction's parliament
+    (its latest election whose result is in), in the order they sit."""
     sql, problems, _ = build_seed.build([jurisdiction], portraits=False)
     if problems:
         sys.exit("%s: its data files disagree; run scripts/build_seed.py --check %s" % (jurisdiction["id"], jurisdiction["id"]))
-    latest = jurisdiction["elections"][0]["id"]
+    # The parliament that sits: an election still in progress has no members yet.
+    latest = contest_data.parliament(jurisdiction["elections"])["id"]
     rows = [row for table, row in sql.rows if table == "seat_results" and row["election_id"] == latest]
     return [(row["electorate"], row["member"]) for row in rows], \
            {(row["electorate"], row["member"]): row["party"] for row in rows}

@@ -3,6 +3,16 @@ State Electoral Office).
 
     python3 -I scripts/sources/nsw.py 2019 --raw <directory>      # from the app directory
     python3 -I scripts/sources/nsw.py all --raw <directory>       # every election the register lists that has a reader
+    python3 -I scripts/sources/nsw.py 2027 --saved <folder> --list    # a general election from pages saved by hand:
+    python3 -I scripts/sources/nsw.py 2027 --saved <folder>           # what is saved and what is wanted; then read it
+
+An election just held is read from pages saved by hand (--saved; see common.Saved): the commission
+turns automated readers away, and the Archive has no copy of a count that is days old. What is
+saved is the two pages read of each district at the elections of 2015 to 2023, its first-preference
+summary and its distribution of preferences (<event>/LA/<district>/cc/fp_summary and
+.../dop/dop in 2023), under any file names: a page is told by the district in its heading and by
+what it holds. Only the general election is read this way; the by-elections of its parliament
+come later, and by then the Archive has them.
 
 What is read is the commission's own results pages, as the Internet Archive kept them: the
 commission shuts its past-results sites over holidays and weekends, and the sites of 2007 and
@@ -67,6 +77,7 @@ on the ballot paper and nothing for one who did not: the second is "Non-affiliat
 import gzip
 import hashlib
 import html
+import json
 import os
 import re
 import sys
@@ -334,6 +345,49 @@ def general_sg(archive, year, election, notes, problems):
             [(name, party, votes, declared.get(place)) for place, (name, party, votes) in enumerate(standing)],
             pair, published, problems))
     return contests
+
+
+def general_saved(saved, election, notes, problems):
+    """Every district of a general election from pages saved by hand: the two pages general_sg
+    reads of each. A page's source is the address it was saved from, where the browser wrote
+    that into it, and the election's results otherwise."""
+    firsts, counts = {}, {}
+    for name, page, address in saved.pages():
+        electorate, low = heading(page), page.lower()
+        if electorate is None or "<table" not in low:
+            problems.append("%s: not a district's results (no \"State Electoral District of\" heading over a table)" % name)
+            continue
+        electorate = ELECTORATES.get(electorate, electorate)
+        kept = firsts if "total formal votes" in low else counts if "absolute majority" in low else None
+        if kept is None:
+            problems.append("%s: %s, but neither its first-preference summary nor its distribution of preferences" % (name, electorate))
+        elif electorate in kept:
+            problems.append("%s and %s are the same page of %s" % (kept[electorate][0], name, electorate))
+        else:
+            kept[electorate] = (name, page, address)
+    wanted = common.layer_names(election)
+    if wanted is not None:
+        for electorate in sorted(wanted - set(firsts)):
+            problems.append("%s: its first-preference summary is not saved" % electorate)
+        for electorate in sorted(set(firsts) - wanted):
+            problems.append("%s (%s): not a district of %s" % (electorate, firsts[electorate][0], election["boundaries"]))
+    for electorate in sorted(set(counts) - set(firsts)):
+        problems.append("%s: its distribution of preferences is saved (%s) and its first-preference summary is not" % (electorate, counts[electorate][0]))
+    contests = []
+    for electorate in sorted(firsts):
+        _, page, address = firsts[electorate]
+        standing, formal, informal, turnout = summary_table(page, problems, electorate)
+        if electorate in counts:
+            pair, published, declared = distribution(counts[electorate][1], standing, problems, electorate)
+        else:
+            problems.append("%s: its distribution of preferences is not saved" % electorate)
+            pair, published, declared = {}, {}, {}
+        contests.append(contest(
+            electorate, election["heldOn"], "general", address or election.get("sourceUrl", ""), notes, enrolment(page),
+            formal, informal, turnout,
+            [(name, party, votes, declared.get(place)) for place, (name, party, votes) in enumerate(standing)],
+            pair, published, problems))
+    return contests, firsts, counts
 
 
 def countsheet(text, problems, where):
@@ -725,7 +779,56 @@ def load(archive, year, notes):
     return election, contests, problems
 
 
+def main_saved(argv):
+    """A general election from pages saved by hand. With --list, what is saved and what is still
+    wanted, and nothing written."""
+    wanted, saved, listing = common.saved_arguments(argv)
+    if len(wanted) != 1:
+        sys.exit("one election at a time is read from saved pages: say its year")
+    election, _ = common.parliament("nsw", wanted[0])
+    notes = common.Notes("nsw")
+    problems = []
+    contests, firsts, counts = general_saved(saved, election, notes, problems)
+    if listing:
+        districts = sorted(common.layer_names(election) or set(firsts) | set(counts))
+        print("%s: two pages of each of %d districts, saved from %s into %s" % (
+            election["id"], len(districts), election.get("sourceUrl") or "the commission's results", saved.directory))
+        print("  (a district's first-preference summary and its distribution of preferences; any file names)")
+        for district in districts:
+            print("  %-22s %-34s %s" % (
+                district,
+                "first preferences: " + (firsts[district][0] if district in firsts else "WANTED"),
+                "distribution of preferences: " + (counts[district][0] if district in counts else "WANTED")))
+        missing = sum((district not in firsts) + (district not in counts) for district in districts)
+        print("%d of %d pages saved" % (2 * len(districts) - missing, 2 * len(districts)))
+        return 1 if missing else 0
+    if problems:
+        print("%s: not written; the saved pages do not make an election yet" % election["id"])
+        for problem in problems:
+            print("  " + problem)
+        return 1
+    # Only the general election is read from saved pages: what the file already holds of the
+    # by-elections of its parliament stays.
+    path = os.path.join(common.APP, "data", "contests", "nsw", wanted[0] + ".json")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as handle:
+            contests += [one for one in json.load(handle)["contests"] if one["kind"] != "general"]
+    where, what = common.write("nsw", election["id"], contests)
+    print("%s: %d contests, %d candidates; %s %s" % (
+        election["id"], len(contests), sum(len(c["candidates"]) for c in contests), where, what))
+    if notes.unlisted:
+        print("party names data/sources/nsw.json does not list (kept as the commission wrote them):")
+        for label in sorted(notes.unlisted):
+            print("  " + label)
+    if election.get("stage") == "nominations":
+        print("data/elections/nsw.json still has %s at \"nominations\": once the result is final, take its stage out"
+              " and enter who formed government; scripts/contests.py will not pass it until then" % election["id"])
+    return 0
+
+
 def main(argv):
+    if "--saved" in argv:
+        return main_saved(argv)
     wanted, raw = common.arguments(argv)
     raw = Kept(raw.directory, raw.pause)
     raw.pause = max(raw.pause, 2.0)  # the Archive refuses connections for a while when asked much faster
