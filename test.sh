@@ -349,6 +349,53 @@ dotnet build apps/auspol/src/Server/Server.fsproj -v q >/dev/null 2>&1 \
 echo "--- ausmap OK (projection within a metre of PROJ; auspol client + server compile) ---"
 
 echo ""
+echo "=== Step 1l: Every app compiles (server and client, each composition) ==="
+# The steps above compile Microblog, Articles' clients and auspol. A change to the framework or
+# the generator reaches every app, and the apps are where a module's handlers, admin resources
+# and host wiring are bound, so each one's Server and Client is type-checked here, in every
+# composition it is built in (HEDGE_SITE picks a site's set of modules).
+cd "$ROOT"
+compiles() { # <what> <project> [HEDGE_SITE value]
+    local out
+    if ! out=$(HEDGE_SITE="${3:-}" dotnet build "$2" -v q --nologo -clp:ErrorsOnly 2>&1); then
+        echo "!!! FAIL: $1 did not compile ($2${3:+, HEDGE_SITE=$3})"
+        printf '%s\n' "$out" | grep -E "error (FS|MSB)" | sed 's/ \[\/.*//' | sort -u | head -20
+        exit 1
+    fi
+}
+for app in articles archive basewatch music calendar flare native-plants; do
+    for proj in Server Client; do
+        if [ -f "apps/$app/src/$proj/$proj.fsproj" ]; then
+            compiles "$app $proj" "apps/$app/src/$proj/$proj.fsproj"
+        fi
+    done
+done
+compiles "articles Server (ndct)" apps/articles/src/Server/Server.fsproj ndct
+compiles "microblog Server (idealist)" apps/microblog/src/Server/Server.fsproj idealist
+compiles "microblog Client (idealist)" apps/microblog/src/Client/Client.fsproj idealist
+echo "--- every app compiles (articles, archive, basewatch, music, calendar, flare, native-plants; ndct and idealist) ---"
+
+echo ""
+echo "=== Step 1m: Native Plants' own tests (the offline layer, the contribution API) ==="
+# The offline layer was proven in Native Plants before any of it moved to the framework, and its
+# tests run the app's compiled Worker and client. They are the only behavioural tests of that
+# layer and of a one-off app's bound handlers, so they run here. They read dist/, which only a
+# Fable build refreshes: build first, or they pass on whatever was built last.
+cd "$ROOT/apps/native-plants"
+[ -d node_modules ] || { echo "!!! FAIL: apps/native-plants has no node_modules (run npm install there)"; exit 1; }
+npm run build:server >/dev/null 2>&1 || { echo "!!! FAIL: Native Plants' server did not compile with Fable"; exit 1; }
+npm run build:client >/dev/null 2>&1 || { echo "!!! FAIL: Native Plants' client did not compile with Fable"; exit 1; }
+NP_LOG="$(mktemp)"
+if ! npm test >"$NP_LOG" 2>&1; then
+    echo "!!! FAIL: Native Plants' tests"
+    grep -E "^not ok|^✖|AssertionError|# (pass|fail)|ℹ (pass|fail)" "$NP_LOG" | head -30
+    rm -f "$NP_LOG"
+    exit 1
+fi
+echo "--- Native Plants OK ($(grep -E "ℹ pass|# pass" "$NP_LOG" | head -1 | grep -oE "[0-9]+") tests) ---"
+rm -f "$NP_LOG"
+
+echo ""
 echo "=== Step 2: Scaffold pipeline ==="
 cd "$ROOT"
 rm -rf "$ROOT/apps/_test-app"
