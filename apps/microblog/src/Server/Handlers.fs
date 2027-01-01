@@ -82,17 +82,26 @@ let [<Literal>] private MobileDeeplink = "wtfail://auth"
 
 /// GET /api/mobile/return — the same-site landing after browser-OAuth. The system browser holds the
 /// verified guest cookie here (set by the OAuth callback, which activated the identity because
-/// ActivateOnReturn matches this path). Mint a one-time PKCE code bound to that guest + the app's
-/// challenge, then 302 to the app's deeplink; the app exchanges the code (+ its verifier) for a bearer.
+/// ActivateOnReturn matches this path). Only that cookie authorises the handoff (a bearer is the
+/// app's, and the app is not the browser that signed in), and only for a guest with an active
+/// account: mint a one-time PKCE code bound to that guest + the app's challenge, then 302 to the
+/// app's deeplink; the app exchanges the code (+ its verifier) for a bearer. A renewed cookie
+/// rides on the redirect.
 let mobileReturn (request: WorkerRequest) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
         let challenge = getQueryParam request.url "challenge"
-        let! authz = Server.GuestConfig.require env request
+        let! authz =
+            Hedge.GuestSession.requireGuest (Server.GuestConfig.deps env request) (Hedge.GuestSession.readCookie request)
         match authz with
         | Hedge.GuestSession.Accepted guest when not (isNull (box challenge)) && challenge <> "" ->
-            let! code = Identity.Mobile.mintCode env.DB guest.GuestId challenge (epochNow ())
-            return redirectResponseOpt (sprintf "%s?code=%s" MobileDeeplink code) None
-        | Hedge.GuestSession.Accepted _ -> return redirectResponseOpt (sprintf "%s?error=challenge" MobileDeeplink) None
+            let! subject = Identity.Server.activeSubject env.DB guest.GuestId
+            match subject with
+            | Some _ ->
+                let! code = Identity.Mobile.mintCode env.DB guest.GuestId challenge (epochNow ())
+                return redirectResponseOpt (sprintf "%s?code=%s" MobileDeeplink code) guest.Replacement
+            | None -> return redirectResponseOpt (sprintf "%s?error=identity" MobileDeeplink) guest.Replacement
+        | Hedge.GuestSession.Accepted guest ->
+            return redirectResponseOpt (sprintf "%s?error=challenge" MobileDeeplink) guest.Replacement
         | Hedge.GuestSession.Rejected -> return redirectResponseOpt (sprintf "%s?error=session" MobileDeeplink) None
     }
 
@@ -102,7 +111,8 @@ let mobileReturn (request: WorkerRequest) (env: Env) : JS.Promise<WorkerResponse
 /// old anon session out, and mints the verified session. Takes the ALREADY-DECODED (code, verifier) from
 /// the generated MobileHttp dispatch (which decodes the bounded body); authentication is the code + PKCE
 /// proof below, AFTER the required-field check — the optional old bearer identifies content to merge, not
-/// permission to sign in.
+/// permission to sign in. The account is looked up again once the code is spent: one disconnected
+/// since the browser's return does not sign the app in.
 let mobileExchange (rawCode: string) (verifier: string) (request: WorkerRequest) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
         if isNull (box rawCode) || rawCode = "" || isNull (box verifier) || verifier = "" then
@@ -115,18 +125,22 @@ let mobileExchange (rawCode: string) (verifier: string) (request: WorkerRequest)
             match consumed with
             | None -> return unauthorized ()
             | Some verifiedGuestId ->
-                match Hedge.MobileSession.readBearer request with
-                | Some rawBearer ->
-                    let! oldHash = Hedge.MobileSession.sha256Hex rawBearer
-                    let! anonGuestId = Identity.Mobile.resolveByHash env.DB now oldHash
-                    match anonGuestId with
-                    | Some ag ->
-                        do! Identity.Mobile.mergeAnonInto env.DB Server.AttributionPolicy.reassignStatements ag verifiedGuestId now
-                        do! Identity.Mobile.revokeByHash env.DB oldHash
+                let! subject = Identity.Server.activeSubject env.DB verifiedGuestId
+                match subject with
+                | None -> return unauthorized ()
+                | Some _ ->
+                    match Hedge.MobileSession.readBearer request with
+                    | Some rawBearer ->
+                        let! oldHash = Hedge.MobileSession.sha256Hex rawBearer
+                        let! anonGuestId = Identity.Mobile.resolveByHash env.DB now oldHash
+                        match anonGuestId with
+                        | Some ag ->
+                            do! Identity.Mobile.mergeAnonInto env.DB Server.AttributionPolicy.reassignStatements ag verifiedGuestId now
+                            do! Identity.Mobile.revokeByHash env.DB oldHash
+                        | None -> ()
                     | None -> ()
-                | None -> ()
-                let! token = Identity.Mobile.mintSession env.DB verifiedGuestId now MobileSessionTtl
-                return okJson (sprintf """{"token":"%s"}""" token)
+                    let! token = Identity.Mobile.mintSession env.DB verifiedGuestId now MobileSessionTtl
+                    return okJson (sprintf """{"token":"%s"}""" token)
     }
 
 /// POST /api/mobile/signout — revoke the presented bearer server-side (idempotent). The client reports
