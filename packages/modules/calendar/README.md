@@ -29,8 +29,9 @@ re-approved. `apps/calendar` is the reference host.
    an instrument that can be off — the days it observed and its newest one: the grid hatches unwatched
    past days and the landing route opens on the newest month; see `apps/flare`), `NewId`,
    `Now` — and pass
-   `Calendar.Composition.bind services` to the generated `Server.Routes.dispatch`, with the framework's
-   `Hedge.Router.guestBoundedPost` in front of `POST /api/calendar/entry[/delete]`. The Server project
+   `Calendar.Composition.bind services` to the generated `Server.Routes.dispatch`. Nothing goes in front
+   of `POST /api/calendar/entry[/delete]`: the binding says who may write and how much (someone signed
+   in, 64 kB), and the generated route asks that before it reads a body. The Server project
    references `packages/content-server/ContentServer.fsproj`.
 5. Admin allowlist: `Calendar.AdminGen.entry` plus `Calendar.Admin.approvalQueue`. Identity merges: add
    `Calendar.Sql.reassignOwner` / `Calendar.Db.Tables.entry` to the host's attribution policy.

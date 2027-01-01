@@ -51,28 +51,9 @@ let private blog (env: Env) (request: WorkerRequest) : Blog.Services.Services =
 let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
     Server.Routes.dispatch (Articles.Composition.bind (articles env request)) (Blog.Composition.bind (blog env request)) request ctx
 
-/// The identity lifecycle paths this module owns and dispatches through the composed IdentityHttp
-/// RouteContract. The framework-owned /api/auth/{me,providers,email*,login,callback,logout} are NOT here
-/// and fall through untouched — identityHttp must never read or decode their bodies.
-let private identityMutationPaths = [ "/api/auth/activate"; "/api/auth/revert"; "/api/auth/disconnect" ]
-let [<Literal>] private identityBodyCap = 24000
-
-/// Identity lifecycle HTTP dispatch (/api/auth/{identities,disconnect,revert,activate}) via the composed
-/// IdentityHttp module's generated RouteContract — the typed replacement for the host's hand-written route
-/// arms + body-reading wrappers. Returns None for every other path so the framework auth routes fall
-/// through. Preflight before the generated dispatch (refactor plan §2.5): each mutation POST resolves the
-/// guest-write authorizer FIRST (a present-but-invalid bearer fails closed, no cookie fallback), so an
-/// unauthenticated mutation is denied before any body is consumed; the body is then bounded to 24,000 bytes,
-/// read once from the raw stream (413 on excess), and the bounded bytes are reconstructed for the generated
-/// dispatch, which JSON-decodes (400 on malformed) and calls the typed handler. The handler re-resolves the
-/// guest request-locally and checks ownership before mutating. GET identities carries no body.
+/// Identity lifecycle HTTP (/api/auth/{identities,disconnect,revert,activate}), through the composed
+/// IdentityHttp module's generated routes. Who may call each write, and how much they may send, is said
+/// where the module binds its handlers (IdentityHttp.Composition), so nothing is guarded here. Every
+/// other path is None: the framework's own /api/auth routes fall through untouched.
 let identityHttp (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
-    let deps = Server.Handlers.writeDeps env
-    let handlers = IdentityHttp.Composition.bind deps
-    let isMutation p = identityMutationPaths |> List.exists (fun pat -> matchPath pat p = Some (Exact pat))
-    match parseRoute request with
-    | GET path when matchPath "/api/auth/identities" path = Some (Exact "/api/auth/identities") ->
-        IdentityHttp.RouteContract.dispatch handlers request ctx
-    | POST path when isMutation path ->
-        Some (guestBoundedPost deps.RequireGuest identityBodyCap (fun r -> IdentityHttp.RouteContract.dispatch handlers r ctx) request)
-    | _ -> None
+    IdentityHttp.RouteContract.dispatch (IdentityHttp.Composition.bind (Server.Handlers.writeDeps env)) request ctx

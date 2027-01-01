@@ -47,6 +47,8 @@ let generateRouteContractFs (ns: string) (endpoints: ParsedEndpoint list) : stri
     emit ""
     emit "// The decoded-argument delegates for each endpoint, bound by Composition.bind over the"
     emit "// module's Services. No Server.Env dependency: the host supplies behaviour via Services."
+    emit "// A POST that carries a body is a Hedge.Access.Bound: its handler together with who may"
+    emit "// send that body and how large it may be. Dispatch asks that first and reads the body after."
     emit "type Handlers = {"
     // An API-less module (admin+cron only, e.g. alerts) has no endpoints. F# has no empty record,
     // so emit a single unit placeholder; dispatch's `| _ -> None` below already covers it.
@@ -63,7 +65,7 @@ let generateRouteContractFs (ns: string) (endpoints: ParsedEndpoint list) : stri
             | EGetBy -> sprintf "string -> %s" resp
             | EGetQuery -> sprintf "%s -> %s" (apiTypeRef true ep "Query") resp
             | EGetByQuery -> sprintf "string -> %s -> %s" (apiTypeRef true ep "Query") resp
-            | EPost -> sprintf "%s -> WorkerRequest -> ExecutionContext -> %s" (apiTypeRef true ep "Request") resp
+            | EPost -> sprintf "Hedge.Access.Bound<%s>" (apiTypeRef true ep "Request")
             // Parameterless POST: like a context-carrying GET (unit + request/ctx via resp), no Request arg.
             | EPostEmpty -> sprintf "unit -> %s" resp
         emit (sprintf "    %s: %s" name sigStr)
@@ -108,13 +110,7 @@ let generateRouteContractFs (ns: string) (endpoints: ParsedEndpoint list) : stri
         let name = toCamelCase ep.ModuleName
         let decoderName = genName ep.NamePrefix ep.ModuleName + "Req"
         emit (sprintf "    | POST path when matchPath \"%s\" path = Some (Exact \"%s\") ->" ep.Path ep.Path)
-        emit "        Some (promise {"
-        emit "            let! bodyText = request.text()"
-        emit (sprintf "            match Decode.fromString Decode.%s bodyText with" decoderName)
-        emit "            | Error err -> return badRequest err"
-        emit "            | Ok req ->"
-        emit (sprintf "                return! handlers.%s req request ctx" name)
-        emit "        })"
+        emit (sprintf "        Some (Hedge.Access.run (Decode.fromString Decode.%s) handlers.%s request ctx)" decoderName name)
         emit ""
 
     // Parameterless POST: match the verb, but (like GET) read no body — dispatch straight to the handler.
@@ -196,13 +192,9 @@ let generateRoutesFs (extraCodecOpens: string list) (ownedModuleNamespaces: stri
             let handlerName = toCamelCase ep.ModuleName
             let decoderName = genName ep.NamePrefix ep.ModuleName + "Req"
             emit (sprintf "    | POST path when matchPath \"%s\" path = Some (Exact \"%s\") ->" ep.Path ep.Path)
-            emit "        Some (promise {"
-            emit "            let! bodyText = request.text()"
-            emit (sprintf "            match Decode.fromString Decode.%s bodyText with" decoderName)
-            emit "            | Error err -> return badRequest err"
-            emit "            | Ok req ->"
-            emit (sprintf "                return! %s.%s req request env ctx" ep.HandlerNs handlerName)
-            emit "        })"
+            // The handler is a Hedge.Access.Bound made from `env`: who may send the body and how
+            // large it may be are asked before any of it is read.
+            emit (sprintf "        Some (Hedge.Access.run (Decode.fromString Decode.%s) (%s.%s env) request ctx)" decoderName ep.HandlerNs handlerName)
             emit ""
 
         // Parameterless POST: POST verb, no body read — dispatch straight through like GET (env-shaped

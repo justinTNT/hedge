@@ -9,9 +9,11 @@ open Calendar.Codecs
 
 // The decoded-argument delegates for each endpoint, bound by Composition.bind over the
 // module's Services. No Server.Env dependency: the host supplies behaviour via Services.
+// A POST that carries a body is a Hedge.Access.Bound: its handler together with who may
+// send that body and how large it may be. Dispatch asks that first and reads the body after.
 type Handlers = {
-    deleteEntry: Calendar.Api.DeleteEntry.Request -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
-    saveEntry: Calendar.Api.SaveEntry.Request -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
+    deleteEntry: Hedge.Access.Bound<Calendar.Api.DeleteEntry.Request>
+    saveEntry: Hedge.Access.Bound<Calendar.Api.SaveEntry.Request>
     getEntries: Calendar.Api.GetEntries.Query -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
 }
 
@@ -24,21 +26,9 @@ let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContex
         Some (handlers.getEntries query request ctx)
 
     | POST path when matchPath "/api/calendar/entry/delete" path = Some (Exact "/api/calendar/entry/delete") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.calendarDeleteEntryReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! handlers.deleteEntry req request ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.calendarDeleteEntryReq) handlers.deleteEntry request ctx)
 
     | POST path when matchPath "/api/calendar/entry" path = Some (Exact "/api/calendar/entry") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.calendarSaveEntryReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! handlers.saveEntry req request ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.calendarSaveEntryReq) handlers.saveEntry request ctx)
 
     | _ -> None

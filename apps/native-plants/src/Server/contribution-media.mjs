@@ -88,11 +88,6 @@ async function boundedJsonText(request) {
   return new Blob(chunks).text();
 }
 
-export async function boundedJsonRequest(request) {
-  const text = await boundedJsonText(request);
-  return new Request(request.url, {method: request.method, headers: request.headers, body: text});
-}
-
 export async function readJson(request) {
   const text = await boundedJsonText(request);
   try {

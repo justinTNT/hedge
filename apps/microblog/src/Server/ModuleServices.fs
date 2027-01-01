@@ -50,60 +50,35 @@ let blog (env: Env) (request: WorkerRequest) : Blog.Services.Services =
 let dispatch (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
     Server.Routes.dispatch (Blog.Composition.bind (blog env request)) request ctx
 
-/// The identity lifecycle paths this module owns and dispatches through the composed IdentityHttp
-/// RouteContract. The framework-owned /api/auth/{me,providers,email*,login,callback,logout} are NOT here
-/// and fall through untouched — identityHttp must never read or decode their bodies.
-let private identityMutationPaths = [ "/api/auth/activate"; "/api/auth/revert"; "/api/auth/disconnect" ]
-let [<Literal>] private identityBodyCap = 24000
-
-/// Identity lifecycle HTTP dispatch (/api/auth/{identities,disconnect,revert,activate}) via the composed
-/// IdentityHttp module's generated RouteContract — the typed replacement for the host's hand-written route
-/// arms + body-reading wrappers. Returns None for every other path so the framework auth routes fall
-/// through.
-///
-/// Preflight before the generated dispatch (refactor plan §2.5): each mutation POST resolves the
-/// guest-write authorizer FIRST — a present-but-invalid bearer fails closed with no cookie fallback — so an
-/// unauthenticated mutation is denied before any body is consumed. The body is then bounded to 24,000 bytes,
-/// read once from the raw stream (so a chunked body with no Content-Length is still capped: 413 on excess),
-/// and the bounded bytes are reconstructed into the request handed to the generated dispatch, which
-/// JSON-decodes (400 on malformed) and calls the typed handler. The handler re-resolves the guest
-/// request-locally (the authoritative check) and performs ownership checks before mutating. GET identities
-/// carries no body and dispatches directly.
+/// Identity lifecycle HTTP (/api/auth/{identities,disconnect,revert,activate}), through the composed
+/// IdentityHttp module's generated routes. Who may call each write, and how much they may send, is said
+/// where the module binds its handlers (IdentityHttp.Composition), so nothing is guarded here. Every
+/// other path is None: the framework's own /api/auth routes fall through untouched.
 let identityHttp (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
-    let deps = Server.Handlers.writeDeps env
-    let handlers = IdentityHttp.Composition.bind deps
-    let isMutation p = identityMutationPaths |> List.exists (fun pat -> matchPath pat p = Some (Exact pat))
-    match parseRoute request with
-    | GET path when matchPath "/api/auth/identities" path = Some (Exact "/api/auth/identities") ->
-        IdentityHttp.RouteContract.dispatch handlers request ctx
-    | POST path when isMutation path ->
-        Some (guestBoundedPost deps.RequireGuest identityBodyCap (fun r -> IdentityHttp.RouteContract.dispatch handlers r ctx) request)
-    | _ -> None
+    IdentityHttp.RouteContract.dispatch (IdentityHttp.Composition.bind (Server.Handlers.writeDeps env)) request ctx
 
+/// The most a code exchange may carry: a one-time code and its verifier.
 let [<Literal>] private mobileBodyCap = 24000
 
-/// Mobile bearer-session HTTP dispatch (/api/mobile/{bootstrap,me,exchange,signout}) via the composed
-/// MobileHttp module's generated RouteContract — the typed replacement for the host's hand-wired route arms.
-/// The browser-OAuth /api/mobile/return redirect and the /api/mobile/blobs multipart upload stay hand-wired
-/// in Worker.fs. Returns None for every other path. The handler bodies are app-owned (Server.Handlers.mobile*
-/// close over Server.GuestConfig / Server.AttributionPolicy / Identity.Mobile), so the generated Handlers
-/// record is bound inline here rather than by a module-side Composition.
+/// Mobile bearer-session HTTP (/api/mobile/{bootstrap,me,exchange,signout}) through the composed
+/// MobileHttp module's generated routes. The browser-OAuth /api/mobile/return redirect and the
+/// /api/mobile/blobs multipart upload stay hand-wired in Worker.fs. Every other path is None. The handler
+/// bodies are this app's (Server.Handlers.mobile* close over Server.GuestConfig / Server.AttributionPolicy /
+/// Identity.Mobile), so the generated Handlers record is bound here rather than by a module-side Composition.
 ///
-/// bootstrap + signout are PostEmpty and me is GET — the generated dispatch reads NO body for them, so they
-/// dispatch directly (an unread body is never buffered → no cap needed). Only exchange is a JSON-body POST:
-/// bound it to 24,000 bytes (413 on excess), rebuild, then dispatch (400 on malformed). Per plan §2.5,
-/// exchange is NOT guest-pre-authenticated — authentication is the one-time code + PKCE proof the handler
-/// performs AFTER decode; the optional old bearer only identifies anonymous content to merge.
+/// bootstrap and signout carry no body and me is a GET, so nothing is read for them. exchange carries one:
+/// anyone may send it, up to `mobileBodyCap`, because what proves the caller is in the body itself (the
+/// one-time code and its PKCE verifier), which the handler checks once it is decoded. The old bearer, if
+/// sent, only names the anonymous content to merge.
 let mobileHttp (env: Env) (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> option =
     let handlers : MobileHttp.RouteContract.Handlers =
         { bootstrap = fun () _req _ctx -> Server.Handlers.mobileBootstrap env
           me = fun () req _ctx -> Server.Handlers.mobileMe req env
-          exchange = fun r req _ctx -> Server.Handlers.mobileExchange r.code r.verifier req env
+          exchange =
+            Hedge.Access.bind Hedge.Access.anyone mobileBodyCap (fun () r req _ctx ->
+                Server.Handlers.mobileExchange r.code r.verifier req env)
           signout = fun () req _ctx -> Server.Handlers.mobileSignout req env }
-    match parseRoute request with
-    | POST path when matchPath "/api/mobile/exchange" path = Some (Exact "/api/mobile/exchange") ->
-        Some (boundedPost mobileBodyCap (fun r -> MobileHttp.RouteContract.dispatch handlers r ctx) request)
-    | _ -> MobileHttp.RouteContract.dispatch handlers request ctx
+    MobileHttp.RouteContract.dispatch handlers request ctx
 
 /// No cron on the default microblog tenants (idealist runs the alerts cron — see the .idealist variant).
 let scheduled : (ScheduledController -> obj -> ExecutionContext -> JS.Promise<unit>) option = None

@@ -9,9 +9,11 @@ open Articles.Codecs
 
 // The decoded-argument delegates for each endpoint, bound by Composition.bind over the
 // module's Services. No Server.Env dependency: the host supplies behaviour via Services.
+// A POST that carries a body is a Hedge.Access.Bound: its handler together with who may
+// send that body and how large it may be. Dispatch asks that first and reads the body after.
 type Handlers = {
     getPost: string -> JS.Promise<WorkerResponse>
-    submitComment: Articles.Api.SubmitComment.Request -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
+    submitComment: Hedge.Access.Bound<Articles.Api.SubmitComment.Request>
     getFeed: Articles.Api.GetFeed.Query -> JS.Promise<WorkerResponse>
 }
 
@@ -30,12 +32,6 @@ let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContex
         None
 
     | POST path when matchPath "/api/articles/comment" path = Some (Exact "/api/articles/comment") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.articlesSubmitCommentReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! handlers.submitComment req request ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.articlesSubmitCommentReq) handlers.submitComment request ctx)
 
     | _ -> None

@@ -426,111 +426,111 @@ let private orNull (value: int option) : obj =
 /// POST /api/import/election — replace one general election and everything under it with the rows
 /// given. For whoever holds the admin key. The whole replacement is one batch: it happens or it
 /// does not.
-let importElection (body: ImportElection.Request) (request: WorkerRequest) (env: Env) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
+let private importElectionOf (body: ImportElection.Request) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
-        if not (Server.Access.holdsAdminKey request env) then
-            return unauthorized ()
-        else
-            let db = env.DB
-            let j = body.Jurisdiction
-            let e = body.Election
-            let candidates =
-                body.Contests
-                |> List.collect (fun contest ->
-                    contest.Candidates
-                    |> List.mapi (fun index c ->
-                        [| box c.Id; box contest.Id; box c.Name; box c.Party; box c.Key; box c.Votes; box c.Share
-                           box c.Swing; box c.Elected; orNull c.FinalVotes; box c.FinalShare; box index |]))
-            let statements =
-                [ yield! Sql.clearElection |> List.map (fun sql -> bind (db.prepare sql) [| box e.Id |])
-                  yield bind (db.prepare Sql.putJurisdiction)
-                            [| box j.Id; box j.Name; box j.Level; box j.Region; box j.Chamber; box j.HeadTitle; box j.SortOrder |]
-                  yield! inserts db "elections"
-                            [ "id"; "jurisdiction_id"; "held_on"; "seats"; "government"; "government_key"; "status"; "head"
-                              "summary"; "two_party_preferred"; "next_due"; "source_url"; "boundaries"; "stage" ]
-                            [ [| box e.Id; box j.Id; box e.HeldOn; box e.Seats; box e.Government; box e.GovernmentKey
-                                 box e.Status; box e.Head; box e.Summary; box e.TwoPartyPreferred; box e.NextDue
-                                 box e.SourceUrl; box e.Boundaries
-                                 box (if e.Stage = "nominations" then "nominations" else "final") |] ]
-                  yield! inserts db "party_results"
-                            [ "id"; "election_id"; "party"; "party_key"; "seats"; "seats_now"; "vote_share"; "note"; "sort_order" ]
-                            (body.Parties |> List.mapi (fun index p ->
-                                [| box p.Id; box e.Id; box p.Party; box p.Key; box p.Seats; box p.SeatsNow
-                                   box p.VoteShare; box p.Note; box index |]))
-                  yield! inserts db "contests"
-                            [ "id"; "election_id"; "electorate"; "slug"; "held_on"; "kind"; "cause"; "replaces"; "seats"
-                              "enrolled"; "formal"; "informal"; "turnout"; "quota"; "outcome"; "swing"; "final_count"; "source_url" ]
-                            (body.Contests |> List.map (fun c ->
-                                [| box c.Id; box e.Id; box c.Electorate; box c.Slug; box c.HeldOn; box c.Kind; box c.Cause
-                                   box c.Replaces; box c.Seats; orNull c.Enrolled; orNull c.Formal; orNull c.Informal
-                                   orNull c.Turnout; orNull c.Quota; box c.Outcome; box c.Swing; box c.FinalCount; box c.SourceUrl |]))
-                  yield! inserts db "candidates"
-                            [ "id"; "contest_id"; "name"; "party"; "party_key"; "votes"; "share"; "swing"; "elected"
-                              "final_votes"; "final_share"; "sort_order" ]
-                            candidates
-                  yield! inserts db "seat_results"
-                            [ "id"; "election_id"; "contest_id"; "electorate"; "member"; "party"; "party_key"; "margin"
-                              "against"; "sort_order" ]
-                            (body.Seats |> List.mapi (fun index seat ->
-                                [| box seat.Id; box e.Id; box seat.Contest; box seat.Electorate; box seat.Member
-                                   box seat.Party; box seat.Key; box seat.Margin; box seat.Against; box index |])) ]
-            let! _ = db.batch (List.toArray statements)
-            let resp : ImportElection.Response =
-                { Election = e.Id
-                  Contests = body.Contests.Length
-                  Candidates = candidates.Length
-                  Seats = body.Seats.Length }
-            return okJson (encode resp |> Encode.toString 0)
+        let db = env.DB
+        let j = body.Jurisdiction
+        let e = body.Election
+        let candidates =
+            body.Contests
+            |> List.collect (fun contest ->
+                contest.Candidates
+                |> List.mapi (fun index c ->
+                    [| box c.Id; box contest.Id; box c.Name; box c.Party; box c.Key; box c.Votes; box c.Share
+                       box c.Swing; box c.Elected; orNull c.FinalVotes; box c.FinalShare; box index |]))
+        let statements =
+            [ yield! Sql.clearElection |> List.map (fun sql -> bind (db.prepare sql) [| box e.Id |])
+              yield bind (db.prepare Sql.putJurisdiction)
+                        [| box j.Id; box j.Name; box j.Level; box j.Region; box j.Chamber; box j.HeadTitle; box j.SortOrder |]
+              yield! inserts db "elections"
+                        [ "id"; "jurisdiction_id"; "held_on"; "seats"; "government"; "government_key"; "status"; "head"
+                          "summary"; "two_party_preferred"; "next_due"; "source_url"; "boundaries"; "stage" ]
+                        [ [| box e.Id; box j.Id; box e.HeldOn; box e.Seats; box e.Government; box e.GovernmentKey
+                             box e.Status; box e.Head; box e.Summary; box e.TwoPartyPreferred; box e.NextDue
+                             box e.SourceUrl; box e.Boundaries
+                             box (if e.Stage = "nominations" then "nominations" else "final") |] ]
+              yield! inserts db "party_results"
+                        [ "id"; "election_id"; "party"; "party_key"; "seats"; "seats_now"; "vote_share"; "note"; "sort_order" ]
+                        (body.Parties |> List.mapi (fun index p ->
+                            [| box p.Id; box e.Id; box p.Party; box p.Key; box p.Seats; box p.SeatsNow
+                               box p.VoteShare; box p.Note; box index |]))
+              yield! inserts db "contests"
+                        [ "id"; "election_id"; "electorate"; "slug"; "held_on"; "kind"; "cause"; "replaces"; "seats"
+                          "enrolled"; "formal"; "informal"; "turnout"; "quota"; "outcome"; "swing"; "final_count"; "source_url" ]
+                        (body.Contests |> List.map (fun c ->
+                            [| box c.Id; box e.Id; box c.Electorate; box c.Slug; box c.HeldOn; box c.Kind; box c.Cause
+                               box c.Replaces; box c.Seats; orNull c.Enrolled; orNull c.Formal; orNull c.Informal
+                               orNull c.Turnout; orNull c.Quota; box c.Outcome; box c.Swing; box c.FinalCount; box c.SourceUrl |]))
+              yield! inserts db "candidates"
+                        [ "id"; "contest_id"; "name"; "party"; "party_key"; "votes"; "share"; "swing"; "elected"
+                          "final_votes"; "final_share"; "sort_order" ]
+                        candidates
+              yield! inserts db "seat_results"
+                        [ "id"; "election_id"; "contest_id"; "electorate"; "member"; "party"; "party_key"; "margin"
+                          "against"; "sort_order" ]
+                        (body.Seats |> List.mapi (fun index seat ->
+                            [| box seat.Id; box e.Id; box seat.Contest; box seat.Electorate; box seat.Member
+                               box seat.Party; box seat.Key; box seat.Margin; box seat.Against; box index |])) ]
+        let! _ = db.batch (List.toArray statements)
+        let resp : ImportElection.Response =
+            { Election = e.Id
+              Contests = body.Contests.Length
+              Candidates = candidates.Length
+              Seats = body.Seats.Length }
+        return okJson (encode resp |> Encode.toString 0)
     }
 
 /// POST /api/import/withdraw — take one general election, and everything under it, off the site.
 /// For whoever holds the admin key. Refused where it would leave the election's jurisdiction with
 /// no result at all: the site has a parliament for each of the nine.
-let withdrawElection (body: WithdrawElection.Request) (request: WorkerRequest) (env: Env) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
+let private withdrawElectionOf (body: WithdrawElection.Request) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
-        if not (Server.Access.holdsAdminKey request env) then
-            return unauthorized ()
+        let db = env.DB
+        let! held = (bind (db.prepare Sql.holding) [| box body.Election |]).all()
+        let gone (contests: int) =
+            let resp : WithdrawElection.Response = { Election = body.Election; Contests = contests }
+            okJson (encode resp |> Encode.toString 0)
+        if held.results.Length = 0 then
+            return gone 0
         else
-            let db = env.DB
-            let! held = (bind (db.prepare Sql.holding) [| box body.Election |]).all()
-            let gone (contests: int) =
-                let resp : WithdrawElection.Response = { Election = body.Election; Contests = contests }
-                okJson (encode resp |> Encode.toString 0)
-            if held.results.Length = 0 then
-                return gone 0
+            let row = held.results.[0]
+            if stageOf row = "final" && rowInt row "others" = 0 then
+                return badRequest "it is the only result the site holds for its jurisdiction"
             else
-                let row = held.results.[0]
-                if stageOf row = "final" && rowInt row "others" = 0 then
-                    return badRequest "it is the only result the site holds for its jurisdiction"
-                else
-                    let! _ = db.batch (Sql.clearElection |> List.map (fun sql -> bind (db.prepare sql) [| box body.Election |]) |> List.toArray)
-                    return gone (rowInt row "contests")
+                let! _ = db.batch (Sql.clearElection |> List.map (fun sql -> bind (db.prepare sql) [| box body.Election |]) |> List.toArray)
+                return gone (rowInt row "contests")
     }
 
 /// POST /api/import/portraits — replace the portraits an earlier import wrote for one jurisdiction
 /// with those given. One the admin made or changed stays, and none is brought for its member. For
 /// whoever holds the admin key; one batch, as an election's import is.
-let importPortraits (body: ImportPortraits.Request) (request: WorkerRequest) (env: Env) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
+let private importPortraitsOf (body: ImportPortraits.Request) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
-        if not (Server.Access.holdsAdminKey request env) then
-            return unauthorized ()
-        else
-            let db = env.DB
-            let statements =
-                [ yield bind (db.prepare Sql.clearPortraits) [| box body.Jurisdiction |]
-                  // created_at 0: not the admin's. A member who has one of the admin's is passed over.
-                  yield! insertsUnlessHeld db "portraits"
-                            [ "id"; "jurisdiction_id"; "electorate"; "member"; "thumb"; "image"; "credit"; "licence"
-                              "licence_url"; "publisher"; "source_url"; "created_at" ]
-                            (body.Portraits |> List.map (fun p ->
-                                [| box p.Id; box body.Jurisdiction; box p.Electorate; box p.Member; box p.Thumb
-                                   box p.Image; box p.Credit; box p.Licence; box p.LicenceUrl; box p.Publisher
-                                   box p.SourceUrl; box 0 |])) ]
-            let! _ = db.batch (List.toArray statements)
-            let! kept = (bind (db.prepare Sql.keptPortraits) [| box body.Jurisdiction |]).all()
-            let resp : ImportPortraits.Response =
-                { Jurisdiction = body.Jurisdiction
-                  Portraits = body.Portraits.Length
-                  Kept = if kept.results.Length > 0 then rowInt kept.results.[0] "kept" else 0 }
-            return okJson (encode resp |> Encode.toString 0)
+        let db = env.DB
+        let statements =
+            [ yield bind (db.prepare Sql.clearPortraits) [| box body.Jurisdiction |]
+              // created_at 0: not the admin's. A member who has one of the admin's is passed over.
+              yield! insertsUnlessHeld db "portraits"
+                        [ "id"; "jurisdiction_id"; "electorate"; "member"; "thumb"; "image"; "credit"; "licence"
+                          "licence_url"; "publisher"; "source_url"; "created_at" ]
+                        (body.Portraits |> List.map (fun p ->
+                            [| box p.Id; box body.Jurisdiction; box p.Electorate; box p.Member; box p.Thumb
+                               box p.Image; box p.Credit; box p.Licence; box p.LicenceUrl; box p.Publisher
+                               box p.SourceUrl; box 0 |])) ]
+        let! _ = db.batch (List.toArray statements)
+        let! kept = (bind (db.prepare Sql.keptPortraits) [| box body.Jurisdiction |]).all()
+        let resp : ImportPortraits.Response =
+            { Jurisdiction = body.Jurisdiction
+              Portraits = body.Portraits.Length
+              Kept = if kept.results.Length > 0 then rowInt kept.results.[0] "kept" else 0 }
+        return okJson (encode resp |> Encode.toString 0)
     }
+
+// Each import as the generated routes take it: bound from `env` under the one rule and the one
+// limit every import has (Server.Access). The admin key is asked for before any of the body is
+// read, so by the time one of the functions above runs, the caller holds it.
+let private import (env: Env) handle =
+    Hedge.Access.bind (Server.Access.keyHolder env) Server.Access.importBytes (fun () body _request _ctx -> handle body env)
+let importElection (env: Env) : Hedge.Access.Bound<ImportElection.Request> = import env importElectionOf
+let withdrawElection (env: Env) : Hedge.Access.Bound<WithdrawElection.Request> = import env withdrawElectionOf
+let importPortraits (env: Env) : Hedge.Access.Bound<ImportPortraits.Request> = import env importPortraitsOf

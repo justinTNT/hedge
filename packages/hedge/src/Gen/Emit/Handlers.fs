@@ -54,12 +54,15 @@ let generateHandlersFs (endpoints: ParsedEndpoint list) : string =
             emit "    }"
             emit ""
         | EPost ->
-            emit (sprintf "let %s (req: %s.Request) (request: WorkerRequest)" handlerName ep.ModuleName)
-            emit "    (env: Env) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> ="
-            emit "    promise {"
-            emit "        // TODO: implement"
-            emit "        return notFound ()"
-            emit "    }"
+            // A POST says here who may call it and how large a body they may send. The stub starts
+            // shut: the site's owner, 64 kB. See Hedge.Access for the other rules (anyone, guest, role).
+            emit (sprintf "let %s (env: Env) : Hedge.Access.Bound<%s.Request> =" handlerName ep.ModuleName)
+            emit "    Hedge.Access.bind (Hedge.Access.owner (Hedge.Access.holdsKey env.ADMIN_KEY)) 64000"
+            emit (sprintf "        (fun () (req: %s.Request) (request: WorkerRequest) (ctx: ExecutionContext) ->" ep.ModuleName)
+            emit "            promise {"
+            emit "                // TODO: implement"
+            emit "                return notFound ()"
+            emit "            })"
             emit ""
         | EPostEmpty ->
             // Parameterless POST: no request DTO — env-shaped like GET (+ request/ctx when RequestContext).

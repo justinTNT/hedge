@@ -9,9 +9,11 @@ open MobileHttp.Codecs
 
 // The decoded-argument delegates for each endpoint, bound by Composition.bind over the
 // module's Services. No Server.Env dependency: the host supplies behaviour via Services.
+// A POST that carries a body is a Hedge.Access.Bound: its handler together with who may
+// send that body and how large it may be. Dispatch asks that first and reads the body after.
 type Handlers = {
     signout: unit -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
-    exchange: MobileHttp.Api.Exchange.Request -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
+    exchange: Hedge.Access.Bound<MobileHttp.Api.Exchange.Request>
     me: unit -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
     bootstrap: unit -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
 }
@@ -24,13 +26,7 @@ let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContex
         Some (handlers.me () request ctx)
 
     | POST path when matchPath "/api/mobile/exchange" path = Some (Exact "/api/mobile/exchange") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.mobileHttpExchangeReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! handlers.exchange req request ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.mobileHttpExchangeReq) handlers.exchange request ctx)
 
     | POST path when matchPath "/api/mobile/signout" path = Some (Exact "/api/mobile/signout") ->
         Some (handlers.signout () request ctx)

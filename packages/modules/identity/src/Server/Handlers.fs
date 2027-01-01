@@ -177,15 +177,11 @@ let onOAuthComplete (deps: OAuthDeps) (db: D1Database) (blobs: R2Bucket) (guestI
 /// Switch the guest's active identity, optionally bringing attributed content along. Serves both
 /// Switch the active identity from an ALREADY-DECODED (identityId, merge) — bound by the generated
 /// IdentityHttp dispatch (IdentityHttp.Composition) for both /api/auth/activate (claim) and
-/// /api/auth/revert (switch); the policy is identical. Auth + ownership + optional merge-reassign +
-/// setActive + renewal-cookie response are unchanged from the pre-module hand-written handlers.
-let switchDecoded (deps: WriteDeps) (request: WorkerRequest) (identityId: string) (merge: bool) : JS.Promise<WorkerResponse> =
+/// /api/auth/revert (switch); the policy is identical. `guest` is the accepted guest the binding's
+/// rule admitted (Hedge.Access.guest): this checks the identity is theirs, reassigns on a merge, and
+/// sets it active. The binding's runner sends any renewed session back with the answer.
+let switchDecoded (deps: WriteDeps) (guest: Authorized) (identityId: string) (merge: bool) : JS.Promise<WorkerResponse> =
     promise {
-        // Identity mutation is a WRITE: require an accepted signed guest, never create one.
-        let! authz = deps.RequireGuest request
-        match authz with
-        | Rejected -> return unauthorized ()
-        | Accepted guest ->
         let now = epochNow ()
 
         let! owned = Identity.Server.belongsToGuest deps.DB identityId guest.GuestId
@@ -201,9 +197,7 @@ let switchDecoded (deps: WriteDeps) (request: WorkerRequest) (identityId: string
             | _ -> ()
 
         do! Identity.Server.setActive deps.DB identityId now
-        match guest.Replacement with
-        | Some c -> return okJsonWithCookie """{"ok":true}""" c
-        | None -> return okJson """{"ok":true}"""
+        return okJson """{"ok":true}"""
     }
 
 /// Abandon a credentialed identity: it's parked on a fresh, cookieless guest with its comments still
@@ -215,14 +209,10 @@ let switchDecoded (deps: WriteDeps) (request: WorkerRequest) (identityId: string
 /// before ever commenting.
 /// Abandon an identity from ALREADY-DECODED (identityId, fallbackName) — bound by the generated IdentityHttp
 /// dispatch (IdentityHttp.Composition). `fallbackName` is the already-defaulted display name for a freshly
-/// created anonymous identity ("Anonymous" when absent).
-let disconnectDecoded (deps: WriteDeps) (request: WorkerRequest) (identityId: string) (fallbackName: string) : JS.Promise<WorkerResponse> =
+/// created anonymous identity ("Anonymous" when absent). `guest` is the accepted guest the binding's
+/// rule admitted.
+let disconnectDecoded (deps: WriteDeps) (guest: Authorized) (identityId: string) (fallbackName: string) : JS.Promise<WorkerResponse> =
     promise {
-        // Identity mutation is a WRITE: require an accepted signed guest, never create one.
-        let! authz = deps.RequireGuest request
-        match authz with
-        | Rejected -> return unauthorized ()
-        | Accepted guest ->
         let now = epochNow ()
 
         let! all = Identity.Server.listFor deps.DB guest.GuestId
@@ -259,9 +249,7 @@ let disconnectDecoded (deps: WriteDeps) (request: WorkerRequest) (identityId: st
         if wasActive then
             do! Identity.Server.setActive deps.DB anonId now
 
-        match guest.Replacement with
-        | Some c -> return okJsonWithCookie """{"ok":true}""" c
-        | None -> return okJson """{"ok":true}"""
+        return okJson """{"ok":true}"""
     }
 
 /// Identity-list projection: the guest's identities as the declared IdentityHttp response DTO, encoded

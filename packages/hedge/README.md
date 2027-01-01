@@ -23,11 +23,32 @@ them. Shared nested DTOs can be referenced by those records. Use lists for
 collection DTOs supported by the codec. No authentication policy is inferred
 from `requestContext`; the handler/host must enforce it.
 
-Generated POST routing decodes `request.text()`. For private or size-sensitive
-APIs, the host must authorize and bound the untrusted stream before handing it
-to generated routing. Native Plants demonstrates this with its app-specific
-24,000-byte preflight and bounded reconstructed request. Do not clone an
-unbounded stream, or treat DTO validation as a streaming request limit.
+A POST that carries a body says who may send it, and how much, where its
+handler is bound: `Hedge.Access.bind rule maxBytes handle`. A module does this
+in its `Composition`; a one-off app in `Server.Handlers`, as a value made from
+`env` (`let createPost (env: Env) : Hedge.Access.Bound<CreatePost.Request>`).
+Generated routing takes nothing else for such an endpoint, so every one is
+answered in the same order:
+
+1. the rule is asked of the request alone (its headers, its cookie): a caller
+   it refuses gets a 401 or 403 before any of the body is read;
+2. the body is read up to `maxBytes`: more is a 413;
+3. the body is decoded: one that does not decode is a 400;
+4. the rule is asked once more, because the sender decides how long a body
+   takes to arrive: a caller who lost the right meanwhile is refused;
+5. the handler runs, and is handed whoever the rule admitted.
+
+A session the rule renewed goes back with every answer from step 2 on. A rule
+is asked twice of a request that is acted on, so it only looks: it reads the
+request and the database, and changes nothing.
+`Access.anyone`, `Access.guest`, `Access.role` and `Access.owner` are given. A
+rule is a function of the request, so a module or app writes its own where it
+needs one (Calendar: someone signed in; Alerts: a curator, as its host
+defines one). No host keeps a list of paths to guard, and DTO validation is
+not a size limit: the limit is the binding's.
+
+This covers a POST with a body. A private GET is still its handler's to
+refuse, and a hand-written route (the admin, blobs, uploads) guards itself.
 
 ## Browser transports and session coordination
 

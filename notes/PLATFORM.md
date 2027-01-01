@@ -128,8 +128,9 @@ supplies the identity that owns a personal entry.
 In `owner-only`, Hedge closes `/api/auth/*` and `/api/blobs/guest`.
 You still own your content routes. Calendar checks
 `env.Instance.Admission = Some Hedge.Manifest.OwnerOnly` to use
-`Content.Server.Viewer.guestOnly` on reads and reject personal writes
-before guest lookup. It skips identity commands and the badge when
+`Content.Server.Viewer.guestOnly`. With that viewer nobody is signed in, so
+the module's own rule for a write (`Calendar.Composition`) answers 401
+before it reads a body. It skips identity commands and the badge when
 `Hedge.Tenant.ownerOnly` is true. Public events remain visible.
 
 For guest images that depend on a feature, leave the automatic

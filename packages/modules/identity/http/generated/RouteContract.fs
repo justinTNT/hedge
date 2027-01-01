@@ -9,11 +9,13 @@ open IdentityHttp.Codecs
 
 // The decoded-argument delegates for each endpoint, bound by Composition.bind over the
 // module's Services. No Server.Env dependency: the host supplies behaviour via Services.
+// A POST that carries a body is a Hedge.Access.Bound: its handler together with who may
+// send that body and how large it may be. Dispatch asks that first and reads the body after.
 type Handlers = {
     getIdentities: unit -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
-    disconnect: IdentityHttp.Api.Disconnect.Request -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
-    revert: IdentityHttp.Api.Revert.Request -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
-    activate: IdentityHttp.Api.Activate.Request -> WorkerRequest -> ExecutionContext -> JS.Promise<WorkerResponse>
+    disconnect: Hedge.Access.Bound<IdentityHttp.Api.Disconnect.Request>
+    revert: Hedge.Access.Bound<IdentityHttp.Api.Revert.Request>
+    activate: Hedge.Access.Bound<IdentityHttp.Api.Activate.Request>
 }
 
 let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContext)
@@ -24,30 +26,12 @@ let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContex
         Some (handlers.getIdentities () request ctx)
 
     | POST path when matchPath "/api/auth/disconnect" path = Some (Exact "/api/auth/disconnect") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.identityHttpDisconnectReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! handlers.disconnect req request ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.identityHttpDisconnectReq) handlers.disconnect request ctx)
 
     | POST path when matchPath "/api/auth/revert" path = Some (Exact "/api/auth/revert") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.identityHttpRevertReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! handlers.revert req request ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.identityHttpRevertReq) handlers.revert request ctx)
 
     | POST path when matchPath "/api/auth/activate" path = Some (Exact "/api/auth/activate") ->
-        Some (promise {
-            let! bodyText = request.text()
-            match Decode.fromString Decode.identityHttpActivateReq bodyText with
-            | Error err -> return badRequest err
-            | Ok req ->
-                return! handlers.activate req request ctx
-        })
+        Some (Hedge.Access.run (Decode.fromString Decode.identityHttpActivateReq) handlers.activate request ctx)
 
     | _ -> None
