@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    CP-A reordered-completion fixtures (see Program.fs). Composes BOTH content modules'
-    CLIENT layers exactly as an app does — the shared host client infra, each module's
+    CP-A reordered-completion fixtures (see Program.fs). Composes the content modules'
+    CLIENT layers (Articles, Blog, Calendar) exactly as an app does — the shared host client infra, each module's
     generated codecs/ClientGen, then the module .client.props — and drives their real
     `update` functions with reordered / stale / late completions. Fable-compiled + run
     under node (via ../../test.sh Step 1j), so it exercises the actual message handling,
@@ -18,10 +18,12 @@
          3): Hedge.Client, RichText, ContentHostContext, ContentClient — see the ProjectReferences below. -->
     <Compile Include="../../packages/modules/articles/generated/Codecs.fs" />
     <Compile Include="../../packages/modules/blog/generated/Codecs.fs" />
+    <Compile Include="../../packages/modules/calendar/generated/Codecs.fs" />
   </ItemGroup>
   <!-- The module client components (own their file lists) — the code under test. -->
   <Import Project="../../packages/modules/articles/articles.client.props" />
   <Import Project="../../packages/modules/blog/blog.client.props" />
+  <Import Project="../../packages/modules/calendar/calendar.client.props" />
   <ItemGroup>
     <Compile Include="Program.fs" />
   </ItemGroup>
@@ -34,6 +36,7 @@
     <ProjectReference Include="../../packages/hedge/src/Hedge/Hedge.fsproj" />
     <ProjectReference Include="../../packages/modules/articles/src/Models/ArticlesModels.fsproj" />
     <ProjectReference Include="../../packages/modules/blog/src/Models/BlogModels.fsproj" />
+    <ProjectReference Include="../../packages/modules/calendar/src/Models/CalendarModels.fsproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Fable.Core" Version="4.3.0" />

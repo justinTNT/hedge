@@ -261,8 +261,8 @@ let private editorView (requestable: string list) (ed: EditorState) (dispatch: M
                 prop.className "editor-actions"
                 prop.children [
                     Html.button [
-                        prop.type' "submit"; prop.className "btn btn-primary"; prop.disabled ed.Saving
-                        prop.text (if ed.Saving then "Saving…" else "Save") ]
+                        prop.type' "submit"; prop.className "btn btn-primary"; prop.disabled ed.Sent.IsSome
+                        prop.text (if ed.Sent.IsSome then "Saving…" else "Save") ]
                     Html.button [
                         prop.type' "button"; prop.className "btn btn-ghost"; prop.text "Cancel"
                         prop.onClick (fun _ -> dispatch CancelEditor) ]
