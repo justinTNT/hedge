@@ -150,6 +150,19 @@ fi
 rm -rf "$RT_OUT"
 echo "--- SchemaCodec round-trip OK ---"
 
+# A field wrapper is classified twice: by the generator, from the type itself, and by the codec at
+# run time, from the type's name. Neither is a match the compiler can call incomplete, so a wrapper
+# added to Interface.fs and missed in one of them would compile. Every wrapper must be named in both.
+for w in $(sed -n '/^\/\/ -- Schema field types --/,/^\/\/ -- Attributes --/p' packages/hedge/src/Hedge/Interface.fs | sed -n 's/^type \([A-Za-z]*\).* = .* of .*/\1/p'); do
+    grep -q "Interface\.$w\"" packages/hedge/src/Hedge/Codec.fs \
+        || { echo "!!! FAIL: the codec (Hedge/Codec.fs) does not know the field wrapper $w"; exit 1; }
+    grep -Eq "typedefof<$w<_>>|typeof<$w>" packages/hedge/src/Gen/Model.fs \
+        || { echo "!!! FAIL: the generator (Gen/Model.fs) does not classify the field wrapper $w"; exit 1; }
+    wrappers="${wrappers:-} $w"
+done
+[ "$(echo ${wrappers:-} | wc -w | tr -d ' ')" -ge 11 ] || { echo "!!! FAIL: found fewer field wrappers in Interface.fs than there are (the section markers moved?)"; exit 1; }
+echo "--- every field wrapper is known to the generator and the codec ---"
+
 echo ""
 echo "=== Step 1e2: Signed guest-cookie envelope (crypto contract) ==="
 # The signed guest credential (Hedge.GuestCookie) is the security core of the
