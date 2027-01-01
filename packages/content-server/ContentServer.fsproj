@@ -2,7 +2,9 @@
   <!--
     The shared author-resolution contract (module Content.Server.Author) that content module handlers
     depend on instead of an app's Server.Env / Server.Identity. App-specific identity/attribution policy
-    stays in the host; this library carries only the contract. References Hedge for the runtime primitives.
+    stays in the host; this library carries only the contract. Beside it, Content.Server.Preview: how a
+    social-preview card is written into the page shell (which pages get one stays in the host).
+    References Hedge for the runtime primitives.
   -->
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
@@ -11,6 +13,7 @@
   <ItemGroup>
     <Compile Include="Author.fs" />
     <Compile Include="Viewer.fs" />
+    <Compile Include="Preview.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../hedge/src/Hedge/Hedge.fsproj" />
