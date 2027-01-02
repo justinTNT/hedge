@@ -30,15 +30,15 @@ let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContex
 
     | GET path ->
         match matchPath "/api/election/:id/party" path with
-        | Some (WithParam (_, id)) ->
+        | Some (WithParam (_, part)) ->
             let query = ({ Party = (let v = (getQueryParam request.url "party") in if isNull v then "" else v) } : Models.Api.GetParty.Query)
-            Some (handlers.getParty id query)
+            Some (withPathValue part (fun id -> handlers.getParty id query))
         | _ ->
         match matchPath "/api/electorate/:id" path with
-        | Some (WithParam (_, id)) -> Some (handlers.getElectorate id)
+        | Some (WithParam (_, part)) -> Some (withPathValue part (fun id -> handlers.getElectorate id))
         | _ ->
         match matchPath "/api/jurisdiction/:id" path with
-        | Some (WithParam (_, id)) -> Some (handlers.getJurisdiction id)
+        | Some (WithParam (_, part)) -> Some (withPathValue part (fun id -> handlers.getJurisdiction id))
         | _ ->
         None
 

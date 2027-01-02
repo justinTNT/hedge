@@ -66,7 +66,7 @@ let handleRequest (mounted: Set<string>) (request: WorkerRequest) (env: Env) : J
                     let title = rowStr row "title"
                     let description =
                         rowStrOpt row "extract"
-                        |> Option.map (Preview.plainText >> Preview.truncate 200)
+                        |> Option.map (PlainText.ofRichText >> Preview.truncate 200)
                         |> Option.defaultValue ""
                     let image = rowStrOpt row "image" |> Option.map (Preview.absoluteImage request.url)
                     let slug = rowStrOpt row "slug" |> Option.defaultValue (rowStr row "id")

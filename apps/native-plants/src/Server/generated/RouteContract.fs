@@ -57,10 +57,10 @@ let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContex
 
     | GET path ->
         match matchPath "/api/plants/v2/personal/:id" path with
-        | Some (WithParam (_, id)) -> Some (handlers.getPersonal id request ctx)
+        | Some (WithParam (_, part)) -> Some (withPathValue part (fun id -> handlers.getPersonal id request ctx))
         | _ ->
         match matchPath "/api/plants/plant/:id" path with
-        | Some (WithParam (_, id)) -> Some (handlers.getPlant id)
+        | Some (WithParam (_, part)) -> Some (withPathValue part (fun id -> handlers.getPlant id))
         | _ ->
         None
 

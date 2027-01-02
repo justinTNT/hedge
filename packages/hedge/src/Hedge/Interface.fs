@@ -11,6 +11,8 @@ module Hedge.Interface
 /// (Hamlet uses transparent type aliases; F# uses single-case DUs)
 
 // -- Schema field types --
+// A wrapper added here is classified in two places: Gen/Model.fs (what the generator makes of a field
+// of that type) and Hedge/Codec.fs (how its value crosses the wire). test.sh fails until both name it.
 
 /// Primary key. Wraps the ID type (usually string).
 type PrimaryKey<'a> = PrimaryKey of 'a

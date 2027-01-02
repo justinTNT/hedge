@@ -225,15 +225,9 @@ let getTags (services: Services) : JS.Promise<WorkerResponse> =
         return answer Encode.blogGetTagsResponse { Tags = tags }
     }
 
-[<Emit("decodeURIComponent($0)")>]
-let private decodeUri (s: string) : string = jsNative
-
-// The tag is the path param (arrives percent-encoded, e.g. "lucas%20heights", so
-// decode it before querying + echoing back); pagination is the ?cursor query param
-// (page 1 omits it). No more smuggling tag+cursor through one "tag~cursor" segment.
-let getItemsByTag (tagParam: string) (query: GetItemsByTag.Query) (services: Services) : JS.Promise<WorkerResponse> =
+// The tag is the path argument; pagination is the ?cursor query param (page 1 omits it).
+let getItemsByTag (tag: string) (query: GetItemsByTag.Query) (services: Services) : JS.Promise<WorkerResponse> =
     promise {
-        let tag = decodeUri tagParam
         let stmt =
             match query.Cursor with
             | None ->

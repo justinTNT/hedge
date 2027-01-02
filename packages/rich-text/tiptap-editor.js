@@ -1012,23 +1012,3 @@ export function setViewerContent(elementId, content) {
         }
     }
 }
-
-// =============================================================================
-// PLAIN TEXT EXTRACTION
-// =============================================================================
-
-export function extractPlainText(jsonString) {
-    if (!jsonString) return '';
-    try {
-        const doc = JSON.parse(typeof jsonString === 'string' ? jsonString : JSON.stringify(jsonString));
-        return walkText(doc);
-    } catch (e) {
-        return jsonString; // plain text fallback
-    }
-}
-
-function walkText(node) {
-    if (node.text) return node.text;
-    if (!node.content) return '';
-    return node.content.map(walkText).join('');
-}

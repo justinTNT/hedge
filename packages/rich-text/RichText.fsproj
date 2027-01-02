@@ -2,7 +2,8 @@
   <!--
     The F# bindings (module Client.RichText) to the separately delivered rich-text JavaScript runtime
     (bootstrap.js / tiptap-editor.js, shipped via each app's Vite/prep:lib pipeline — NOT by this project).
-    A leaf library: depends only on Fable.Core. Consumed by ContentClient (Comments) and the app clients.
+    Depends only on Fable.Core and on PlainText (the plain-text reading of a document, which needs no
+    editor). Consumed by ContentClient (Comments) and the app clients.
   -->
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
@@ -10,6 +11,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="RichText.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="PlainText.fsproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Fable.Core" Version="4.3.0" />

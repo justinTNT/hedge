@@ -28,9 +28,8 @@ let getSite (env: Env) : JS.Promise<WorkerResponse> =
     }
 
 /// GET /api/page/:name — one page's content (original HTML body).
-let getPage (name: string) (env: Env) : JS.Promise<WorkerResponse> =
+let getPage (slug: string) (env: Env) : JS.Promise<WorkerResponse> =
     promise {
-        let slug = JS.decodeURIComponent name
         let! r = (bind (env.DB.prepare Sql.pageByName) [| box slug |]).all()
         if r.results.Length = 0 then
             return notFound ()

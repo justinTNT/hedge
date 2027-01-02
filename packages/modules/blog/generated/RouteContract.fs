@@ -34,12 +34,12 @@ let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContex
 
     | GET path ->
         match matchPath "/api/blog/tags/:id/items" path with
-        | Some (WithParam (_, id)) ->
+        | Some (WithParam (_, part)) ->
             let query = ({ Cursor = (let v = (getQueryParam request.url "cursor") in if isNull v || v = "" then None else Some v) } : Blog.Api.GetItemsByTag.Query)
-            Some (handlers.getItemsByTag id query)
+            Some (withPathValue part (fun id -> handlers.getItemsByTag id query))
         | _ ->
         match matchPath "/api/blog/item/:id" path with
-        | Some (WithParam (_, id)) -> Some (handlers.getItem id)
+        | Some (WithParam (_, part)) -> Some (withPathValue part (fun id -> handlers.getItem id))
         | _ ->
         None
 

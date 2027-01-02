@@ -133,9 +133,11 @@ let routeOf (segments: string list) =
     |> List.filter (fun s -> not (s.StartsWith "?"))
     |> stripBase
 
-/// Navigate to app-relative segments, re-applying the deployment prefix.
+/// Navigate to app-relative segments, re-applying the deployment prefix. Each segment is encoded here
+/// and the router is handed the finished path: given the segments, it leaves one that holds "?" or
+/// starts with "#" or "/" as it is, and such a segment then reads as something else in the address.
 let navigateTo (segments: string list) =
-    Router.navigatePath (List.toArray (baseSegments @ segments))
+    Router.navigatePath ("/" + (baseSegments @ segments |> List.map JS.encodeURIComponent |> String.concat "/"))
 
 /// Navigate to a path that may be app-relative ("/" or "/some-slug") OR already carry the deployment
 /// prefix ("/st/some-slug" — e.g. an OAuth `returnTo` captured from window.location.pathname).
@@ -206,7 +208,7 @@ let feedItem (ctx: Content.HostContext) (item: GetFeed.FeedItem) =
             | Some (RichContent text) ->
                 Html.p [ prop.className "extract";
                          prop.children [
-                                   Html.span [ prop.text (RichText.extractPlainText text) ];
+                                   Html.span [ prop.text (PlainText.ofRichText text) ];
                                    imageNode
                                ]
                 ]

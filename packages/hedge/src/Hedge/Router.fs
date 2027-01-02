@@ -142,6 +142,19 @@ let withReplacementCookie (replacement: string option) (resp: WorkerResponse) : 
 let badRequest msg =
     let body = Encode.object [ "error", Encode.string msg ] |> Encode.toString 0
     jsonResponse body 400
+/// The value a client put into a path as one part (Hedge.Http.pathPart). None when the part is not a
+/// valid encoding.
+let pathValue (part: string) : string option =
+    try Some (decodeUri part) with _ -> None
+
+/// Hand a generated handler the value of its path argument. A part that is not a valid encoding is a
+/// malformed request, whichever handler it was for. The framework's own routes (sign-in, blobs, admin)
+/// read their paths themselves and do not come through here.
+let withPathValue (part: string) (handle: string -> JS.Promise<WorkerResponse>) : JS.Promise<WorkerResponse> =
+    match pathValue part with
+    | Some value -> handle value
+    | None -> promise { return badRequest "Malformed path" }
+
 let serverError msg =
     let body = Encode.object [ "error", Encode.string msg ] |> Encode.toString 0
     jsonResponse body 500

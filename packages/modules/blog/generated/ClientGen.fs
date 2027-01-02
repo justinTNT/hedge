@@ -23,9 +23,9 @@ type Requests = {
 
 let requests : Requests = {
     blogSubmitSnapshot = fun req -> ({ Method = "POST"; Path = "/api/blog/snapshot"; Query = []; Headers = []; Body = Some (Encode.blogSubmitSnapshotReq req |> Encode.toString 0) }: Hedge.Http.Request)
-    blogGetItemsByTag = fun id query -> ({ Method = "GET"; Path = (sprintf "/api/blog/tags/%s/items" id); Query = (List.choose (fun p -> p) [ (match query.Cursor with Some v -> Some ("cursor", v) | None -> None) ]); Headers = []; Body = None }: Hedge.Http.Request)
+    blogGetItemsByTag = fun id query -> ({ Method = "GET"; Path = (sprintf "/api/blog/tags/%s/items" (Hedge.Http.pathPart id)); Query = (List.choose (fun p -> p) [ (match query.Cursor with Some v -> Some ("cursor", v) | None -> None) ]); Headers = []; Body = None }: Hedge.Http.Request)
     blogGetTags = fun () -> ({ Method = "GET"; Path = "/api/blog/tags"; Query = []; Headers = []; Body = None }: Hedge.Http.Request)
-    blogGetItem = fun id -> ({ Method = "GET"; Path = (sprintf "/api/blog/item/%s" id); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
+    blogGetItem = fun id -> ({ Method = "GET"; Path = (sprintf "/api/blog/item/%s" (Hedge.Http.pathPart id)); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
     blogSubmitItem = fun req -> ({ Method = "POST"; Path = "/api/blog/item"; Query = []; Headers = []; Body = Some (Encode.blogSubmitItemReq req |> Encode.toString 0) }: Hedge.Http.Request)
     blogSubmitComment = fun req -> ({ Method = "POST"; Path = "/api/blog/comment"; Query = []; Headers = []; Body = Some (Encode.blogSubmitCommentReq req |> Encode.toString 0) }: Hedge.Http.Request)
     blogGetFeed = fun query -> ({ Method = "GET"; Path = "/api/blog/feed"; Query = (List.choose (fun p -> p) [ (match query.Cursor with Some v -> Some ("cursor", v) | None -> None) ]); Headers = []; Body = None }: Hedge.Http.Request)

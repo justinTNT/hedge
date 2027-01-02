@@ -18,7 +18,7 @@ type Requests = {
 }
 
 let requests : Requests = {
-    articlesGetPost = fun id -> ({ Method = "GET"; Path = (sprintf "/api/articles/post/%s" id); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
+    articlesGetPost = fun id -> ({ Method = "GET"; Path = (sprintf "/api/articles/post/%s" (Hedge.Http.pathPart id)); Query = []; Headers = []; Body = None }: Hedge.Http.Request)
     articlesSubmitComment = fun req -> ({ Method = "POST"; Path = "/api/articles/comment"; Query = []; Headers = []; Body = Some (Encode.articlesSubmitCommentReq req |> Encode.toString 0) }: Hedge.Http.Request)
     articlesGetFeed = fun query -> ({ Method = "GET"; Path = "/api/articles/feed"; Query = (List.choose (fun p -> p) [ (match query.Cursor with Some v -> Some ("cursor", v) | None -> None) ]); Headers = []; Body = None }: Hedge.Http.Request)
 }

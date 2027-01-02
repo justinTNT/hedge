@@ -42,21 +42,6 @@ let originOf (url: string) : string = jsNative
 [<Emit("new URL($0).hostname")>]
 let hostOf (url: string) : string = jsNative
 
-/// A teaser or an extract is a TipTap document, not a string — walk it for text nodes so raw
-/// JSON never reaches og:description. Falls back to the value as-is for rows that predate
-/// rich content.
-[<Emit("""(function (s) {
-  try {
-    return (function walk(n) {
-      if (!n) return '';
-      if (n.type === 'text') return n.text || '';
-      if (Array.isArray(n.content)) return n.content.map(walk).join(' ');
-      return '';
-    })(JSON.parse(s)).replace(/\s+/g, ' ').trim();
-  } catch (e) { return String(s).replace(/\s+/g, ' ').trim(); }
-})($0)""")>]
-let plainText (s: string) : string = jsNative
-
 let truncate (n: int) (s: string) =
     if s.Length <= n then s else s.[.. n - 1].TrimEnd() + "…"
 

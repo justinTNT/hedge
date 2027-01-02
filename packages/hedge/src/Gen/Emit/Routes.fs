@@ -97,11 +97,11 @@ let generateRouteContractFs (moduleName: string) (codecsModule: string) (endpoin
             emit (sprintf "        match matchPath \"%s\" path with" ep.Path)
             match ep.Method with
             | EGetByQuery ->
-                emit "        | Some (WithParam (_, id)) ->"
+                emit "        | Some (WithParam (_, part)) ->"
                 emit (sprintf "            let query = %s" (queryRecordExpr ep.QueryType.Value (queryTypeRef ep)))
-                emit (sprintf "            Some (handlers.%s id query%s)" name (if ep.RequestContext then " request ctx" else ""))
+                emit (sprintf "            Some (withPathValue part (fun id -> handlers.%s id query%s))" name (if ep.RequestContext then " request ctx" else ""))
             | _ ->
-                emit (sprintf "        | Some (WithParam (_, id)) -> Some (handlers.%s id%s)" name (if ep.RequestContext then " request ctx" else ""))
+                emit (sprintf "        | Some (WithParam (_, part)) -> Some (withPathValue part (fun id -> handlers.%s id%s))" name (if ep.RequestContext then " request ctx" else ""))
             emit "        | _ ->"
         emit "        None"
         emit ""

@@ -45,7 +45,7 @@ let handleRequest (request: WorkerRequest) (env: Env) : JS.Promise<WorkerRespons
                     let title = rowStr row "title"
                     let description =
                         rowStrOpt row "teaser"
-                        |> Option.map (Preview.plainText >> Preview.truncate 200)
+                        |> Option.map (PlainText.ofRichText >> Preview.truncate 200)
                         |> Option.defaultValue ""
                     let image = rowStrOpt row "image" |> Option.map (Preview.absoluteImage request.url)
                     let slug = rowStrOpt row "slug" |> Option.defaultValue (rowStr row "id")

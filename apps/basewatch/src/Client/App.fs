@@ -64,11 +64,6 @@ let private loadPageCmd (site: GetSite.Response) (route: string list) : Cmd<Msg>
 // -- usba.se news feed (home page). Fetched cross-origin; the feed API sets
 //    Access-Control-Allow-Origin *, so the browser can read it directly. --
 
-/// Plain text from an Extract (ProseMirror JSON) for the teaser — a tiny JSON
-/// walker, so we don't pull the TipTap bundle onto the home page.
-[<Emit("""(function (s) { try { return (function walk(n){ if(!n) return ''; if(n.type==='text') return n.text||''; if(Array.isArray(n.content)) return n.content.map(walk).join(' '); return ''; })(JSON.parse(s)).replace(/\s+/g,' ').trim(); } catch (e) { return (s||'').replace(/\s+/g,' ').trim(); } })($0)""")>]
-let private plainText (json: string) : string = jsNative
-
 /// Hide an <img> whose (external) URL failed to load, so a dead hotlink
 /// collapses cleanly instead of showing a broken-image icon.
 [<Emit("$0.target.style.display = 'none'")>]
@@ -94,7 +89,7 @@ let private decodeNews : Decoder<NewsItem list> =
             let id = get.Required.Field "id" Decode.string
             let slug = get.Optional.Field "slug" Decode.string
             let extract = get.Optional.Field "extract" Decode.string
-            let t = extract |> Option.map plainText |> Option.defaultValue ""
+            let t = extract |> Option.map PlainText.ofRichText |> Option.defaultValue ""
             { Title = get.Required.Field "title" Decode.string
               Href = newsOrigin + "/" + (slug |> Option.defaultValue id)
               Image = get.Optional.Field "image" Decode.string |> Option.map resolveNewsImage

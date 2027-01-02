@@ -14,7 +14,7 @@ open Thoth.Json
 
 let allAttrs : FieldAttr list =
     [ PrimaryKey; CreateTimestamp; UpdateTimestamp; SoftDelete; EditableDate
-      ForeignKey "Item"; RichContent; Link; Unique; Required; Trim; Inject
+      ForeignKey "Item"; RichContent; Link; Image; Unique; Required; Trim; Inject
       MinLength 3; MaxLength 5 ]
 
 // A request record with wrapper-typed ids (Hedge.Interface.ForeignKey), the shape the
@@ -25,6 +25,20 @@ type private CommentReqProbe =
       ParentId: Hedge.Interface.ForeignKey<obj> option
       Content: string
       Author: string option }
+
+// Every field wrapper Hedge.Interface declares, once, as a model holds them.
+type private EveryWrapper =
+    { Id: Hedge.Interface.PrimaryKey<string>
+      Created: Hedge.Interface.CreateTimestamp
+      Updated: Hedge.Interface.UpdateTimestamp option
+      Deleted: Hedge.Interface.SoftDelete option
+      Date: Hedge.Interface.EditableDate
+      Parent: Hedge.Interface.ForeignKey<obj>
+      Author: Hedge.Interface.IdentityRef option
+      Body: Hedge.Interface.RichContent
+      Source: Hedge.Interface.Link
+      Picture: Hedge.Interface.Image option
+      Slug: Hedge.Interface.Unique<string> }
 
 [<EntryPoint>]
 let main _ =
@@ -79,6 +93,33 @@ let main _ =
         | Ok r -> fail (sprintf "validate wrapper-id probe: unexpected sanitized value %A" r)
         | Error e -> fail (sprintf "validate wrapper-id probe errored: %A" e)
      with ex -> fail (sprintf "validate wrapper-id probe threw: %s" ex.Message))
+
+    // 4. Every field wrapper crosses the wire as its bare value and comes back as itself. The codec
+    //    (Hedge/Codec.fs) knows the wrappers by name, so it is the one place besides the generator
+    //    (Gen/Model.fs) that must be told of each; test.sh checks that both name every wrapper.
+    let every : EveryWrapper =
+        { Id = Hedge.Interface.PrimaryKey "a"
+          Created = Hedge.Interface.CreateTimestamp 1
+          Updated = Some (Hedge.Interface.UpdateTimestamp 2)
+          Deleted = None
+          Date = Hedge.Interface.EditableDate 3
+          Parent = Hedge.Interface.ForeignKey "p"
+          Author = Some (Hedge.Interface.IdentityRef "i")
+          Body = Hedge.Interface.RichContent "{}"
+          Source = Hedge.Interface.Link "https://example.org"
+          Picture = Some (Hedge.Interface.Image "/blobs/x.png")
+          Slug = Hedge.Interface.Unique "s" }
+    (try
+        let json = Hedge.Codec.encode every |> Encode.toString 0
+        if json.Contains "fields" || json.Contains "tag" then fail (sprintf "a wrapper crossed the wire as an object: %s" json)
+        let bare = [ "\"a\""; ":1"; ":2"; ":3"; "\"p\""; "\"i\""; "\"{}\""; "\"https://example.org\""; "\"/blobs/x.png\""; "\"s\"" ]
+        for value in bare do
+            if not (json.Contains value) then fail (sprintf "expected the bare value %s in %s" value json)
+        match Decode.fromString (Hedge.Codec.decode<EveryWrapper> ()) json with
+        | Ok back when back = every -> ()
+        | Ok back -> fail (sprintf "every wrapper round-tripped to %A (json=%s)" back json)
+        | Error e -> fail (sprintf "every wrapper decode failed: %s (json=%s)" e json)
+     with ex -> fail (sprintf "every wrapper codec threw: %s" ex.Message))
 
     if failures > 0 then
         eprintfn "schema-roundtrip: %d failure(s)" failures
