@@ -190,7 +190,7 @@ let private genericCreate (db: D1Database) (table: AdminTable) (body: string) : 
         | Ok pairs ->
             let id = newId ()
             let now = epochNow ()
-            // Column order matches the generated INSERT: pk, mutables, created_at
+            // Column order matches the generated INSERT: pk, mutables, the creation timestamp
             let allArgs =
                 [ box id ] @ mutableArgs table (Map.ofList pairs)
                 @ (if table.HasCreateTs then [ box now ] else [])
@@ -207,7 +207,7 @@ let private genericUpdate (db: D1Database) (table: AdminTable) (id: string) (bod
         | Error err -> return Unreadable err
         | Ok pairs ->
             let args = mutableArgs table (Map.ofList pairs)
-            // Matches the generated SET clause: mutables, then updated_at
+            // Matches the generated SET clause: mutables, then the update timestamp
             let allArgs =
                 args
                 @ (if table.HasUpdateTs then [ box (epochNow ()) ] else [])

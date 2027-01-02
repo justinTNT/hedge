@@ -80,7 +80,7 @@ let generateCreateTable (m: TableMeta) (metasByName: Map<string, TableMeta>) : s
 
 /// Every Gen-managed index on a table as (name, CREATE statement), in schema order: one per
 /// ForeignKey/IdentityRef column, one per Unique field, the [<UniqueTogether>] constraint,
-/// created_at, then each [<Index>]. The ONE source for schema.sql and the migrate index diff — so an
+/// the creation timestamp, then each [<Index>]. The ONE source for schema.sql and the migrate index diff — so an
 /// index the model doesn't declare is one migrate will drop. Fails loud when two declarations land
 /// on the same name (an [<Index>] over a column Gen already indexes).
 let managedIndexes (m: TableMeta) : (string * string) list =
@@ -93,8 +93,9 @@ let managedIndexes (m: TableMeta) : (string * string) list =
           for f in m.DbFields do
               if f.Attrs |> List.contains FieldAttr.Unique then yield create true [ toSnakeCase f.Name ]
           if not (List.isEmpty m.UniqueTogether) then yield create true m.UniqueTogether
-          if m.HasCreateTs then
-              yield name [ "created_at" ], sprintf "CREATE INDEX %s ON %s(created_at DESC);" (name [ "created_at" ]) m.TableName
+          match m.CreateTsCol with
+          | Some created -> yield name [ created ], sprintf "CREATE INDEX %s ON %s(%s DESC);" (name [ created ]) m.TableName created
+          | None -> ()
           for cols in m.Indexes do yield create false cols ]
     match all |> List.countBy fst |> List.filter (fun (_, n) -> n > 1) |> List.map fst with
     | [] -> all

@@ -101,9 +101,11 @@ let generateDbTable (m: TableMeta) : string list =
             insertCols.Add(toSnakeCase f.Name)
             insertVals.Add(bindExpr f.Name f.Type)
 
-        if m.HasCreateTs then
-            insertCols.Add("created_at")
+        match m.CreateTsCol with
+        | Some created ->
+            insertCols.Add(created)
             insertVals.Add("box now")
+        | None -> ()
 
         let colList = insertCols |> String.concat ", "
         let placeholders = insertCols |> Seq.map (fun _ -> "?") |> String.concat ", "
@@ -134,8 +136,9 @@ let generateDbTable (m: TableMeta) : string list =
         let setCols = ResizeArray<string * string>()
         for f in m.MutableFields do
             setCols.Add(toSnakeCase f.Name, bindExpr f.Name f.Type)
-        if m.HasUpdateTs then
-            setCols.Add("updated_at", "box now")
+        match m.UpdateTsCol with
+        | Some updated -> setCols.Add(updated, "box now")
+        | None -> ()
 
         let setClause = setCols |> Seq.map (fun (col, _) -> sprintf "%s = ?" col) |> String.concat ", "
         let updateVals = setCols |> Seq.map snd |> Seq.toList
@@ -155,7 +158,6 @@ let generateDbTable (m: TableMeta) : string list =
     // FK selectors — carry the soft-delete filter so relationship reads (e.g. a
     // post's comments) never surface soft-deleted rows, matching the single-row and
     // list selectors above.
-    let hasCreatedAtCol = m.Cols |> List.contains "created_at"
     let sdCol =
         m.DbFields |> List.tryPick (fun f ->
             if f.Attrs |> List.exists (function SoftDelete -> true | _ -> false)
@@ -164,7 +166,10 @@ let generateDbTable (m: TableMeta) : string list =
     for f in m.FkFields do
         let fkCol = toSnakeCase f.Name
         let paramName = toCamelCase f.Name
-        let orderClause = if hasCreatedAtCol then " ORDER BY created_at DESC LIMIT 100" else " LIMIT 100"
+        let orderClause =
+            match m.CreateTsCol with
+            | Some created -> sprintf " ORDER BY %s DESC LIMIT 100" created
+            | None -> " LIMIT 100"
         emit ""
         emit (sprintf "let select%sBy%s (%s: string) (db: D1Database) : D1PreparedStatement =" plural f.Name paramName)
         emit (sprintf "    bind (db.prepare(\"SELECT %s FROM %s WHERE %s = ?%s%s\")) [| box %s |]" m.ColStr m.TableName fkCol liveClause orderClause paramName)

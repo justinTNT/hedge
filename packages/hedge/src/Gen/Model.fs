@@ -318,6 +318,10 @@ type TableMeta = {
     HasPk: bool
     HasCreateTs: bool
     HasUpdateTs: bool
+    /// The column of the field that is a CreateTimestamp, and of the one that is an UpdateTimestamp:
+    /// named by the field, as every other column is. None when the type has no such field.
+    CreateTsCol: string option
+    UpdateTsCol: string option
     MutableFields: FieldSchema list
     MutableCols: string list
     FkFields: FieldSchema list
@@ -348,14 +352,17 @@ let computeMeta (tablePrefix: string) (parsed: ParsedType) : TableMeta =
         |> Option.map (fun f -> toSnakeCase f.Name)
         |> Option.defaultValue (toSnakeCase (List.head dbFields).Name)
 
-    let hasCreateTs = dbFields |> List.exists (fun f -> f.Attrs |> List.contains CreateTimestamp)
-    let hasUpdateTs = dbFields |> List.exists (fun f -> f.Attrs |> List.exists (function UpdateTimestamp -> true | _ -> false))
+    let columnOf (carries: FieldAttr -> bool) =
+        dbFields |> List.tryPick (fun f -> if f.Attrs |> List.exists carries then Some (toSnakeCase f.Name) else None)
+    let createTsCol = columnOf (function CreateTimestamp -> true | _ -> false)
+    let updateTsCol = columnOf (function UpdateTimestamp -> true | _ -> false)
+    let hasCreateTs = createTsCol.IsSome
+    let hasUpdateTs = updateTsCol.IsSome
 
     let mutableFields = dbFields |> List.filter (fun f -> not (isAutoManaged f))
     let mutableCols = mutableFields |> List.map (fun f -> toSnakeCase f.Name)
     let fkFields = dbFields |> List.filter isForeignKey
 
-    let hasCreatedAtCol = cols |> List.contains "created_at"
     // Soft-delete column (deleted_at), if this type has a SoftDelete field. When present,
     // the admin soft-deletes (stamps the timestamp) instead of a hard DELETE — matching
     // the domain model, avoiding FK violations when the row has referencing children
@@ -373,19 +380,18 @@ let computeMeta (tablePrefix: string) (parsed: ParsedType) : TableMeta =
         // (and the soft-delete liveFilter — the override must include any filtering it needs).
         | Some tail -> sprintf "SELECT %s FROM %s %s" colStr tableName tail
         | None ->
-            if hasCreatedAtCol then
-                sprintf "SELECT %s FROM %s%s ORDER BY created_at DESC LIMIT 100" colStr tableName liveFilter
-            else
-                sprintf "SELECT %s FROM %s%s LIMIT 100" colStr tableName liveFilter
+            match createTsCol with
+            | Some created -> sprintf "SELECT %s FROM %s%s ORDER BY %s DESC LIMIT 100" colStr tableName liveFilter created
+            | None -> sprintf "SELECT %s FROM %s%s LIMIT 100" colStr tableName liveFilter
     let selectOne =
         match sdCol with
         | Some c -> sprintf "SELECT %s FROM %s WHERE %s = ? AND %s IS NULL" colStr tableName pkCol c
         | None -> sprintf "SELECT %s FROM %s WHERE %s = ?" colStr tableName pkCol
-    // updated_at is auto-managed, so it isn't a mutable column — but the admin
+    // The update timestamp is auto-managed, so it isn't a mutable column — but the admin
     // still has to stamp it, or editing through the admin silently leaves it
     // null while the typed Db update sets it.
     let updateSetClause =
-        (mutableCols @ (if hasUpdateTs then [ "updated_at" ] else []))
+        (mutableCols @ Option.toList updateTsCol)
         |> List.map (fun c -> sprintf "%s = ?" c)
         |> String.concat ", "
     let update = sprintf "UPDATE %s SET %s WHERE %s = ?" tableName updateSetClause pkCol
@@ -402,7 +408,7 @@ let computeMeta (tablePrefix: string) (parsed: ParsedType) : TableMeta =
     let insert =
         if not hasPk then ""
         else
-            let insertCols = [ pkCol ] @ mutableCols @ (if hasCreateTs then [ "created_at" ] else [])
+            let insertCols = [ pkCol ] @ mutableCols @ Option.toList createTsCol
             let placeholders = insertCols |> List.map (fun _ -> "?") |> String.concat ", "
             sprintf "INSERT INTO %s (%s) VALUES (%s)" tableName (String.concat ", " insertCols) placeholders
 
@@ -424,6 +430,7 @@ let computeMeta (tablePrefix: string) (parsed: ParsedType) : TableMeta =
     { DisplayName = displayName; TableName = tableName; Schema = schema
       DbFields = dbFields; Cols = cols; ColStr = colStr
       PkCol = pkCol; HasPk = hasPk; HasCreateTs = hasCreateTs; HasUpdateTs = hasUpdateTs
+      CreateTsCol = createTsCol; UpdateTsCol = updateTsCol
       MutableFields = mutableFields; MutableCols = mutableCols; FkFields = fkFields
       UniqueTogether = uniqueTogetherCols; Indexes = indexCols
       SelectAll = selectAll; SelectOne = selectOne; Insert = insert; Update = update; Delete = delete }
