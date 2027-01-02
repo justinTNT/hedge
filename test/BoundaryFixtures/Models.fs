@@ -28,6 +28,16 @@ module Api =
         type Response = { Value: string }
         let endpoint: Post<Request,Response> = Post "/submit"
         let requestContext = true
+    module Rules =
+        // A POST whose request declares rules on its fields. Gen writes its validator from them, and
+        // writes none for Submit, which declares none.
+        type Request =
+            { [<Required; Trim; MaxLength 12>] Note: string
+              [<Trim; MinLength 2>] Tag: string option
+              [<Required; MaxLength 2>] Labels: string list
+              Count: int }
+        type Response = { Value: string }
+        let endpoint: Post<Request,Response> = Post "/rules"
     module Ping =
         // Parameterless POST: a nested Response and NO Request record.
         type Response = { Value: string }
@@ -48,6 +58,19 @@ module Domain =
           Sighting: ForeignKey<Sighting>
           Body: string
           SaidAt: CreateTimestamp }
+
+// Rules the generator must refuse, each on a record of its own: ones the validator could not apply,
+// and (all of them, being no endpoint's Request) ones declared where nothing reads them.
+// Generate.fs asserts that each is refused.
+namespace ProbeRules
+open Hedge.Interface
+type OnAnId = { [<Required>] Item: ForeignKey<Probe.Domain.Sighting> }
+type OnRichContent = { [<MaxLength 500>] Body: RichContent }
+type RequiredOption = { [<Required>] Name: string option }
+type TrimmedList = { [<Trim>] Tags: string list }
+type OnANumber = { [<MaxLength 3>] Count: int }
+type NoLength = { [<MaxLength 0>] Name: string }
+type Inverted = { [<MinLength 5; MaxLength 2>] Name: string }
 
 // A deliberately-malformed Api (endpoint value not named `endpoint`), under its OWN namespace so it does
 // not pollute Probe.Api's counts. Generate.fs asserts discovery over "ProbeBad" THROWS the diagnostic.

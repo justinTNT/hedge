@@ -197,17 +197,22 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
         emit (sprintf "    let %s : Decoder<%s> = decode<%s>()" name tref tref)
     emit ""
 
-    // Validate module
-    emit "module Validate ="
-    emit ""
-    emit "    open Hedge.Schema"
-    emit "    open Hedge.Validate"
-    emit ""
+    // Validate module: a validator for every request that declares a rule on one of its fields,
+    // written from those declarations and nothing else. A request that declares none gets none, and
+    // the module is omitted when no request does.
+    let validated =
+        endpoints |> List.choose (fun ep ->
+            ep.RequestType |> Option.bind (fun reqType ->
+                let fields = requestRules reqType
+                if fields |> List.exists (fun f -> not f.Attrs.IsEmpty) then Some (ep, fields) else None))
+    if not validated.IsEmpty then
+        emit "module Validate ="
+        emit ""
+        emit "    open Hedge.Schema"
+        emit "    open Hedge.Validate"
+        emit ""
 
-    for ep in endpoints do
-        match ep.RequestType with
-        | Some reqType ->
-            let fields = getFieldSchemas reqType
+        for (ep, fields) in validated do
             let schemaName = genName ep.NamePrefix ep.ModuleName + "Schema"
             let valName = genName ep.NamePrefix ep.ModuleName + "Req"
             let label = apiTypeRef ep "Request"
@@ -216,26 +221,15 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
             emit (sprintf "        schema \"%s\" [" label)
 
             for f in fields do
-                // For request types, add sensible validation attrs
-                let attrs =
-                    match f.Type with
-                    | FString -> [Required; Trim]
-                    | FOption FString -> [Trim]
-                    | FList _ -> []
-                    | _ -> []
-                let allAttrs = attrs
                 let attrsStr =
-                    if allAttrs.IsEmpty then "[]"
-                    else
-                        let inner = allAttrs |> List.map fieldAttrDsl |> String.concat "; "
-                        sprintf "[%s]" inner
+                    if f.Attrs.IsEmpty then "[]"
+                    else sprintf "[%s]" (f.Attrs |> List.map fieldAttrDsl |> String.concat "; ")
                 emit (sprintf "            fieldWith \"%s\" %s %s" f.Name (fieldTypeDsl f.Type) attrsStr)
 
             emit "        ]"
             emit ""
-            emit (sprintf "    let inline %s (r: %s) = validate %s r" valName (apiTypeRef ep "Request") schemaName)
+            emit (sprintf "    let inline %s (r: %s) = validate %s r" valName label schemaName)
             emit ""
-        | None -> ()
 
     // Image references (offline media discovery). Only wire types that carry an Image get a
     // collector, and the module is omitted when none does, so image-free surfaces are unchanged.

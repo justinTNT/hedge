@@ -42,16 +42,3 @@ module Decode =
     let mobileHttpExchangeReq : Decoder<MobileHttp.Api.Exchange.Request> = decode<MobileHttp.Api.Exchange.Request>()
 
     // -- WebSocket event decoders --
-
-module Validate =
-
-    open Hedge.Schema
-    open Hedge.Validate
-
-    let mobileHttpExchangeSchema =
-        schema "MobileHttp.Api.Exchange.Request" [
-            fieldWith "code" FString [Required; Trim]
-            fieldWith "verifier" FString [Required; Trim]
-        ]
-
-    let inline mobileHttpExchangeReq (r: MobileHttp.Api.Exchange.Request) = validate mobileHttpExchangeSchema r

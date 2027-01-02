@@ -44,28 +44,3 @@ module Decode =
     let calendarSaveEntryReq : Decoder<Calendar.Api.SaveEntry.Request> = decode<Calendar.Api.SaveEntry.Request>()
 
     // -- WebSocket event decoders --
-
-module Validate =
-
-    open Hedge.Schema
-    open Hedge.Validate
-
-    let calendarDeleteEntrySchema =
-        schema "Calendar.Api.DeleteEntry.Request" [
-            fieldWith "Id" FString [Required; Trim]
-        ]
-
-    let inline calendarDeleteEntryReq (r: Calendar.Api.DeleteEntry.Request) = validate calendarDeleteEntrySchema r
-
-    let calendarSaveEntrySchema =
-        schema "Calendar.Api.SaveEntry.Request" [
-            fieldWith "Id" (FOption FString) [Trim]
-            fieldWith "Date" FInt []
-            fieldWith "Summary" FString [Required; Trim]
-            fieldWith "Body" FString [Required; Trim]
-            fieldWith "Repeat" FString [Required; Trim]
-            fieldWith "RepeatUntil" (FOption FInt) []
-            fieldWith "Requested" (FOption FString) [Trim]
-        ]
-
-    let inline calendarSaveEntryReq (r: Calendar.Api.SaveEntry.Request) = validate calendarSaveEntrySchema r

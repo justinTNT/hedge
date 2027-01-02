@@ -56,8 +56,8 @@ module Validate =
 
     let articlesSubmitCommentSchema =
         schema "Articles.Api.SubmitComment.Request" [
-            fieldWith "PostId" FString [Required; Trim]
-            fieldWith "ParentId" (FOption FString) [Trim]
+            fieldWith "PostId" FString []
+            fieldWith "ParentId" (FOption FString) []
             fieldWith "Content" FString [Required; Trim]
             fieldWith "Author" (FOption FString) [Trim]
         ]

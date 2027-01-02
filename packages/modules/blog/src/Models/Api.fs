@@ -45,8 +45,8 @@ module SubmitComment =
         // (distinct phantom types). Serialize as bare strings (byte-identical wire).
         ItemId: ForeignKey<Blog.Domain.Item>
         ParentId: ForeignKey<Blog.Domain.ItemComment> option
-        Content: string
-        Author: string option
+        [<Required; Trim>] Content: string
+        [<Trim>] Author: string option
     }
 
     type Response = {
@@ -74,12 +74,12 @@ module SubmitItem =
     }
 
     type Request = {
-        Title: string
-        Slug: string option
-        Link: string option
-        Image: string option
-        Extract: string option
-        OwnerComment: string
+        [<Required; Trim>] Title: string
+        [<Trim>] Slug: string option
+        [<Trim>] Link: string option
+        [<Trim>] Image: string option
+        [<Trim>] Extract: string option
+        [<Required; Trim>] OwnerComment: string
         Tags: string list
     }
 

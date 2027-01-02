@@ -120,34 +120,3 @@ module Decode =
     let importElectionReq : Decoder<Models.Api.ImportElection.Request> = decode<Models.Api.ImportElection.Request>()
 
     // -- WebSocket event decoders --
-
-module Validate =
-
-    open Hedge.Schema
-    open Hedge.Validate
-
-    let importPortraitsSchema =
-        schema "Models.Api.ImportPortraits.Request" [
-            fieldWith "Jurisdiction" FString [Required; Trim]
-            fieldWith "Portraits" (FList (FRecord "PutPortrait")) []
-        ]
-
-    let inline importPortraitsReq (r: Models.Api.ImportPortraits.Request) = validate importPortraitsSchema r
-
-    let withdrawElectionSchema =
-        schema "Models.Api.WithdrawElection.Request" [
-            fieldWith "Election" FString [Required; Trim]
-        ]
-
-    let inline withdrawElectionReq (r: Models.Api.WithdrawElection.Request) = validate withdrawElectionSchema r
-
-    let importElectionSchema =
-        schema "Models.Api.ImportElection.Request" [
-            fieldWith "Jurisdiction" (FRecord "PutJurisdiction") []
-            fieldWith "Election" (FRecord "PutElection") []
-            fieldWith "Parties" (FList (FRecord "PutParty")) []
-            fieldWith "Contests" (FList (FRecord "PutContest")) []
-            fieldWith "Seats" (FList (FRecord "PutSeat")) []
-        ]
-
-    let inline importElectionReq (r: Models.Api.ImportElection.Request) = validate importElectionSchema r

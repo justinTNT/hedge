@@ -21,6 +21,14 @@ let both id (q:Probe.Api.Both.Query) request env ctx = promise { return respond 
 let submit (env:Env) : Hedge.Access.Bound<Probe.Api.Submit.Request> =
     Hedge.Access.bind Hedge.Access.anyone 64000 (fun () req request ctx ->
         promise { return respond ({Value=req.Note+":"+context request env ctx}:Probe.Api.Submit.Response) })
+// A POST whose request declares rules: the handler asks the generated validator, as Blog's do, and
+// answers with the cleaned request.
+let rules (_env:Env) : Hedge.Access.Bound<Probe.Api.Rules.Request> =
+    Hedge.Access.bind Hedge.Access.anyone 64000 (fun () req _request _ctx ->
+        promise {
+            match Codecs.Validate.rulesReq req with
+            | Error errors -> return validationErrorResponse errors
+            | Ok req -> return respond ({Value=sprintf "%s|%s|%d|%d" req.Note (defaultArg req.Tag "-") req.Labels.Length req.Count}:Probe.Api.Rules.Response) })
 // Parameterless POST: env-shaped (no request DTO), context still threaded. Proves dispatch reaches it
 // without reading a body.
 let ping request env ctx = promise { return respond ({Value="pong:"+context request env ctx}:Probe.Api.Ping.Response) }
