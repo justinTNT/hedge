@@ -156,10 +156,6 @@ let getItem (idOrSlug: string) (services: Services) : JS.Promise<WorkerResponse>
 let submitComment (guest: Hedge.GuestSession.Authorized) (req: SubmitComment.Request)
     (services: Services) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
     promise {
-        match Validate.blogSubmitCommentReq req with
-        | Error errors ->
-            return validationErrorResponse errors
-        | Ok req ->
         let guestId = guest.GuestId
         let commentId = services.NewId ()
         let identityId = services.NewId ()
@@ -266,10 +262,6 @@ let getItemsByTag (tag: string) (query: GetItemsByTag.Query) (services: Services
 let submitItem (req: SubmitItem.Request)
     (services: Services) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
     promise {
-        match Validate.blogSubmitItemReq req with
-        | Error errors ->
-            return validationErrorResponse errors
-        | Ok req ->
         match validateSlug services.MountedNames req.Slug with
         | Error msg ->
             return validationErrorResponse [ { Field = "Slug"; Message = msg } ]

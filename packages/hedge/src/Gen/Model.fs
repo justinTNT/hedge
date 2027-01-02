@@ -167,6 +167,11 @@ let requestRules (requestType: Type) : FieldSchema list =
         { Name = prop.Name; Type = fieldType; Attrs = rules })
     |> Array.toList
 
+/// Whether a request declares any rule: whether Gen writes it a validator (Emit.Codecs), and whether
+/// the generated dispatch runs one (Emit.Routes). One answer, so the two cannot differ.
+let declaresRules (requestType: Type) : bool =
+    requestRules requestType |> List.exists (fun f -> not f.Attrs.IsEmpty)
+
 /// Rules are read on the Request of a Post endpoint and nowhere else. One declared on any other
 /// record of the module (a table model, a query, a response, a record nested in a request) would
 /// be written down and never applied: fail instead, naming it.

@@ -48,7 +48,8 @@ let generateRouteContractFs (moduleName: string) (codecsModule: string) (endpoin
     emit "// The decoded-argument delegates for each endpoint, bound once by an authored Composition.bind:"
     emit "// a module's over its Services, an app's own over its Env. Nothing here depends on Server.Env."
     emit "// A POST that carries a body is a Hedge.Access.Bound: its handler together with who may"
-    emit "// send that body and how large it may be. Dispatch asks that first and reads the body after."
+    emit "// send that body and how large it may be. Dispatch asks that first, reads the body after, and"
+    emit "// holds it to the rules its request declares before the handler is given it."
     emit "type Handlers = {"
     // An API-less module (admin+cron only, e.g. alerts) has no endpoints. F# has no empty record,
     // so emit a single unit placeholder; dispatch's `| _ -> None` below already covers it.
@@ -110,7 +111,14 @@ let generateRouteContractFs (moduleName: string) (codecsModule: string) (endpoin
         let name = toCamelCase ep.ModuleName
         let decoderName = genName ep.NamePrefix ep.ModuleName + "Req"
         emit (sprintf "    | POST path when matchPath \"%s\" path = Some (Exact \"%s\") ->" ep.Path ep.Path)
-        emit (sprintf "        Some (Hedge.Access.run (Decode.fromString Decode.%s) handlers.%s request ctx)" decoderName name)
+        // A request that declares rules is held to them here, by the validator Gen wrote for it
+        // (Emit.Codecs, under the decoder's name), before its handler is reached.
+        let run =
+            match ep.RequestType with
+            | Some requestType when declaresRules requestType ->
+                sprintf "Hedge.Access.runValidated (Decode.fromString Decode.%s) Validate.%s" decoderName decoderName
+            | _ -> sprintf "Hedge.Access.run (Decode.fromString Decode.%s)" decoderName
+        emit (sprintf "        Some (%s handlers.%s request ctx)" run name)
         emit ""
 
     // Parameterless POST: match the verb, but (like GET) read no body — dispatch straight to the handler.

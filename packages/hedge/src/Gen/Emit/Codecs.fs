@@ -199,12 +199,11 @@ let generateCodecsFs (domainTypes: Type list) (endpoints: ParsedEndpoint list) (
 
     // Validate module: a validator for every request that declares a rule on one of its fields,
     // written from those declarations and nothing else. A request that declares none gets none, and
-    // the module is omitted when no request does.
+    // the module is omitted when no request does. The generated dispatch runs each (Emit.Routes).
     let validated =
         endpoints |> List.choose (fun ep ->
             ep.RequestType |> Option.bind (fun reqType ->
-                let fields = requestRules reqType
-                if fields |> List.exists (fun f -> not f.Attrs.IsEmpty) then Some (ep, fields) else None))
+                if declaresRules reqType then Some (ep, requestRules reqType) else None))
     if not validated.IsEmpty then
         emit "module Validate ="
         emit ""

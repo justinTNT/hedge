@@ -67,6 +67,10 @@ let subscribeCredentials changed = Client.AdminCredential.subscribe changed
 // given (which is the request as it came, its body read).
 let private noteOf (text: string) : Result<string, string> =
     Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "note" Thoth.Json.Decode.string) text
+// The note's rules, as a generated validator would apply them: trimmed, and not empty.
+let private noteRules (note: string) : Result<string, Hedge.Validate.ValidationError list> =
+    let trimmed = note.Trim()
+    if trimmed = "" then Error [ { Field = "Note"; Message = "is required" } ] else Ok trimmed
 let private told (who: string) (note: string) (request: WorkerRequest) (_ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
     promise {
         return okJson (Thoth.Json.Encode.toString 0 (Thoth.Json.Encode.object [
@@ -110,7 +114,7 @@ let access (request: WorkerRequest) : JS.Promise<WorkerResponse> =
                         | _ -> Hedge.AccessControl.AuthRequired (Some ("asked=" + name))) }
             Hedge.Access.bind (Hedge.Access.role authorize "curator") 32 (fun who -> told ("curator " + who.ProviderUserId))
         | _ -> Hedge.Access.bind (Hedge.Access.owner (Hedge.Access.holdsKey says)) 32 (fun () -> told "owner")
-    Hedge.Access.run noteOf bound request (unbox null)
+    Hedge.Access.runValidated noteOf noteRules bound request (unbox null)
 
 // --- Mobile bearer-session resolution (Capacitor POC) ---
 // A fake hash lookup that resolves ONLY the hash of `validToken` to `guestId` (unknown/expired -> None).
