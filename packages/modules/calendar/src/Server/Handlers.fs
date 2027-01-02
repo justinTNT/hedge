@@ -65,28 +65,23 @@ let getEntries (query: GetEntries.Query) (request: WorkerRequest) (services: Ser
 // The signed-in user's own entries
 // ============================================================
 
-let [<Literal>] private MaxSummaryChars = 200
-let [<Literal>] private MaxBodyChars = 60000
-
 /// The message for a request the site doesn't accept: name the facets it does take, or say it takes none.
 let private requestError (facets: Facets) : string =
     if facets.Requestable.IsEmpty then "This site doesn't take requests to publish entries."
     else sprintf "You can ask for %s; the other facets are the site's own." (String.concat " or " facets.Requestable)
 
+/// What the request's own rules cannot say. Those (Calendar.Api.SaveEntry.Request: a summary, trimmed,
+/// not empty and within its length; a body within its length) are the dispatch's to apply, and have
+/// been by the time a request is here.
 let private validateSave (facets: Facets) (req: SaveEntry.Request) : Result<SaveEntry.Request, string> =
-    let summary = req.Summary.Trim()
-    if summary = "" then Error "A summary is required."
-    elif summary.Length > MaxSummaryChars then Error "The summary is too long (200 characters max)."
-    elif req.Date <= 0 then Error "A date is required."
+    if req.Date <= 0 then Error "A date is required."
     elif not (Repeat.isValid req.Repeat) then Error "Unknown repeat rule."
     elif (match req.RepeatUntil with Some u -> u < req.Date | None -> false) then
         Error "The repeat-until date can't be before the entry's date."
-    elif req.Body.Length > MaxBodyChars then Error "The body is too long."
     elif (match req.Requested with Some f when f <> "" -> not (Facets.isRequestable facets f) | _ -> false) then
         Error (requestError facets)
     else
         Ok { req with
-                Summary = summary
                 RepeatUntil = (if req.Repeat = Repeat.none then None else req.RepeatUntil)
                 Requested = (match req.Requested with Some f when f <> "" -> Some f | _ -> None) }
 

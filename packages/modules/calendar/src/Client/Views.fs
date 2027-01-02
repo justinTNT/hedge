@@ -185,7 +185,7 @@ let private editorView (requestable: string list) (ed: EditorState) (dispatch: M
                 prop.children [
                     Html.span [ prop.text "Summary" ]
                     Html.input [
-                        prop.type' "text"; prop.value ed.Summary; prop.maxLength 200; prop.autoFocus true
+                        prop.type' "text"; prop.value ed.Summary; prop.maxLength SaveEntry.MaxSummaryChars; prop.autoFocus true
                         prop.placeholder "What's on"
                         prop.onChange (fun (v: string) -> set { ed with Summary = v }) ]
                 ]
