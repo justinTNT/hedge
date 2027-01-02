@@ -49,7 +49,12 @@ let main _ =
         (fun () -> refuseRulesOutsideRequests "Probe" asm (requestTypes |> List.filter (fun t -> t <> typeof<Probe.Api.Rules.Request>)))
         "Probe.Api.Rules.Request.Note declares a rule, but rules are read only on the Request record of a Post endpoint"
     refused "rules on records outside any Api" (fun () -> refuseRulesOutsideRequests "ProbeRules" asm requestTypes) "declares a rule"
-    write "RouteContract.fs" (generateRouteContractFs "Server.RouteContract" "Codecs" eps)
+    let contract = generateRouteContractFs "Server.RouteContract" "Codecs" eps
+    write "RouteContract.fs" contract
+    // The dispatch runs the validator of a request that declares rules, and asks nothing of one that declares none.
+    for line in [ "Some (Hedge.Access.runValidated (Decode.fromString Decode.rulesReq) Validate.rulesReq handlers.rules request ctx)"
+                  "Some (Hedge.Access.run (Decode.fromString Decode.submitReq) handlers.submit request ctx)" ] do
+        if not (contract.Contains line) then failwithf "The route contract lacks: %s" line
     write "Routes.fs" (generateRoutesFs [ "Server" ])
     // The binding a new app starts from is compiled and run (Runtime.site), not only read.
     write "Composition.fs" (generateCompositionFs eps)

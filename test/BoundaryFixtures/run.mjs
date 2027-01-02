@@ -159,12 +159,13 @@ const posted=(headers,text)=>{
   return {request:new Request('https://test/bound',{method:'POST',headers,body,duplex:'half'}),asked:()=>asked};
 };
 const good=JSON.stringify({note:'hi'}),big=JSON.stringify({note:'x'.repeat(40)}),bad='{"note":';
-test('a bound POST asks its rule before reading any body, then measures, decodes and runs',async()=>{
+const blank=JSON.stringify({note:'   '}),padded=JSON.stringify({note:'  hi  '});
+test('a bound POST asks its rule before reading any body, then measures, decodes, validates and runs',async()=>{
   // Refused: answered from the headers alone. Not one byte of the body is asked for.
   for(const [headers,status] of [[{'X-Test-Rule':'guest'},401],[{'X-Test-Rule':'role'},401],[{'X-Test-Rule':'role','X-Test-Says':'lacks'},403],
       [{'X-Test-Rule':'owner','X-Test-Says':'k1'},401],[{'X-Test-Rule':'owner','X-Test-Says':'k1','X-Admin-Key':'k2'},401],
       [{'X-Test-Rule':'owner','X-Test-Says':'','X-Admin-Key':''},401]]) {
-    for(const text of [good,big,bad]) {
+    for(const text of [good,big,bad,blank]) {
       const p=posted(headers,text);const r=await runtime.access(p.request);
       assert.equal(r.status,status,JSON.stringify(headers));assert.equal(p.asked(),0,'the body was read for a refused caller');
       assert.equal(p.request.bodyUsed,false);
@@ -179,14 +180,20 @@ test('a bound POST asks its rule before reading any body, then measures, decodes
     const over=await runtime.access(posted(headers,big).request);
     assert.equal(over.status,413);assert.deepEqual(await over.json(),{error:'Request body too large'});
     assert.equal((await runtime.access(posted(headers,bad).request)).status,400);
+    // A body that decodes and breaks a rule is a 422 naming the field, and the handler never runs;
+    // one within the rules reaches the handler as the rules left it (trimmed).
+    const broken=await runtime.access(posted(headers,blank).request);
+    assert.equal(broken.status,422);assert.deepEqual(await broken.json(),{errors:[{field:'Note',message:'is required'}]});
+    const trimmed=await runtime.access(posted(headers,padded).request);
+    assert.equal(trimmed.status,200);assert.equal((await trimmed.json()).note,'hi');
     // A body exactly at the limit is read (32 bytes).
     const edge=JSON.stringify({note:'x'.repeat(21)});assert.equal(new TextEncoder().encode(edge).length,32);
     assert.equal((await runtime.access(posted(headers,edge).request)).status,200);
   }
 });
-test('a session the rule renewed rides every answer: the handler\'s, the 413, the 400, and a refusal',async()=>{
+test('a session the rule renewed rides every answer: the handler\'s, the 413, the 400, the 422, and a refusal',async()=>{
   for(const headers of [{'X-Test-Rule':'guest','X-Test-Says':'renewed'},{'X-Test-Rule':'role','X-Test-Says':'holds'}]) {
-    for(const [text,status] of [[good,200],[big,413],[bad,400]]) {
+    for(const [text,status] of [[good,200],[big,413],[bad,400],[blank,422]]) {
       const r=await runtime.access(posted(headers,text).request);
       assert.equal(r.status,status);assert.equal(r.headers.get('Set-Cookie'),'session=renewed');
     }
@@ -202,8 +209,12 @@ test('a session the rule renewed rides every answer: the handler\'s, the 413, th
 test('the rule is asked again once the body is in: a right that went while it arrived is not acted on',async()=>{
   const lapsed=await runtime.access(posted({'X-Test-Rule':'lapsed'},good).request);
   assert.equal(lapsed.status,401);assert.deepEqual(await lapsed.json(),{error:'Unauthorized'});
-  // Asked twice of a request that is acted on, once of one that is not (too large, not decodable).
-  for(const [text,status,asks] of [[good,200,2],[big,413,1],[bad,400,1]]) {
+  // What is wrong with a body is said before the rule is asked again: a body that breaks a rule is
+  // a 422 even from a caller whose right went while it arrived.
+  assert.equal((await runtime.access(posted({'X-Test-Rule':'lapsed'},blank).request)).status,422);
+  // Asked twice of a request that is acted on, once of one that is not (too large, not decodable,
+  // against its rules).
+  for(const [text,status,asks] of [[good,200,2],[big,413,1],[bad,400,1],[blank,422,1]]) {
     runtime.accessReset();
     assert.equal((await runtime.access(posted({'X-Test-Rule':'counted'},text).request)).status,status);
     assert.equal(runtime.accessAsked(),asks);

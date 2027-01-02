@@ -101,8 +101,10 @@ type IndexAttribute([<System.ParamArray>] fields: string[]) =
     member _.Fields = fields
 
 // Rules for a request's fields. The Request record of a Post endpoint says what it accepts on the
-// field itself, and Gen writes a validator (`<Codecs>.Validate.<name>Req`) for every request that
-// declares at least one rule: it answers Ok with the cleaned request, or the list of what was wrong.
+// field itself. Gen writes a validator (`<Codecs>.Validate.<name>Req`) for every request that
+// declares at least one rule, and the generated dispatch runs it once the body is decoded: a body
+// that breaks a rule is answered 422 with each field and what was wrong, and the handler is given
+// the request as the rules left it. A handler does not validate: it cannot be reached unvalidated.
 // A request that declares none gets none. Rules are read nowhere else: Gen refuses one on a table
 // model, a query, a response or a record nested in a request, and refuses one the validator could
 // not apply (on an id or other wrapper-typed field, on a number, [<Required>] on an optional field).

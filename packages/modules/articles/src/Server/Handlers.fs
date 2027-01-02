@@ -116,10 +116,6 @@ let getPost (idOrSlug: string) (services: Services) : JS.Promise<WorkerResponse>
 let submitComment (guest: Hedge.GuestSession.Authorized) (req: SubmitComment.Request)
     (services: Services) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
     promise {
-        match Validate.articlesSubmitCommentReq req with
-        | Error errors ->
-            return validationErrorResponse errors
-        | Ok req ->
         let guestId = guest.GuestId
         let commentId = services.NewId ()
         let identityId = services.NewId ()

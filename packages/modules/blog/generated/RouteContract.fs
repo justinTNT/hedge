@@ -10,7 +10,8 @@ open Blog.Codecs
 // The decoded-argument delegates for each endpoint, bound once by an authored Composition.bind:
 // a module's over its Services, an app's own over its Env. Nothing here depends on Server.Env.
 // A POST that carries a body is a Hedge.Access.Bound: its handler together with who may
-// send that body and how large it may be. Dispatch asks that first and reads the body after.
+// send that body and how large it may be. Dispatch asks that first, reads the body after, and
+// holds it to the rules its request declares before the handler is given it.
 type Handlers = {
     submitSnapshot: Hedge.Access.Bound<Blog.Api.SubmitSnapshot.Request>
     getItemsByTag: string -> Blog.Api.GetItemsByTag.Query -> JS.Promise<WorkerResponse>
@@ -47,9 +48,9 @@ let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContex
         Some (Hedge.Access.run (Decode.fromString Decode.blogSubmitSnapshotReq) handlers.submitSnapshot request ctx)
 
     | POST path when matchPath "/api/blog/item" path = Some (Exact "/api/blog/item") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.blogSubmitItemReq) handlers.submitItem request ctx)
+        Some (Hedge.Access.runValidated (Decode.fromString Decode.blogSubmitItemReq) Validate.blogSubmitItemReq handlers.submitItem request ctx)
 
     | POST path when matchPath "/api/blog/comment" path = Some (Exact "/api/blog/comment") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.blogSubmitCommentReq) handlers.submitComment request ctx)
+        Some (Hedge.Access.runValidated (Decode.fromString Decode.blogSubmitCommentReq) Validate.blogSubmitCommentReq handlers.submitComment request ctx)
 
     | _ -> None

@@ -8,9 +8,13 @@
 ///      answered before a byte of the body is read;
 ///   2. the body is read up to the limit: more than that is a 413;
 ///   3. the body is decoded: one that does not decode is a 400;
-///   4. the rule is asked once more: a body can be slow to arrive, and a caller who lost the right
+///   4. the decoded body is held to the rules its request declares (Hedge.Interface: [<Required>],
+///      [<Trim>], [<MinLength n>], [<MaxLength n>]): one that breaks a rule is a 422 naming each
+///      field and what was wrong with it. A request that declares no rule skips this step;
+///   5. the rule is asked once more: a body can be slow to arrive, and a caller who lost the right
 ///      while it did is refused, not acted on;
-///   5. the handler runs, and is handed who the rule admitted.
+///   6. the handler runs, and is handed who the rule admitted and the body as the rules left it
+///      (trimmed where it said to trim).
 ///
 /// A session the rule renewed or rotated on the way in rides every answer from step 2 on.
 module Hedge.Access
@@ -51,11 +55,14 @@ let bind (rule: Rule<'who>) (maxBytes: int)
         } }
 
 /// Answer a POST: the one order described at the top of this file. Called by the generated
-/// dispatch with the endpoint's decoder. The handler is given the request as it came, for its
-/// headers and its address: the body has been read, and is the decoded value the handler is handed.
+/// dispatch with the endpoint's decoder and the validator Gen wrote from the rules its request
+/// declares. The handler is given the request as it came, for its headers and its address: the
+/// body has been read, and is the decoded, validated value the handler is handed.
 /// (No copy of the request is made over the bytes read: a body can be megabytes.)
-let run (decode: string -> Result<'req, string>) (bound: Bound<'req>)
-        (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
+let runValidated (decode: string -> Result<'req, string>)
+                 (validate: 'req -> Result<'req, Hedge.Validate.ValidationError list>)
+                 (bound: Bound<'req>)
+                 (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
     promise {
         match! bound.Enter request with
         | Error refused -> return refused
@@ -72,15 +79,23 @@ let run (decode: string -> Result<'req, string>) (bound: Bound<'req>)
                 match decode text with
                 | Error problem -> return withReplacementCookie renewed (badRequest problem)
                 | Ok decoded ->
-                    // The sender decides how long the body takes to arrive. Whoever was admitted
-                    // before it is asked again now, so the handler acts for a caller who may
-                    // call it now, not one who could when the request began.
-                    match! bound.Enter request with
-                    | Error refused -> return refused
-                    | Ok (handle, again) ->
-                        let! response = handle decoded request ctx
-                        return withReplacementCookie (Option.orElse renewed again) response
+                    match validate decoded with
+                    | Error broken -> return withReplacementCookie renewed (validationErrorResponse broken)
+                    | Ok valid ->
+                        // The sender decides how long the body takes to arrive. Whoever was admitted
+                        // before it is asked again now, so the handler acts for a caller who may
+                        // call it now, not one who could when the request began.
+                        match! bound.Enter request with
+                        | Error refused -> return refused
+                        | Ok (handle, again) ->
+                            let! response = handle valid request ctx
+                            return withReplacementCookie (Option.orElse renewed again) response
     }
+
+/// The same order for a request that declares no rule: there is nothing to hold its body to.
+let run (decode: string -> Result<'req, string>) (bound: Bound<'req>)
+        (request: WorkerRequest) (ctx: ExecutionContext) : JS.Promise<WorkerResponse> =
+    runValidated decode Ok bound request ctx
 
 // ============================================================
 // Rules
