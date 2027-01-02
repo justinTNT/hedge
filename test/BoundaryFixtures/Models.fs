@@ -34,6 +34,21 @@ module Api =
         let endpoint: PostEmpty<Response> = PostEmpty "/ping"
         let requestContext = true
 
+// Two tables whose timestamp fields are not called CreatedAt, UpdatedAt or DeletedAt. Generate.fs
+// asserts that the SQL the generator writes for them names the columns these fields make.
+module Domain =
+    type Sighting =
+        { Id: PrimaryKey<string>
+          Note: string
+          PostedAt: CreateTimestamp
+          RevisedAt: UpdateTimestamp option
+          WithdrawnAt: SoftDelete option }
+    type Remark =
+        { Id: PrimaryKey<string>
+          Sighting: ForeignKey<Sighting>
+          Body: string
+          SaidAt: CreateTimestamp }
+
 // A deliberately-malformed Api (endpoint value not named `endpoint`), under its OWN namespace so it does
 // not pollute Probe.Api's counts. Generate.fs asserts discovery over "ProbeBad" THROWS the diagnostic.
 namespace ProbeBad

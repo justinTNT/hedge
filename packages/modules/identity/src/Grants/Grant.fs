@@ -22,5 +22,5 @@ type Grant = {
     Role: string
     Enabled: bool
     GrantedBy: string option
-    CreatedAt: CreateTimestamp   // must be named CreatedAt -> created_at (framework CreateTimestamp convention)
+    CreatedAt: CreateTimestamp
 }

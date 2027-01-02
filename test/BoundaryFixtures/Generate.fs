@@ -26,5 +26,20 @@ let main _ =
     if not(stubs.Contains("let readPrivate (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)")) then failwith "Context handler stub"
     // PostEmpty stub is env-shaped (no request DTO arg), like a context-carrying GET.
     if not(stubs.Contains("let ping (request: WorkerRequest) (env: Env) (ctx: ExecutionContext)")) then failwith "PostEmpty handler stub shape"
+    // Tables. A timestamp column is the column of the field that carries the wrapper, whatever that
+    // field is called: nothing the generator writes may name a column the model does not make.
+    let metas = discoverDomainTypes "Probe" asm |> List.map (reflectToParsedType >> computeMeta "")
+    if metas.Length <> 2 then failwith "Table discovery"
+    let schemaSql = Gen.Emit.SchemaSql.generateSchemaSql metas
+    let written = Gen.Emit.Db.generateDbFs "Probe.Db" metas + "\n" + Gen.Emit.AdminGen.generateAdminFs "Probe.AdminGen" metas
+    for column in [ "posted_at"; "revised_at"; "withdrawn_at"; "said_at" ] do
+        if not (schemaSql.Contains column && written.Contains column) then failwithf "The column %s is missing from the schema or from every statement" column
+    let statements =
+        System.Text.RegularExpressions.Regex.Matches(written, "\"((?:SELECT|INSERT|UPDATE|DELETE) [^\"]*)\"")
+        |> Seq.map (fun m -> m.Groups.[1].Value) |> Seq.distinct |> Seq.toList
+    if statements.Length < 10 then failwithf "Expected the tables' statements, found %d" statements.Length
+    // run.sh prepares every one of these against this schema in SQLite.
+    write "probe-schema.sql" schemaSql
+    write "probe-statements.sql" (String.concat "\n" statements)
     printfn "Generated the request-aware route contract, its binding and the site dispatch."
     0
