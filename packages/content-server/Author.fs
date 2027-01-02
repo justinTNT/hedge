@@ -28,6 +28,16 @@ type AuthorRequest =
       AuthorName: string
       Now: int }
 
+/// The name a comment is signed with when its sender gave none.
+let [<Literal>] Anonymous = "Anonymous"
+
+/// The name a new comment is signed with: the one it was sent with, or Anonymous when it was sent
+/// with none. A name left out and a name that is empty (or nothing but white space) are both none.
+let authorName (given: string option) : string =
+    match given |> Option.map (fun name -> name.Trim()) with
+    | Some name when name <> "" -> name
+    | _ -> Anonymous
+
 /// Host-provided author resolution: ensure the guest + anonymous identity exist, then return
 /// the identity a new comment should be attributed to — the active one if claimed, else the
 /// anonymous fallback. The app builds this by adapting its Server.Identity (ensure statements +

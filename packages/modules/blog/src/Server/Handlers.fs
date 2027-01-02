@@ -160,7 +160,7 @@ let submitComment (guest: Hedge.GuestSession.Authorized) (req: SubmitComment.Req
         let commentId = services.NewId ()
         let identityId = services.NewId ()
         let now = services.Now ()
-        let author = req.Author |> Option.defaultValue "Anonymous"
+        let author = authorName req.Author
         // Unwrap the typed request ids to plain strings for storage.
         let (ForeignKey itemId) = req.ItemId
         let parentId = req.ParentId |> Option.map (fun (ForeignKey p) -> p)
