@@ -53,6 +53,34 @@ test('generated POST decodes a body; parameterless POST dispatches with no body 
     assert.equal((await p2.json()).value,'pong:signed:fixture:ctx');
   }
 });
+test('a request is held to the rules its fields declare, and a request that declares none to none',async()=>{
+  for(const dispatch of [runtime.site,runtime.contract]) {
+    const post=(path,body)=>dispatch(new Request('https://test'+path,{method:'POST',headers:{Cookie:'signed'},body:JSON.stringify(body)}),{marker:'ctx'});
+    // Within the rules: the handler is given the trimmed values.
+    const ok=await post('/rules',{note:'  hi  ',tag:' ab ',labels:['x'],count:3});
+    assert.equal(ok.status,200);
+    assert.equal((await ok.json()).value,'hi|ab|1|3');
+    // An optional field left out is not held to its rules; a field with no rule is left alone.
+    const bare=await post('/rules',{note:'twelve chars',labels:['x','y'],count:0});
+    assert.equal(bare.status,200);
+    assert.equal((await bare.json()).value,'twelve chars|-|2|0');
+    // Nothing but white space is empty once trimmed; an empty list is empty.
+    const empty=await post('/rules',{note:'   ',labels:[],count:0});
+    assert.equal(empty.status,422);
+    assert.deepEqual(await empty.json(),{errors:[{field:'Note',message:'is required'},{field:'Labels',message:'is required'}]});
+    // Every rule broken is reported, by field.
+    const long=await post('/rules',{note:'thirteen char',tag:' a ',labels:['x','y','z'],count:0});
+    assert.equal(long.status,422);
+    assert.deepEqual(await long.json(),{errors:[
+      {field:'Note',message:'must be at most 12 characters'},
+      {field:'Tag',message:'must be at least 2 characters'},
+      {field:'Labels',message:'must have at most 2 items'}]});
+    // Submit declares no rule, so nothing is asked of its note: empty goes through, untrimmed.
+    const none=await post('/submit',{note:'  '});
+    assert.equal(none.status,200);
+    assert.equal((await none.json()).value,'  :signed:fixture:ctx');
+  }
+});
 test('generated client emits POST+body for Post and POST+no-body for parameterless POST',async()=>{
   let captured=null;
   const client=createClient(async req=>{captured=req;return {tag:0,fields:[{Status:200,Headers:[],Body:JSON.stringify({value:'ok'})}]};});

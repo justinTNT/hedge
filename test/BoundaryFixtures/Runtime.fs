@@ -18,6 +18,7 @@ let contract request ctx =
         query = fun q request ctx -> Server.Handlers.query q request env ctx
         both = fun id q request ctx -> Server.Handlers.both id q request env ctx
         submit = Server.Handlers.submit env
+        rules = Server.Handlers.rules env
         ping = fun () request ctx -> Server.Handlers.ping request env ctx
     }
     Server.RouteContract.dispatch handlers request ctx |> Option.get

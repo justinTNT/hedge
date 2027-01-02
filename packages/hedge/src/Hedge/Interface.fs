@@ -100,6 +100,42 @@ type IndexAttribute([<System.ParamArray>] fields: string[]) =
     inherit System.Attribute()
     member _.Fields = fields
 
+// Rules for a request's fields. The Request record of a Post endpoint says what it accepts on the
+// field itself, and Gen writes a validator (`<Codecs>.Validate.<name>Req`) for every request that
+// declares at least one rule: it answers Ok with the cleaned request, or the list of what was wrong.
+// A request that declares none gets none. Rules are read nowhere else: Gen refuses one on a table
+// model, a query, a response or a record nested in a request, and refuses one the validator could
+// not apply (on an id or other wrapper-typed field, on a number, [<Required>] on an optional field).
+
+/// The field may not be empty: a string of at least one character (counted after [<Trim>], when
+/// both are declared), a list of at least one item.
+[<AllowNullLiteral>]
+[<System.AttributeUsage(System.AttributeTargets.Property)>]
+type RequiredAttribute() =
+    inherit System.Attribute()
+
+/// White space around a string is removed before the other rules are applied, and the handler is
+/// given the trimmed value. On an optional string it applies when there is one.
+[<AllowNullLiteral>]
+[<System.AttributeUsage(System.AttributeTargets.Property)>]
+type TrimAttribute() =
+    inherit System.Attribute()
+
+/// A string has at least this many characters. On an optional string it applies when there is one.
+[<AllowNullLiteral>]
+[<System.AttributeUsage(System.AttributeTargets.Property)>]
+type MinLengthAttribute(length: int) =
+    inherit System.Attribute()
+    member _.Length = length
+
+/// A string has at most this many characters, a list at most this many items. On an optional
+/// string it applies when there is one.
+[<AllowNullLiteral>]
+[<System.AttributeUsage(System.AttributeTargets.Property)>]
+type MaxLengthAttribute(length: int) =
+    inherit System.Attribute()
+    member _.Length = length
+
 // -- API endpoint types --
 // The GET family is a 2x2 over (path parameter? x typed query?). A query type is a
 // record whose fields Gen turns into ?k=v params (string/int, each optional or

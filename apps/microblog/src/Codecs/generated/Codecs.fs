@@ -50,8 +50,3 @@ module Decode =
     // -- API request decoders --
 
     // -- WebSocket event decoders --
-
-module Validate =
-
-    open Hedge.Schema
-    open Hedge.Validate

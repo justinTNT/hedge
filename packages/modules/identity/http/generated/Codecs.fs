@@ -42,32 +42,3 @@ module Decode =
     let identityHttpActivateReq : Decoder<IdentityHttp.Api.Activate.Request> = decode<IdentityHttp.Api.Activate.Request>()
 
     // -- WebSocket event decoders --
-
-module Validate =
-
-    open Hedge.Schema
-    open Hedge.Validate
-
-    let identityHttpDisconnectSchema =
-        schema "IdentityHttp.Api.Disconnect.Request" [
-            fieldWith "identityId" FString [Required; Trim]
-            fieldWith "name" (FOption FString) [Trim]
-        ]
-
-    let inline identityHttpDisconnectReq (r: IdentityHttp.Api.Disconnect.Request) = validate identityHttpDisconnectSchema r
-
-    let identityHttpRevertSchema =
-        schema "IdentityHttp.Api.Revert.Request" [
-            fieldWith "identityId" FString [Required; Trim]
-            fieldWith "merge" FBool []
-        ]
-
-    let inline identityHttpRevertReq (r: IdentityHttp.Api.Revert.Request) = validate identityHttpRevertSchema r
-
-    let identityHttpActivateSchema =
-        schema "IdentityHttp.Api.Activate.Request" [
-            fieldWith "identityId" FString [Required; Trim]
-            fieldWith "merge" FBool []
-        ]
-
-    let inline identityHttpActivateReq (r: IdentityHttp.Api.Activate.Request) = validate identityHttpActivateSchema r

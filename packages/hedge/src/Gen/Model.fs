@@ -124,6 +124,59 @@ let getFieldSchemas (recordType: Type) : FieldSchema list =
         { Name = prop.Name; Type = ft; Attrs = attrs })
     |> Array.toList
 
+// ============================================================
+// Request rules
+// ============================================================
+
+/// The rules a record field declares on itself, in one fixed order.
+let private declaredRules (prop: PropertyInfo) : FieldAttr list =
+    [ if prop.IsDefined(typeof<RequiredAttribute>, false) then Required
+      if prop.IsDefined(typeof<TrimAttribute>, false) then Trim
+      for a in prop.GetCustomAttributes(typeof<MinLengthAttribute>, false) do MinLength (a :?> MinLengthAttribute).Length
+      for a in prop.GetCustomAttributes(typeof<MaxLengthAttribute>, false) do MaxLength (a :?> MaxLengthAttribute).Length ]
+
+let private typePath (t: Type) = (if isNull t.FullName then t.Name else t.FullName).Replace("+", ".")
+
+/// A request's fields, each with the rules it declares: what the request's validator is written
+/// from. A rule the validator could not apply is refused here, so none is written and then ignored:
+/// one on a wrapper-typed field (an id, rich content, a link, an image: not a bare string when the
+/// validator sees it), [<Required>] on an optional field, anything but [<Required>] and
+/// [<MaxLength n>] on a list, any rule on a number, a boolean or a nested record.
+let requestRules (requestType: Type) : FieldSchema list =
+    FSharpType.GetRecordFields requestType
+    |> Array.map (fun prop ->
+        let fieldType, wrapper = classifyFieldType prop.PropertyType
+        let rules = declaredRules prop
+        let refuse (why: string) = failwithf "%s.%s: %s" (typePath requestType) prop.Name why
+        if not rules.IsEmpty then
+            if not wrapper.IsEmpty then
+                refuse "a rule cannot be declared on a wrapper-typed field (an id, rich content, a link, an image): the validator is given a wrapped value, not a string"
+            let lengths = rules |> List.choose (function MinLength n | MaxLength n -> Some n | _ -> None)
+            if lengths |> List.exists (fun n -> n < 1) then refuse "a length is 1 or more"
+            match rules |> List.tryPick (function MinLength n -> Some n | _ -> None), rules |> List.tryPick (function MaxLength n -> Some n | _ -> None) with
+            | Some least, Some most when least > most -> refuse "[<MinLength>] is greater than [<MaxLength>]"
+            | _ -> ()
+            match fieldType with
+            | FString -> ()
+            | FOption FString ->
+                if rules |> List.contains Required then refuse "an optional field cannot be [<Required>]"
+            | FList _ ->
+                if rules |> List.exists (function Required | MaxLength _ -> false | _ -> true) then
+                    refuse "a list takes [<Required>] (at least one item) and [<MaxLength n>] (at most n items), nothing else"
+            | _ -> refuse "rules apply to strings, optional strings and lists"
+        { Name = prop.Name; Type = fieldType; Attrs = rules })
+    |> Array.toList
+
+/// Rules are read on the Request of a Post endpoint and nowhere else. One declared on any other
+/// record of the module (a table model, a query, a response, a record nested in a request) would
+/// be written down and never applied: fail instead, naming it.
+let refuseRulesOutsideRequests (ns: string) (assembly: Assembly) (requestTypes: Type list) : unit =
+    for t in assembly.GetTypes() do
+        if t.Namespace = ns && FSharpType.IsRecord t && not (requestTypes |> List.contains t) then
+            for prop in FSharpType.GetRecordFields t do
+                if not (declaredRules prop).IsEmpty then
+                    failwithf "%s.%s declares a rule, but rules are read only on the Request record of a Post endpoint" (typePath t) prop.Name
+
 /// Discover all record types in the module's <ns>.Domain module.
 let discoverDomainTypes (ns: string) (assembly: Assembly) : Type list =
     assembly.GetTypes()

@@ -52,39 +52,3 @@ module Decode =
     let alertsQueueReq : Decoder<Alerts.Api.Queue.Request> = decode<Alerts.Api.Queue.Request>()
 
     // -- WebSocket event decoders --
-
-module Validate =
-
-    open Hedge.Schema
-    open Hedge.Validate
-
-    let alertsEditFramingSchema =
-        schema "Alerts.Api.EditFraming.Request" [
-            fieldWith "Id" FString [Required; Trim]
-            fieldWith "Title" FString [Required; Trim]
-            fieldWith "Snippet" FString [Required; Trim]
-            fieldWith "OwnerComment" FString [Required; Trim]
-        ]
-
-    let inline alertsEditFramingReq (r: Alerts.Api.EditFraming.Request) = validate alertsEditFramingSchema r
-
-    let alertsDismissSchema =
-        schema "Alerts.Api.Dismiss.Request" [
-            fieldWith "Id" FString [Required; Trim]
-        ]
-
-    let inline alertsDismissReq (r: Alerts.Api.Dismiss.Request) = validate alertsDismissSchema r
-
-    let alertsApproveSchema =
-        schema "Alerts.Api.Approve.Request" [
-            fieldWith "Id" FString [Required; Trim]
-        ]
-
-    let inline alertsApproveReq (r: Alerts.Api.Approve.Request) = validate alertsApproveSchema r
-
-    let alertsQueueSchema =
-        schema "Alerts.Api.Queue.Request" [
-            fieldWith "Cursor" (FOption FString) [Trim]
-        ]
-
-    let inline alertsQueueReq (r: Alerts.Api.Queue.Request) = validate alertsQueueSchema r

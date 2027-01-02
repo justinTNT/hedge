@@ -72,15 +72,6 @@ module Validate =
     open Hedge.Schema
     open Hedge.Validate
 
-    let blogSubmitSnapshotSchema =
-        schema "Blog.Api.SubmitSnapshot.Request" [
-            fieldWith "ItemId" FString [Required; Trim]
-            fieldWith "SourceUrl" (FOption FString) [Trim]
-            fieldWith "Html" FString [Required; Trim]
-        ]
-
-    let inline blogSubmitSnapshotReq (r: Blog.Api.SubmitSnapshot.Request) = validate blogSubmitSnapshotSchema r
-
     let blogSubmitItemSchema =
         schema "Blog.Api.SubmitItem.Request" [
             fieldWith "Title" FString [Required; Trim]
@@ -96,8 +87,8 @@ module Validate =
 
     let blogSubmitCommentSchema =
         schema "Blog.Api.SubmitComment.Request" [
-            fieldWith "ItemId" FString [Required; Trim]
-            fieldWith "ParentId" (FOption FString) [Trim]
+            fieldWith "ItemId" FString []
+            fieldWith "ParentId" (FOption FString) []
             fieldWith "Content" FString [Required; Trim]
             fieldWith "Author" (FOption FString) [Trim]
         ]

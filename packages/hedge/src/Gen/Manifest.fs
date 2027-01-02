@@ -82,5 +82,6 @@ let reflectModule (m: GenModule) =
     // each module's NamePrefix for identifier disambiguation.
     let wsTypes = discoverWsTypes m.Namespace asm |> List.map (fun t -> t, m.NamePrefix)
     let endpoints = discoverApiModules m.Namespace m.NamePrefix asm m.RoutePrefix m.HandlerNs
+    refuseRulesOutsideRequests m.Namespace asm (endpoints |> List.choose (fun ep -> ep.RequestType))
     let metas = domainTypes |> List.map reflectToParsedType |> List.map (computeMeta m.TablePrefix)
     domainTypes, wsTypes, endpoints, metas
