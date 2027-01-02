@@ -30,6 +30,6 @@ let dispatch (handlers: Handlers) (request: WorkerRequest) (ctx: ExecutionContex
         Some (Hedge.Access.run (Decode.fromString Decode.calendarDeleteEntryReq) handlers.deleteEntry request ctx)
 
     | POST path when matchPath "/api/calendar/entry" path = Some (Exact "/api/calendar/entry") ->
-        Some (Hedge.Access.run (Decode.fromString Decode.calendarSaveEntryReq) handlers.saveEntry request ctx)
+        Some (Hedge.Access.runValidated (Decode.fromString Decode.calendarSaveEntryReq) Validate.calendarSaveEntryReq handlers.saveEntry request ctx)
 
     | _ -> None

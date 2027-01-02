@@ -43,11 +43,18 @@ module GetEntries =
 /// lands as PERSONAL: `Requested` (community | art) asks an admin to publish it under that facet, and an
 /// edit of an already-published entry takes it back to personal until it is approved again.
 module SaveEntry =
+    /// The most characters a summary may have: the request's rule, and the limit of the editor's input.
+    [<Literal>]
+    let MaxSummaryChars = 200
+    /// The most characters a body may have.
+    [<Literal>]
+    let MaxBodyChars = 60000
+
     type Request = {
         Id: string option
         Date: int
-        Summary: string
-        Body: string
+        [<Required; Trim; MaxLength(MaxSummaryChars)>] Summary: string
+        [<MaxLength(MaxBodyChars)>] Body: string
         Repeat: string
         RepeatUntil: int option
         Requested: string option
