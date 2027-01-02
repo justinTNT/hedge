@@ -26,7 +26,9 @@ let routeOf (segments: string list) =
     strip baseSegments content
 
 let navigateTo (segments: string list) =
-    Router.navigatePath (List.toArray (baseSegments @ segments))
+    // Each segment encoded here and the router handed the finished path, as the content modules do:
+    // given the segments, it leaves one that holds "?" or starts with "#" or "/" as it is.
+    Router.navigatePath ("/" + (baseSegments @ segments |> List.map Fable.Core.JS.encodeURIComponent |> String.concat "/"))
 
 /// Idempotent w.r.t. the base: an OAuth returnTo may already carry it.
 let navigateToPath (path: string) =
