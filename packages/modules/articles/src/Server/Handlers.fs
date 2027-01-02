@@ -129,6 +129,17 @@ let submitComment (guest: Hedge.GuestSession.Authorized) (req: SubmitComment.Req
         let (ForeignKey postId) = req.PostId
         let parentId = req.ParentId |> Option.map (fun (ForeignKey p) -> p)
 
+        // What the comment names has to be here, asked before anything is written: its post, and
+        // for a reply a comment on that same post. An id that named neither used to reach the insert
+        // and fail its foreign key, which the caller saw as a 500.
+        let! target =
+            (bind (services.DB.prepare Articles.Sql.commentTarget)
+                  [| box postId; optToDb parentId; optToDb parentId; box postId |]).first()
+        match rowInt target "post", rowInt target "parent" with
+        | 0, _ -> return notFound ()
+        | _, 0 -> return validationErrorResponse [ { Field = "ParentId"; Message = "is not a comment on this post" } ]
+        | _ ->
+
         // C3: ensure the guest + anonymous identity and resolve the active author through the
         // host-provided resolver (was Server.Identity.ensure*/activeFor inline).
         let! resolved =

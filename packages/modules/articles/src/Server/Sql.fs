@@ -28,6 +28,12 @@ let postMetaBySlugOrId =
 let picturesForPostComments =
     sprintf "SELECT DISTINCT i.id, i.picture FROM identities i JOIN %s c ON c.identity_id = i.id WHERE c.post_id = ? AND c.deleted_at IS NULL" Tables.comment
 
+/// What a new comment names: `post` is 1 when its post is here, `parent` is 1 when it is no reply or
+/// its parent is a comment on that post. A soft-deleted row is not here. Binds: the post id, the
+/// parent id or NULL, the parent id or NULL, the post id.
+let commentTarget =
+    sprintf "SELECT EXISTS (SELECT 1 FROM %s WHERE id = ? AND deleted_at IS NULL) AS post, (? IS NULL OR EXISTS (SELECT 1 FROM %s WHERE id = ? AND post_id = ? AND deleted_at IS NULL)) AS parent" Tables.post Tables.comment
+
 let insertComment =
     sprintf "INSERT INTO %s (id, post_id, identity_id, parent_id, author, content, removed, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)" Tables.comment
 
