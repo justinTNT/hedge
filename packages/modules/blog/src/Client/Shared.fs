@@ -144,7 +144,7 @@ let navigateTo (segments: string list) =
 /// `routeOf` strips the base if present, so `navigateTo` never double-applies it: this is idempotent
 /// w.r.t. the prefix (a base-relative path without the prefix is left as-is and gets it added once).
 let navigateToPath (path: string) =
-    navigateTo (routeOf (path.Split('/') |> Array.filter (fun s -> s <> "") |> Array.toList))
+    navigateTo (routeOf (Content.HostContext.segmentsOfPath path))
 
 let private tagColors = [| "#e74c3c"; "#3498db"; "#2ecc71"; "#9b59b6"; "#f39c12"; "#1abc9c"; "#e91e63"; "#00bcd4" |]
 

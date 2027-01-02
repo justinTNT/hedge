@@ -45,6 +45,13 @@ let main _ =
     // hrefOf percent-encodes each segment (a slug/tag with spaces or reserved chars).
     check "hrefOf encodes spaces" (HostContext.hrefOf blog [ "hello world" ] = "/blog/hello%20world")
     check "hrefOf encodes reserved" (HostContext.hrefOf blog [ "tag"; "a/b?c" ] = "/blog/tag/a%2Fb%3Fc")
+    // A path handed back to a navigator (a sign-in's return address) is read into values first.
+    check "segmentsOfPath decodes each segment" (HostContext.segmentsOfPath "/tag/lucas%20heights" = [ "tag"; "lucas heights" ])
+    check "segmentsOfPath reserved characters" (HostContext.segmentsOfPath "/st/tag/C%23" = [ "st"; "tag"; "C#" ] && HostContext.segmentsOfPath "/tag/rock%2Fpop" = [ "tag"; "rock/pop" ])
+    check "segmentsOfPath round-trips hrefOf" (HostContext.routeOf blog (HostContext.segmentsOfPath (HostContext.hrefOf blog [ "tag"; "a/b?c #d 50%" ])) = [ "tag"; "a/b?c #d 50%" ])
+    check "segmentsOfPath root and empty" (HostContext.segmentsOfPath "/" = [] && HostContext.segmentsOfPath "" = [])
+    check "segmentsOfPath keeps a bad encoding" (HostContext.segmentsOfPath "/tag/50%" = [ "tag"; "50%" ])
+    check "segmentsOfPath reads only the path" (HostContext.segmentsOfPath "/some-slug?tab=1#top" = [ "some-slug" ])
     check "blog under /st href" (HostContext.hrefOf blogUnderBase [ "x" ] = "/st/blog/x")
     check "blog under /st routeOf" (HostContext.routeOf blogUnderBase [ "st"; "blog"; "x" ] = [ "x" ])
     check "prefixSegments base+mount" (HostContext.prefixSegments blogUnderBase = [ "st"; "blog" ])

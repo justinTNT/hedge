@@ -30,7 +30,7 @@ let navigateTo (segments: string list) =
 
 /// Idempotent w.r.t. the base: an OAuth returnTo may already carry it.
 let navigateToPath (path: string) =
-    navigateTo (routeOf (path.Split('/') |> Array.filter (fun s -> s <> "") |> Array.toList))
+    navigateTo (routeOf (Content.HostContext.segmentsOfPath path))
 
 /// Intercept only an unmodified primary click; modified clicks keep the real href.
 let private onPlainClick (navigate: unit -> unit) =
