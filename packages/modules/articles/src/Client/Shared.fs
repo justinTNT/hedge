@@ -128,7 +128,7 @@ let navigateTo (segments: string list) =
 /// prefix (e.g. an OAuth `returnTo` captured from window.location.pathname). `routeOf` strips the base
 /// if present, so `navigateTo` never double-applies it (idempotent w.r.t. the prefix).
 let navigateToPath (path: string) =
-    navigateTo (routeOf (path.Split('/') |> Array.filter (fun s -> s <> "") |> Array.toList))
+    navigateTo (routeOf (Content.HostContext.segmentsOfPath path))
 
 let loading =
     Html.div [ prop.className "loading"; prop.text "Loading..." ]

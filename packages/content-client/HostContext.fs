@@ -48,6 +48,18 @@ module HostContext =
     let private toSegments (s: string) =
         s.Split('/') |> Array.filter (fun x -> x <> "") |> Array.toList
 
+    [<Emit("(function (s) { try { return decodeURIComponent(s); } catch (e) { return s; } })($0)")>]
+    let private decodeSegment (segment: string) : string = jsNative
+
+    /// The segments of an address's path, as values. A page's own path (window.location.pathname)
+    /// holds each segment encoded, and a navigator encodes the segments it is given. So a path that is
+    /// handed back to a navigator, as a sign-in's return address is, is read into values first, or
+    /// it is encoded twice. Only the path is read: a query or a fragment is not part of it. A segment
+    /// that is not a valid encoding is kept as it stands.
+    let segmentsOfPath (path: string) : string list =
+        let pathOnly = path.Split([| '?'; '#' |]).[0]
+        toSegments pathOnly |> List.map decodeSegment
+
     /// The deployment+mount prefix stripped from / prepended to routes.
     let prefixSegments (ctx: HostContext) = ctx.BaseSegments @ ctx.MountSegments
 
