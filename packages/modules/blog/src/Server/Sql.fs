@@ -29,6 +29,12 @@ let tagsForItem =
 let picturesForItemComments =
     sprintf "SELECT DISTINCT i.id, i.picture FROM identities i JOIN %s c ON c.identity_id = i.id WHERE c.item_id = ? AND c.deleted_at IS NULL" Tables.itemComment
 
+/// What a new comment names: `item` is 1 when its item is here, `parent` is 1 when it is no reply or
+/// its parent is a comment on that item. A soft-deleted row is not here. Binds: the item id, the
+/// parent id or NULL, the parent id or NULL, the item id.
+let commentTarget =
+    sprintf "SELECT EXISTS (SELECT 1 FROM %s WHERE id = ? AND deleted_at IS NULL) AS item, (? IS NULL OR EXISTS (SELECT 1 FROM %s WHERE id = ? AND item_id = ? AND deleted_at IS NULL)) AS parent" Tables.item Tables.itemComment
+
 // Both identity_id AND author follow the author identity's supersede pointer ATOMICALLY at insert time
 // (COALESCE), so a comment racing an anon->verified merge lands under the surviving identity with its
 // NAME, not the abandoned anonymous one. Binds: id, item_id, parent_id, author(fallback), content,
